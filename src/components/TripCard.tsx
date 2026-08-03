@@ -89,7 +89,11 @@ export const TripCard: React.FC<TripCardProps> = ({ trip, onSelectTrip, onViewDe
           {/* Vehicle Type */}
           <div className="flex items-center justify-between text-[#6E655D]">
             <span className="truncate font-medium">{trip.vehicleType}</span>
-            <span className="text-[#3E7B4F] font-bold shrink-0">{trip.availableSeats} seats left</span>
+            {trip.availableSeats > 0 ? (
+              <span className="text-[#3E7B4F] font-bold shrink-0">{trip.availableSeats} seats left</span>
+            ) : (
+              <span className="text-[#B3382C] font-bold shrink-0">Fully Booked</span>
+            )}
           </div>
 
           {/* Seat Fill Progress Bar */}
@@ -134,11 +138,16 @@ export const TripCard: React.FC<TripCardProps> = ({ trip, onSelectTrip, onViewDe
             </button>
 
             <button
-              onClick={() => onSelectTrip(trip)}
-              className="sacred-btn bg-[#A6231A] hover:bg-[#801B14] text-white px-3.5 py-2 rounded-lg text-xs font-bold flex items-center space-x-1 border border-[#C79A3B]/40 shadow-md"
+              onClick={() => { if (trip.availableSeats > 0) onSelectTrip(trip); }}
+              disabled={trip.availableSeats <= 0}
+              className={`sacred-btn px-3.5 py-2 rounded-lg text-xs font-bold flex items-center space-x-1 border shadow-md ${
+                trip.availableSeats > 0 
+                  ? 'bg-[#A6231A] hover:bg-[#801B14] text-white border-[#C79A3B]/40' 
+                  : 'bg-gray-300 text-gray-500 cursor-not-allowed border-gray-400'
+              }`}
             >
-              <span>Select Trip</span>
-              <ChevronRight className="w-3.5 h-3.5 text-[#C79A3B]" />
+              <span>{trip.availableSeats > 0 ? 'Select Trip' : 'Booking Closed'}</span>
+              {trip.availableSeats > 0 && <ChevronRight className="w-3.5 h-3.5 text-[#C79A3B]" />}
             </button>
           </div>
 

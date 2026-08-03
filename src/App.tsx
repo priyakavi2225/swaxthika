@@ -29,6 +29,7 @@ export default function App() {
   // Navigation & View State
   const [currentTab, setCurrentTab] = useState<string>('home');
   const [isAdmin, setIsAdmin] = useState<boolean>(false);
+  const [globalSearchQuery, setGlobalSearchQuery] = useState<string>('');
 
   // App Data States
   const [trips, setTrips] = useState<TempleTrip[]>(INITIAL_TRIPS);
@@ -109,12 +110,31 @@ export default function App() {
   // Payment Completed Callback
   const handlePaymentComplete = (newBooking: Booking) => {
     setBookings([newBooking, ...bookings]);
+    
+    // Decrease available seats
+    setTrips(prevTrips => prevTrips.map(t => 
+      t.id === newBooking.tripId 
+        ? { ...t, availableSeats: Math.max(0, t.availableSeats - newBooking.passengers.length) }
+        : t
+    ));
+
     setConfirmedBooking(newBooking);
     setBookingFlowOpen(false);
   };
 
   // Cancel Booking Handler
   const handleCancelBooking = (bookingId: string) => {
+    const bookingToCancel = bookings.find(b => b.id === bookingId);
+    
+    // Increase available seats back
+    if (bookingToCancel && bookingToCancel.status !== 'Cancelled') {
+      setTrips(prevTrips => prevTrips.map(t => 
+        t.id === bookingToCancel.tripId 
+          ? { ...t, availableSeats: Math.min(t.capacity, t.availableSeats + bookingToCancel.passengers.length) }
+          : t
+      ));
+    }
+
     setBookings((prev) =>
       prev.map((b) => (b.id === bookingId ? { ...b, status: 'Cancelled', paymentStatus: 'Refunded' } : b))
     );
@@ -134,8 +154,16 @@ export default function App() {
         }))
       );
     }
-    setCurrentTab('day-trips');
+    setGlobalSearchQuery(destination);
+    setCurrentTab('trips');
     startBookingFlow();
+  };
+
+  // Search handler from Navbar
+  const handleNavbarSearch = (query: string) => {
+    setGlobalSearchQuery(query);
+    setCurrentTab('trips');
+    setBookingFlowOpen(false); // Close wizard if open so they can see the full page results
   };
 
   // FAQ items list
@@ -174,6 +202,7 @@ export default function App() {
         openUserProfile={() => setUserProfileOpen(true)}
         isAdmin={isAdmin}
         setIsAdmin={setIsAdmin}
+        onSearch={handleNavbarSearch}
       />
 
       {/* Main Content Router */}
@@ -382,8 +411,8 @@ export default function App() {
               </div>
             )}
 
-            {/* DAY TRIPS & MULTI-STEP BOOKING PAGE */}
-            {currentTab === 'day-trips' && (
+            {/* TRIPS & MULTI-STEP BOOKING PAGE */}
+            {currentTab === 'trips' && (
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
                 <Step1ChooseTrip
                   trips={trips}
@@ -393,6 +422,7 @@ export default function App() {
                     setSelectedTempleDetail(found);
                   }}
                   selectedTripId={selectedTrip?.id}
+                  initialSearchTerm={globalSearchQuery}
                 />
               </div>
             )}

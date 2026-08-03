@@ -8,19 +8,19 @@ interface Step1Props {
   onSelectTrip: (trip: TempleTrip) => void;
   onViewDetails: (trip: TempleTrip) => void;
   selectedTripId?: string;
+  initialSearchTerm?: string;
 }
 
 export const Step1ChooseTrip: React.FC<Step1Props> = ({
   trips,
   onSelectTrip,
   onViewDetails,
-  selectedTripId
+  selectedTripId,
+  initialSearchTerm = ''
 }) => {
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(initialSearchTerm);
   const [selectedState, setSelectedState] = useState<string>('All');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [crowdFilter, setCrowdFilter] = useState<string>('All');
-  const [maxPrice, setMaxPrice] = useState<number>(2500);
 
   const states = ['All', 'Tamil Nadu', 'Andhra Pradesh', 'Karnataka', 'Kerala'];
   const categories = ['All', 'Divya Desam', 'Shakti Peeth', 'Jyotirlinga', 'Murugan Arupadai', 'Popular Day Trip'];
@@ -34,19 +34,15 @@ export const Step1ChooseTrip: React.FC<Step1Props> = ({
 
       const matchesState = selectedState === 'All' || trip.state === selectedState;
       const matchesCategory = selectedCategory === 'All' || trip.category === selectedCategory;
-      const matchesCrowd = crowdFilter === 'All' || trip.crowdLevel === crowdFilter;
-      const matchesPrice = trip.pricePerSeat <= maxPrice;
 
-      return matchesSearch && matchesState && matchesCategory && matchesCrowd && matchesPrice;
+      return matchesSearch && matchesState && matchesCategory;
     });
-  }, [trips, searchTerm, selectedState, selectedCategory, crowdFilter, maxPrice]);
+  }, [trips, searchTerm, selectedState, selectedCategory]);
 
   const resetFilters = () => {
     setSearchTerm('');
     setSelectedState('All');
     setSelectedCategory('All');
-    setCrowdFilter('All');
-    setMaxPrice(2500);
   };
 
   return (
@@ -84,7 +80,7 @@ export const Step1ChooseTrip: React.FC<Step1Props> = ({
         </div>
 
         {/* Filter Selectors Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           
           {/* State Filter */}
           <div>
@@ -114,42 +110,10 @@ export const Step1ChooseTrip: React.FC<Step1Props> = ({
             </select>
           </div>
 
-          {/* Crowd Alert Filter */}
-          <div>
-            <label className="block text-[11px] font-bold text-[#6E655D] mb-1">Crowd Alert</label>
-            <select
-              value={crowdFilter}
-              onChange={(e) => setCrowdFilter(e.target.value)}
-              className="w-full p-2 bg-[#FBF4E7] text-[#3B2A22] rounded-lg border border-[#C79A3B]/30 focus:outline-none focus:ring-1 focus:ring-[#A6231A] font-medium"
-            >
-              <option value="All">All Crowd Levels</option>
-              <option value="Low">Low Crowd Only</option>
-              <option value="Medium">Moderate Crowd</option>
-              <option value="High">High Peak Crowd</option>
-            </select>
-          </div>
-
-          {/* Max Price Range Slider */}
-          <div>
-            <div className="flex justify-between text-[11px] font-bold text-[#6E655D] mb-1">
-              <span>Max Price</span>
-              <span className="text-[#A6231A]">₹{maxPrice}</span>
-            </div>
-            <input
-              type="range"
-              min={800}
-              max={2500}
-              step={100}
-              value={maxPrice}
-              onChange={(e) => setMaxPrice(Number(e.target.value))}
-              className="w-full accent-[#A6231A] cursor-pointer"
-            />
-          </div>
-
         </div>
 
         {/* Filter Reset Button */}
-        {(searchTerm || selectedState !== 'All' || selectedCategory !== 'All' || crowdFilter !== 'All' || maxPrice < 2500) && (
+        {(searchTerm || selectedState !== 'All' || selectedCategory !== 'All') && (
           <div className="pt-1 flex justify-end">
             <button
               onClick={resetFilters}

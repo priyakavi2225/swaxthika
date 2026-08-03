@@ -9,6 +9,7 @@ interface NavbarProps {
   openUserProfile: () => void;
   isAdmin: boolean;
   setIsAdmin: (val: boolean) => void;
+  onSearch?: (query: string) => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -18,10 +19,12 @@ export const Navbar: React.FC<NavbarProps> = ({
   openBookingFlow,
   openUserProfile,
   isAdmin,
-  setIsAdmin
+  setIsAdmin,
+  onSearch
 }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     const handleScroll = () => {
@@ -38,7 +41,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const navItems = [
     { id: 'home', label: 'Home', icon: Compass },
     { id: 'temples', label: 'Temples', icon: Sparkles },
-    { id: 'day-trips', label: 'Day Trips', icon: Calendar },
+    { id: 'trips', label: 'Trips', icon: Calendar },
     { id: 'pooja-sets', label: 'Pooja Shop', icon: ShoppingBag },
     { id: 'my-bookings', label: 'My Bookings', icon: Bus, badge: bookingCount },
     { id: 'about', label: 'About Us', icon: Info },
@@ -46,11 +49,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   ];
 
   const handleNavClick = (id: string) => {
-    if (id === 'day-trips') {
-      openBookingFlow();
-    } else {
-      setCurrentTab(id);
-    }
+    setCurrentTab(id);
     setMobileMenuOpen(false);
   };
 
@@ -118,13 +117,19 @@ export const Navbar: React.FC<NavbarProps> = ({
           <form 
             onSubmit={(e) => { 
               e.preventDefault(); 
-              openBookingFlow(); 
+              if (onSearch && searchQuery.trim()) {
+                onSearch(searchQuery);
+              } else {
+                openBookingFlow();
+              }
             }} 
             className="relative group"
           >
             <input 
               type="text" 
-              placeholder="Search trips..." 
+              placeholder="Search temple name, date, or location..." 
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
               className="bg-white/10 text-white placeholder-white/60 text-xs rounded-full pl-8 pr-3 py-1.5 border border-[#C79A3B]/30 focus:outline-none focus:border-[#C79A3B] w-32 md:w-48 transition-all group-hover:bg-white/20"
             />
             <button type="submit" className="absolute left-2.5 top-1/2 transform -translate-y-1/2 hover:scale-110 transition-transform">
