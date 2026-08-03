@@ -1,0 +1,579 @@
+import React, { useState } from 'react';
+import { TempleTrip, Booking, PoojaSet, TempleDetail, UserProfile, Passenger, SelectedPoojaItem, PricingSummary } from './types';
+import { INITIAL_TRIPS, INITIAL_POOJA_SETS, INITIAL_BOOKINGS, INITIAL_TEMPLES, INITIAL_USER } from './data/mockData';
+
+// Components
+import { Navbar } from './components/Navbar';
+import { Footer } from './components/Footer';
+import { Hero } from './components/Hero';
+import { TripCard } from './components/TripCard';
+import { Step1ChooseTrip } from './components/MultiStepBooking/Step1ChooseTrip';
+import { Step2TripDetails } from './components/MultiStepBooking/Step2TripDetails';
+import { Step3SeatsPassengers } from './components/MultiStepBooking/Step3SeatsPassengers';
+import { Step4PoojaSets } from './components/MultiStepBooking/Step4PoojaSets';
+import { Step5ReviewPayment } from './components/MultiStepBooking/Step5ReviewPayment';
+import { BookingSuccessModal } from './components/BookingSuccessModal';
+import { MyBookings } from './components/MyBookings';
+import { TempleDetailsModal } from './components/TempleDetailsModal';
+import { PoojaShop } from './components/PoojaShop';
+import { AdminDashboard } from './components/AdminDashboard';
+import { UserProfileModal } from './components/UserProfileModal';
+import { BusTrackerModal } from './components/BusTrackerModal';
+import { AboutUs } from './components/AboutUs';
+import { ContactUs } from './components/ContactUs';
+
+// Icons
+import { Sparkles, Star, ShieldCheck, Heart, Clock, ChevronRight, MapPin, Users, HelpCircle, ChevronDown, CheckCircle2, MessageSquare, Compass, X } from 'lucide-react';
+
+export default function App() {
+  // Navigation & View State
+  const [currentTab, setCurrentTab] = useState<string>('home');
+  const [isAdmin, setIsAdmin] = useState<boolean>(false);
+
+  // App Data States
+  const [trips, setTrips] = useState<TempleTrip[]>(INITIAL_TRIPS);
+  const [poojaSets, setPoojaSets] = useState<PoojaSet[]>(INITIAL_POOJA_SETS);
+  const [bookings, setBookings] = useState<Booking[]>(INITIAL_BOOKINGS);
+  const [user, setUser] = useState<UserProfile>(INITIAL_USER);
+  const [temples] = useState<TempleDetail[]>(INITIAL_TEMPLES);
+
+  // Modals
+  const [userProfileOpen, setUserProfileOpen] = useState(false);
+  const [selectedTempleDetail, setSelectedTempleDetail] = useState<TempleDetail | null>(null);
+  const [trackingBooking, setTrackingBooking] = useState<Booking | null>(null);
+  const [confirmedBooking, setConfirmedBooking] = useState<Booking | null>(null);
+
+  // Multi-Step Booking Flow State
+  const [bookingFlowOpen, setBookingFlowOpen] = useState(false);
+  const [bookingStep, setBookingStep] = useState<1 | 2 | 3 | 4 | 5>(1);
+  const [selectedTrip, setSelectedTrip] = useState<TempleTrip | null>(null);
+  const [travelDate, setTravelDate] = useState<string>(() => {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    return tomorrow.toISOString().split('T')[0];
+  });
+  const [selectedPickup, setSelectedPickup] = useState<string>('');
+  const [selectedDrop, setSelectedDrop] = useState<string>('');
+  const [seatCount, setSeatCount] = useState<number>(2);
+  const [passengers, setPassengers] = useState<Passenger[]>([
+    { name: 'Ramesh Kumar', age: 48, gender: 'Male', phone: '9876543210', emergencyContact: '9876543211', aadharNumber: '4839 2019 4832' },
+    { name: 'Lakshmi Ramesh', age: 44, gender: 'Female', phone: '9876543211', emergencyContact: '9876543210', aadharNumber: '9201 4832 1029' }
+  ]);
+  const [selectedPoojaSets, setSelectedPoojaSets] = useState<SelectedPoojaItem[]>([
+    { poojaId: 'pooja-1', title: 'Archana Special Pooja Kit', quantity: 1, price: 251 }
+  ]);
+
+  // FAQ open accordion state
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+
+  // Open Multi-step wizard
+  const startBookingFlow = (tripId?: string) => {
+    if (tripId) {
+      const found = trips.find((t) => t.id === tripId);
+      if (found) {
+        setSelectedTrip(found);
+        setSelectedPickup(found.pickupPoints[0] || '');
+        setSelectedDrop(found.dropPoints[0] || '');
+        setBookingStep(2);
+      } else {
+        setSelectedTrip(null);
+        setBookingStep(1);
+      }
+    } else {
+      setBookingStep(1);
+    }
+    setBookingFlowOpen(true);
+  };
+
+  // Select trip from Step 1 or cards
+  const handleSelectTrip = (trip: TempleTrip) => {
+    setSelectedTrip(trip);
+    setSelectedPickup(trip.pickupPoints[0] || '');
+    setSelectedDrop(trip.dropPoints[0] || '');
+    setBookingStep(2);
+    setBookingFlowOpen(true);
+  };
+
+  // Calculate pricing breakdown dynamically
+  const calculatePricing = (): PricingSummary => {
+    const seatPrice = selectedTrip ? selectedTrip.pricePerSeat : 0;
+    const seatTotal = seatPrice * passengers.length;
+    const poojaTotal = selectedPoojaSets.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const serviceFee = 100;
+    const gst = Math.round((seatTotal + poojaTotal + serviceFee) * 0.05);
+    const grandTotal = seatTotal + poojaTotal + serviceFee + gst;
+
+    return { seatTotal, poojaTotal, serviceFee, gst, grandTotal };
+  };
+
+  // Payment Completed Callback
+  const handlePaymentComplete = (newBooking: Booking) => {
+    setBookings([newBooking, ...bookings]);
+    setConfirmedBooking(newBooking);
+    setBookingFlowOpen(false);
+  };
+
+  // Cancel Booking Handler
+  const handleCancelBooking = (bookingId: string) => {
+    setBookings((prev) =>
+      prev.map((b) => (b.id === bookingId ? { ...b, status: 'Cancelled', paymentStatus: 'Refunded' } : b))
+    );
+  };
+
+  // Search handler from Hero
+  const handleHeroSearch = (destination: string, date: string, numPassengers: number) => {
+    if (date) setTravelDate(date);
+    if (numPassengers > 0) {
+      setSeatCount(numPassengers);
+      setPassengers(
+        Array.from({ length: numPassengers }, (_, i) => ({
+          name: i === 0 ? 'Ramesh Kumar' : i === 1 ? 'Lakshmi Ramesh' : '',
+          age: 35,
+          gender: 'Male',
+          phone: '9876543210'
+        }))
+      );
+    }
+    setCurrentTab('day-trips');
+    startBookingFlow();
+  };
+
+  // FAQ items list
+  const faqs = [
+    {
+      q: 'What is included in the Swaxthika Temple Day Trip package?',
+      a: 'All packages include round-trip luxury AC Volvo/Mercedes bus transport, pre-booked Special Entry VIP darshan tokens, pure vegetarian breakfast and lunch, experienced tour escort guide, and foot care assistance at temple premises.'
+    },
+    {
+      q: 'What is the required dress code for temple darshan?',
+      a: 'Strict traditional Indian attire is mandatory as per temple board rules. Men must wear Dhoti with Kurta/Shirt or Utthareeyam. Women must wear Saree, Half-Saree, or Chudidhar with Dupatta. Jeans, shorts, and sleeveless tops are not allowed inside temple towers.'
+    },
+    {
+      q: 'Is Aadhar Card mandatory for Tirupati and VIP Darshan passes?',
+      a: 'Yes, original government-issued photo ID (Aadhar Card, Passport, or Voter ID) is strictly required by the temple administration at the VIP entry gates. Please carry your original ID during travel.'
+    },
+    {
+      q: 'How are pooja sets delivered during the trip?',
+      a: 'When you pre-book pooja sets during the booking process, your consecrated items (coconut, flowers, camphor, prasadam box) will be handed over to you directly by your Bus Captain before reaching the temple.'
+    },
+    {
+      q: 'What is the cancellation and refund policy?',
+      a: 'We offer a 100% full refund for cancellations made 24 hours prior to departure. 50% refund is issued for cancellations made within 12-24 hours. Refunds are processed instantly back to your original payment mode.'
+    }
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#FBF4E7] text-[#3B2A22] flex flex-col justify-between font-['Inter',sans-serif]">
+      
+      {/* Sticky Navbar */}
+      <Navbar
+        currentTab={currentTab}
+        setCurrentTab={setCurrentTab}
+        bookingCount={bookings.filter((b) => b.status === 'Upcoming').length}
+        openBookingFlow={startBookingFlow}
+        openUserProfile={() => setUserProfileOpen(true)}
+        isAdmin={isAdmin}
+        setIsAdmin={setIsAdmin}
+      />
+
+      {/* Main Content Router */}
+      <main className="flex-1">
+        
+        {/* Admin Dashboard Overlay Mode */}
+        {isAdmin ? (
+          <AdminDashboard
+            trips={trips}
+            setTrips={setTrips}
+            bookings={bookings}
+            setBookings={setBookings}
+            poojaSets={poojaSets}
+            setPoojaSets={setPoojaSets}
+          />
+        ) : (
+          <>
+            {/* HOME TAB VIEW */}
+            {currentTab === 'home' && (
+              <div className="space-y-12 pb-12">
+                
+                {/* Hero Section */}
+                <Hero onSearch={handleHeroSearch} openBookingFlow={startBookingFlow} />
+
+                {/* Featured Day Trips Section */}
+                <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[#C79A3B]/30 pb-4">
+                    <div>
+                      <span className="text-xs font-bold text-[#A6231A] uppercase tracking-wider block">
+                        Popular Devotional Circuits
+                      </span>
+                      <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#5C1A1A]">
+                        Featured One-Day Temple Trips
+                      </h2>
+                    </div>
+
+                    <button
+                      onClick={() => startBookingFlow()}
+                      className="text-xs text-[#A6231A] font-bold hover:underline flex items-center space-x-1 self-start sm:self-auto"
+                    >
+                      <span>Explore All {trips.length} Packages</span>
+                      <ChevronRight className="w-4 h-4 text-[#C79A3B]" />
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {trips.slice(0, 6).map((trip) => (
+                      <TripCard
+                        key={trip.id}
+                        trip={trip}
+                        onSelectTrip={handleSelectTrip}
+                        onViewDetails={(t) => {
+                          const details = temples.find((td) => td.id === `temple-1`) || temples[0];
+                          setSelectedTempleDetail(details);
+                        }}
+                      />
+                    ))}
+                  </div>
+                </section>
+
+                {/* Popular Temples Directory Section */}
+                <section className="bg-[#5C1A1A] text-white py-12 border-y-2 border-[#C79A3B]">
+                  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+                    <div className="text-center max-w-2xl mx-auto space-y-2">
+                      <span className="bg-[#A6231A] text-white text-[10px] font-bold px-3 py-1 rounded uppercase tracking-wider">
+                        Ancient Dravidian Shrines
+                      </span>
+                      <h2 className="font-heading font-extrabold text-2xl sm:text-4xl text-[#FBF4E7]">
+                        Sacred Temple Destinations
+                      </h2>
+                      <p className="text-xs text-[#FBF4E7]/80">
+                        Learn about ancient history, pooja timings, gopuram architecture, and dress code for South India's holiest shrines.
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      {temples.map((temple) => (
+                        <div
+                          key={temple.id}
+                          className="bg-white/10 backdrop-blur-md rounded-2xl border border-[#C79A3B]/40 p-5 space-y-3 hover:border-[#C79A3B] transition-all cursor-pointer group"
+                          onClick={() => setSelectedTempleDetail(temple)}
+                        >
+                          <div className="h-40 rounded-xl overflow-hidden relative">
+                            <img src={temple.bannerImage} alt={temple.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                            <div className="absolute bottom-3 left-3 text-white space-y-0.5">
+                              <span className="text-[10px] text-[#C79A3B] font-bold uppercase">{temple.state}</span>
+                              <h3 className="font-heading font-bold text-lg text-white">{temple.name}</h3>
+                            </div>
+                          </div>
+
+                          <p className="text-xs text-[#FBF4E7]/80 line-clamp-2">{temple.history}</p>
+
+                          <div className="flex justify-between items-center text-xs pt-1 border-t border-white/10">
+                            <span className="text-[#C79A3B] font-bold">★ {temple.rating} / 5.0 Rating</span>
+                            <span className="text-[#FBF4E7] font-bold group-hover:text-[#C79A3B] flex items-center space-x-1">
+                              <span>View History & Pooja Schedule</span>
+                              <ChevronRight className="w-3.5 h-3.5" />
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+
+                {/* Devotee Testimonials */}
+                <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+                  <div className="text-center space-y-1">
+                    <span className="text-xs font-bold text-[#A6231A] uppercase tracking-wider">Devotee Blessings</span>
+                    <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#5C1A1A]">Devotee Experiences & Reviews</h2>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
+                    {[
+                      {
+                        name: 'Srinivasan & Kamala Ammal',
+                        location: 'Chennai',
+                        trip: 'Tirupati VIP Darshan Tour',
+                        comment: 'At age 72, standing in long queues was impossible for us. Swaxthika Travel handled our VIP entry pass and low-floor bus boarding so comfortably. God bless the team!'
+                      },
+                      {
+                        name: 'Karthik & Meenakshi',
+                        location: 'Bengaluru',
+                        trip: 'Madurai & Rameshwaram Express',
+                        comment: 'The 22 Holy Tirthas bath guide in Rameshwaram was top class. Punctual bus departure, excellent vegetarian lunch, and smooth return!'
+                      },
+                      {
+                        name: 'Anand Kumar',
+                        location: 'Hyderabad',
+                        trip: 'Tanjore Big Temple & Chidambaram',
+                        comment: 'Very professional. The driver and guide were courteous. Pre-booked pooja sets were fresh and handed over right before entering Chidambaram Nataraja temple.'
+                      }
+                    ].map((review, idx) => (
+                      <div key={idx} className="sacred-card bg-white p-5 rounded-xl border border-[#C79A3B]/30 space-y-3">
+                        <div className="flex items-center space-x-1 text-[#C79A3B]">
+                          {[...Array(5)].map((_, i) => (
+                            <Star key={i} className="w-3.5 h-3.5 fill-[#C79A3B]" />
+                          ))}
+                        </div>
+                        <p className="text-[#6E655D] italic leading-relaxed">"{review.comment}"</p>
+                        <div className="pt-2 border-t border-gray-100">
+                          <strong className="block text-[#3B2A22]">{review.name}</strong>
+                          <span className="text-[10px] text-[#A6231A] font-semibold">{review.trip} ({review.location})</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                {/* FAQ Accordion Section */}
+                <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+                  <div className="text-center space-y-1">
+                    <span className="text-xs font-bold text-[#A6231A] uppercase tracking-wider">Devotee Assistance</span>
+                    <h2 className="font-heading font-extrabold text-2xl text-[#5C1A1A]">Frequently Asked Questions</h2>
+                  </div>
+
+                  <div className="space-y-3">
+                    {faqs.map((faq, idx) => (
+                      <div key={idx} className="bg-white rounded-xl border border-[#C79A3B]/30 overflow-hidden shadow-sm">
+                        <button
+                          onClick={() => setOpenFaqIndex(openFaqIndex === idx ? null : idx)}
+                          className="w-full p-4 text-left font-bold text-xs sm:text-sm text-[#3B2A22] flex justify-between items-center hover:bg-[#FBF4E7]/50"
+                        >
+                          <span>{faq.q}</span>
+                          <ChevronDown className={`w-4 h-4 text-[#A6231A] transition-transform ${openFaqIndex === idx ? 'rotate-180' : ''}`} />
+                        </button>
+                        {openFaqIndex === idx && (
+                          <div className="p-4 pt-0 text-xs text-[#6E655D] leading-relaxed border-t border-gray-100">
+                            {faq.a}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+              </div>
+            )}
+
+            {/* TEMPLES DIRECTORY TAB */}
+            {currentTab === 'temples' && (
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+                <div className="bg-[#5C1A1A] text-white p-6 rounded-2xl border-2 border-[#C79A3B] shadow-xl text-center space-y-2">
+                  <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#FBF4E7]">Sacred Temples Directory</h1>
+                  <p className="text-xs text-[#FBF4E7]/80">Explore ancient South Indian shrines, gopuram architecture, and pooja schedules.</p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {temples.map((temple) => (
+                    <div key={temple.id} className="bg-white rounded-xl border border-[#C79A3B]/30 overflow-hidden p-5 space-y-3 shadow-sm hover:shadow-md transition-shadow">
+                      <div className="h-48 rounded-lg overflow-hidden relative">
+                        <img src={temple.bannerImage} alt={temple.name} className="w-full h-full object-cover" />
+                      </div>
+                      <h2 className="font-heading font-bold text-lg text-[#5C1A1A]">{temple.name}</h2>
+                      <p className="text-xs text-[#6E655D]">{temple.history}</p>
+                      <button
+                        onClick={() => setSelectedTempleDetail(temple)}
+                        className="sacred-btn bg-[#A6231A] text-white px-4 py-2 rounded-lg text-xs font-bold"
+                      >
+                        View Full History & Pooja Schedule
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* DAY TRIPS & MULTI-STEP BOOKING PAGE */}
+            {currentTab === 'day-trips' && (
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+                <Step1ChooseTrip
+                  trips={trips}
+                  onSelectTrip={handleSelectTrip}
+                  onViewDetails={(t) => {
+                    const found = temples.find((td) => td.id === 'temple-1') || temples[0];
+                    setSelectedTempleDetail(found);
+                  }}
+                  selectedTripId={selectedTrip?.id}
+                />
+              </div>
+            )}
+
+            {/* POOJA SHOP TAB */}
+            {currentTab === 'pooja-sets' && (
+              <PoojaShop poojaSets={poojaSets} openBookingFlow={startBookingFlow} />
+            )}
+
+            {/* MY BOOKINGS TAB */}
+            {currentTab === 'my-bookings' && (
+              <MyBookings
+                bookings={bookings}
+                onCancelBooking={handleCancelBooking}
+                onTrackBus={(b) => setTrackingBooking(b)}
+                openBookingFlow={startBookingFlow}
+              />
+            )}
+
+            {/* ABOUT US TAB */}
+            {currentTab === 'about' && (
+              <AboutUs openBookingFlow={startBookingFlow} />
+            )}
+
+            {/* CONTACT US TAB */}
+            {currentTab === 'contact' && (
+              <ContactUs />
+            )}
+          </>
+        )}
+
+      </main>
+
+      {/* Footer */}
+      <Footer setCurrentTab={setCurrentTab} openBookingFlow={startBookingFlow} />
+
+      {/* MULTI-STEP BOOKING WIZARD MODAL */}
+      {bookingFlowOpen && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto animate-fadeIn">
+          <div className="bg-[#FBF4E7] w-full max-w-5xl rounded-2xl border-2 border-[#C79A3B] shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col text-[#3B2A22]">
+            
+            {/* Modal Header & Progress Indicator */}
+            <div className="bg-[#5C1A1A] text-white p-4 sm:p-5 border-b border-[#C79A3B]/40 relative">
+              <button
+                onClick={() => setBookingFlowOpen(false)}
+                className="absolute top-4 right-4 text-white/80 hover:text-white p-1 rounded-full bg-white/10"
+              >
+                <X className="w-5 h-5" />
+              </button>
+
+              <div className="max-w-2xl mx-auto space-y-3">
+                <div className="flex items-center justify-between text-xs font-bold text-[#C79A3B]">
+                  <span>Step {bookingStep} of 5</span>
+                  <span className="text-white">
+                    {bookingStep === 1 && 'Choose Trip'}
+                    {bookingStep === 2 && 'Trip Details'}
+                    {bookingStep === 3 && 'Seats & Passengers'}
+                    {bookingStep === 4 && 'Pooja Sets'}
+                    {bookingStep === 5 && 'Review & Payment'}
+                  </span>
+                </div>
+
+                {/* Animated Progress Bar */}
+                <div className="w-full bg-white/20 h-2 rounded-full overflow-hidden">
+                  <div
+                    className="bg-gradient-to-r from-[#C79A3B] to-[#A6231A] h-full transition-all duration-500"
+                    style={{ width: `${(bookingStep / 5) * 100}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Step Component Viewport */}
+            <div className="p-4 sm:p-6 overflow-y-auto flex-1">
+              {bookingStep === 1 && (
+                <Step1ChooseTrip
+                  trips={trips}
+                  onSelectTrip={(t) => {
+                    setSelectedTrip(t);
+                    setSelectedPickup(t.pickupPoints[0] || '');
+                    setSelectedDrop(t.dropPoints[0] || '');
+                    setBookingStep(2);
+                  }}
+                  onViewDetails={(t) => {
+                    setSelectedTempleDetail(temples[0]);
+                  }}
+                  selectedTripId={selectedTrip?.id}
+                />
+              )}
+
+              {bookingStep === 2 && selectedTrip && (
+                <Step2TripDetails
+                  trip={selectedTrip}
+                  travelDate={travelDate}
+                  setTravelDate={setTravelDate}
+                  selectedPickup={selectedPickup}
+                  setSelectedPickup={setSelectedPickup}
+                  selectedDrop={selectedDrop}
+                  setSelectedDrop={setSelectedDrop}
+                  onContinue={() => setBookingStep(3)}
+                  onBack={() => setBookingStep(1)}
+                />
+              )}
+
+              {bookingStep === 3 && (
+                <Step3SeatsPassengers
+                  passengers={passengers}
+                  setPassengers={setPassengers}
+                  seatCount={seatCount}
+                  setSeatCount={setSeatCount}
+                  savedPassengers={user.savedPassengers}
+                  onContinue={() => setBookingStep(4)}
+                  onBack={() => setBookingStep(2)}
+                />
+              )}
+
+              {bookingStep === 4 && (
+                <Step4PoojaSets
+                  poojaSets={poojaSets}
+                  selectedPoojaSets={selectedPoojaSets}
+                  setSelectedPoojaSets={setSelectedPoojaSets}
+                  onContinue={() => setBookingStep(5)}
+                  onBack={() => setBookingStep(3)}
+                />
+              )}
+
+              {bookingStep === 5 && selectedTrip && (
+                <Step5ReviewPayment
+                  trip={selectedTrip}
+                  travelDate={travelDate}
+                  pickupPoint={selectedPickup}
+                  passengers={passengers}
+                  selectedPoojaSets={selectedPoojaSets}
+                  pricing={calculatePricing()}
+                  onPaymentComplete={handlePaymentComplete}
+                  onBack={() => setBookingStep(4)}
+                />
+              )}
+            </div>
+
+          </div>
+        </div>
+      )}
+
+      {/* BOOKING SUCCESS MODAL */}
+      {confirmedBooking && (
+        <BookingSuccessModal
+          booking={confirmedBooking}
+          onClose={() => setConfirmedBooking(null)}
+          onTrackBus={(b) => setTrackingBooking(b)}
+          onViewMyBookings={() => setCurrentTab('my-bookings')}
+        />
+      )}
+
+      {/* TEMPLE DETAILS MODAL */}
+      {selectedTempleDetail && (
+        <TempleDetailsModal
+          temple={selectedTempleDetail}
+          trip={trips[0]}
+          onClose={() => setSelectedTempleDetail(null)}
+          onBookTrip={startBookingFlow}
+        />
+      )}
+
+      {/* USER PROFILE MODAL */}
+      {userProfileOpen && (
+        <UserProfileModal
+          user={user}
+          setUser={setUser}
+          onClose={() => setUserProfileOpen(false)}
+        />
+      )}
+
+      {/* LIVE BUS TRACKER MODAL */}
+      {trackingBooking && (
+        <BusTrackerModal
+          booking={trackingBooking}
+          onClose={() => setTrackingBooking(null)}
+        />
+      )}
+
+    </div>
+  );
+}

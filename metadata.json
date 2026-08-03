@@ -1,0 +1,6 @@
+{
+  "name": "Swaxthika Travel",
+  "description": "Temple Day Trip Booking & Devotional Tourism Platform with Multi-Step Booking, Pooja Sets, Ticket Downloads, and Admin Dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

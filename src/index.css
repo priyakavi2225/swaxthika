@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@theme {
+  --font-poppins: 'Poppins', sans-serif;
+  --font-inter: 'Inter', sans-serif;
+  
+  --color-kumkum: #A6231A;
+  --color-temple-gold: #C79A3B;
+  --color-saffron: #E58F3B;
+  --color-sandal: #FBF4E7;
+  --color-gopuram-stone: #3B2A22;
+  --color-deep-maroon: #5C1A1A;
+  --color-neutral-grey: #6E655D;
+  --color-success-green: #3E7B4F;
+  --color-crowd-amber: #D98E2B;
+  --color-crowd-red: #B3382C;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #FBF4E7;
+  color: #3B2A22;
+}
+
+h1, h2, h3, h4, h5, h6, .font-heading {
+  font-family: 'Poppins', sans-serif;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F2E8D5;
+}
+::-webkit-scrollbar-thumb {
+  background: #C79A3B;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #A6231A;
+}
+
+/* Glassmorphism soft gold card effect */
+.sacred-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(199, 154, 59, 0.2);
+  border-radius: 12px;
+  box-shadow: 0 4px 16px -2px rgba(59, 42, 34, 0.06);
+  transition: all 0.25s ease-in-out;
+}
+
+.sacred-card:hover {
+  border-color: rgba(199, 154, 59, 0.5);
+  box-shadow: 0 8px 24px -4px rgba(166, 35, 26, 0.12);
+}
+
+.sacred-btn {
+  border-radius: 10px;
+  font-weight: 600;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 8px rgba(166, 35, 26, 0.15);
+}
+
+.sacred-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(166, 35, 26, 0.25);
+}
+
+.sacred-btn:active {
+  transform: translateY(0);
+}
+
+/* Temple motif pattern overlays */
+.temple-pattern-bg {
+  background-color: #5C1A1A;
+  background-image: radial-gradient(#C79A3B 0.75px, transparent 0.75px), radial-gradient(#C79A3B 0.75px, #5C1A1A 0.75px);
+  background-size: 30px 30px;
+  background-position: 0 0, 15px 15px;
+  opacity: 0.98;
+}
