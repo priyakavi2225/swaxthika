@@ -1,8 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-poppins: 'Poppins', sans-serif;
-  --font-inter: 'Inter', sans-serif;
+  --font-pt-sans: 'PT Sans', sans-serif;
   
   --color-kumkum: #A6231A;
   --color-temple-gold: #C79A3B;
@@ -17,13 +16,13 @@
 }
 
 body {
-  font-family: 'Inter', sans-serif;
+  font-family: 'PT Sans', sans-serif;
   background-color: #FBF4E7;
   color: #3B2A22;
 }
 
 h1, h2, h3, h4, h5, h6, .font-heading {
-  font-family: 'Poppins', sans-serif;
+  font-family: 'PT Sans', sans-serif;
 }
 
 /* Custom Scrollbar */
@@ -79,4 +78,22 @@ h1, h2, h3, h4, h5, h6, .font-heading {
   background-size: 30px 30px;
   background-position: 0 0, 15px 15px;
   opacity: 0.98;
+}
+
+@keyframes orbit1 {
+  from { transform: rotate(0deg) translateX(max(200px, 20vw)) rotate(0deg); }
+  to   { transform: rotate(360deg) translateX(max(200px, 20vw)) rotate(-360deg); }
+}
+
+@keyframes orbit2 {
+  from { transform: rotate(180deg) translateX(max(200px, 20vw)) rotate(-180deg); }
+  to   { transform: rotate(540deg) translateX(max(200px, 20vw)) rotate(-540deg); }
+}
+
+.animate-orbit-1 {
+  animation: orbit1 35s linear infinite;
+}
+
+.animate-orbit-2 {
+  animation: orbit2 35s linear infinite;
 }

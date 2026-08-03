@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Phone, Compass, Calendar, ShoppingBag, Info, Mail, User, ShieldCheck, Bus, Heart, Sparkles, Menu, X, ChevronRight } from 'lucide-react';
+import { Phone, Compass, Calendar, ShoppingBag, Info, Mail, User, ShieldCheck, Bus, Heart, Sparkles, Menu, X, ChevronRight, Search } from 'lucide-react';
 
 interface NavbarProps {
   currentTab: string;
@@ -60,59 +60,26 @@ export const Navbar: React.FC<NavbarProps> = ({
         ? 'bg-[#5C1A1A] text-white shadow-xl py-2.5 border-b border-[#C79A3B]/30' 
         : 'bg-[#5C1A1A] text-white py-3.5 border-b border-[#C79A3B]/20'
     }`}>
-      {/* Top Banner Bar for 24/7 Devotee Support */}
-      <div className="bg-[#A6231A] text-[#FBF4E7] text-xs py-1 px-4 border-b border-[#C79A3B]/30 hidden sm:block">
-        <div className="max-w-7xl mx-auto flex justify-between items-center">
-          <div className="flex items-center space-x-4">
-            <span className="flex items-center space-x-1.5 font-medium">
-              <span className="w-2 h-2 rounded-full bg-[#E58F3B] animate-pulse"></span>
-              <span>Daily Temple Trips & VIP Darshan Passes Active</span>
-            </span>
-            <span className="text-[#C79A3B]">•</span>
-            <span>Pure Vegetarian Meals Included</span>
-          </div>
-          <div className="flex items-center space-x-5">
-            <a 
-              href="tel:+919876543210" 
-              className="flex items-center space-x-1 hover:text-[#C79A3B] transition-colors"
-              title="Call Devotee Support"
-            >
-              <Phone className="w-3 h-3 text-[#C79A3B]" />
-              <span className="font-semibold">24/7 Helpline: +91 98765 43210</span>
-            </a>
-            <a 
-              href="https://wa.me/919876543210" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="bg-[#3E7B4F] text-white px-2 py-0.5 rounded text-[10px] font-bold hover:bg-[#3E7B4F]/90 transition-colors"
-            >
-              WhatsApp Us
-            </a>
-          </div>
-        </div>
-      </div>
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-        {/* Brand Logo */}
-        <div 
-          onClick={() => handleNavClick('home')}
-          className="flex items-center space-x-3 cursor-pointer group"
-        >
-          {/* Sacred Gopuram Emblem Icon */}
-          <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#C79A3B] to-[#A6231A] p-0.5 shadow-md group-hover:scale-105 transition-transform">
-            <div className="w-full h-full bg-[#5C1A1A] rounded-[7px] flex items-center justify-center border border-[#C79A3B]/40">
-              <svg viewBox="0 0 24 24" className="w-6 h-6 text-[#C79A3B]" fill="currentColor">
-                {/* Temple Gopuram Tower Silhouette SVG */}
-                <path d="M12 2L15 6H9L12 2ZM8 7H16L17 11H7L8 7ZM6 12H18L19 16H5L6 12ZM4 17H20V21H4V17ZM10 18H14V21H10V18Z" />
-              </svg>
+        
+        <div className="flex items-center space-x-6 xl:space-x-10">
+          {/* Brand Logo */}
+          <div 
+            onClick={() => handleNavClick('home')}
+            className="flex items-center space-x-3 cursor-pointer group"
+          >
+          {/* Sacred Gopuram Emblem Icon replaced by Custom Logo */}
+          <div className="w-10 h-10 md:w-12 md:h-12 rounded-lg bg-gradient-to-br from-[#C79A3B] to-[#A6231A] p-0.5 shadow-md group-hover:scale-105 transition-transform">
+            <div className="w-full h-full bg-[#FBF4E7] rounded-[7px] flex items-center justify-center border border-[#C79A3B]/40 overflow-hidden">
+              <img src="/hero-logo.jpg" alt="Swaxthika Travel" className="w-full h-full object-cover" />
             </div>
           </div>
           <div>
             <span className="font-heading font-extrabold text-xl sm:text-2xl tracking-wide bg-gradient-to-r from-[#FBF4E7] via-[#C79A3B] to-[#E58F3B] bg-clip-text text-transparent">
-              Swaxthika Travel
+              Swaxthika
             </span>
             <span className="block text-[10px] sm:text-[11px] text-[#C79A3B] font-medium tracking-wider uppercase -mt-0.5">
-              Devotional Journeys, Sacred Memories
+              Travel
             </span>
           </div>
         </div>
@@ -142,10 +109,29 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             );
           })}
-        </nav>
+          </nav>
+        </div>
 
         {/* Right CTA Area: Quick Book, Profile & Admin Toggle */}
         <div className="hidden sm:flex items-center space-x-3">
+          {/* Search Bar / Icon */}
+          <form 
+            onSubmit={(e) => { 
+              e.preventDefault(); 
+              openBookingFlow(); 
+            }} 
+            className="relative group"
+          >
+            <input 
+              type="text" 
+              placeholder="Search trips..." 
+              className="bg-white/10 text-white placeholder-white/60 text-xs rounded-full pl-8 pr-3 py-1.5 border border-[#C79A3B]/30 focus:outline-none focus:border-[#C79A3B] w-32 md:w-48 transition-all group-hover:bg-white/20"
+            />
+            <button type="submit" className="absolute left-2.5 top-1/2 transform -translate-y-1/2 hover:scale-110 transition-transform">
+              <Search className="w-3.5 h-3.5 text-[#C79A3B]" />
+            </button>
+          </form>
+
           {/* Admin Mode Switch Toggle */}
           <button
             onClick={() => setIsAdmin(!isAdmin)}

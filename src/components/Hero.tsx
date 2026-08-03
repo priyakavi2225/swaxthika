@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Search, Calendar, Users, MapPin, Sparkles, ShieldCheck, Clock, Award, Star } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Sparkles, ShieldCheck, Clock, Star } from 'lucide-react';
 
 interface HeroProps {
   onSearch: (destination: string, date: string, passengers: number) => void;
@@ -7,34 +7,44 @@ interface HeroProps {
 }
 
 export const Hero: React.FC<HeroProps> = ({ onSearch, openBookingFlow }) => {
-  const [destination, setDestination] = useState('');
-  const [travelDate, setTravelDate] = useState(() => {
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    return tomorrow.toISOString().split('T')[0];
-  });
-  const [passengers, setPassengers] = useState(2);
+  const [currentBg, setCurrentBg] = useState(0);
+  const backgrounds = [
+    '/bg1.jpg',
+    '/bg2.jpg',
+    '/bg3.jpg',
+    '/bg4.jpg'
+  ];
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSearch(destination, travelDate, passengers);
-  };
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentBg((prev) => (prev + 1) % backgrounds.length);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, []);
 
   return (
-    <div className="relative min-h-[540px] md:min-h-[580px] bg-[#5C1A1A] text-white overflow-hidden flex flex-col justify-between">
-      {/* Background Image with Dark Sacred Gradient Overlays */}
-      <div 
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-40 mix-blend-luminosity scale-105 transform duration-1000"
-        style={{
-          backgroundImage: `url('https://images.unsplash.com/photo-1627894483216-2138af692e32?auto=format&fit=crop&q=80&w=1920')`
-        }}
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#5C1A1A] via-[#5C1A1A]/70 to-transparent" />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#5C1A1A]/90 via-[#5C1A1A]/60 to-transparent" />
+    <div className="relative min-h-[800px] md:min-h-screen bg-black text-white overflow-hidden flex flex-col justify-between">
+      {/* Animated Slideshow Background */}
+      <div className="absolute inset-0 overflow-hidden z-0 bg-black">
+        {backgrounds.map((bg, index) => (
+          <div
+            key={bg}
+            className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-all duration-1000 ease-in-out ${
+              currentBg === index ? 'opacity-100 saturate-150 contrast-110 brightness-105 scale-105' : 'opacity-0 scale-100'
+            }`}
+            style={{ backgroundImage: `url('${bg}')` }}
+          />
+        ))}
+        {/* Gradient overlays to ensure text readability without red tint */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/30 to-transparent" />
+      </div>
 
       {/* Hero Content Area */}
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 w-full my-auto">
-        <div className="max-w-3xl space-y-4">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-32 w-full my-auto flex items-center flex-grow min-h-[700px]">
+
+        {/* Foreground Text Content */}
+        <div className="max-w-3xl space-y-6 text-left relative z-10">
           
           {/* Temple Tag / Badge */}
           <div className="inline-flex items-center space-x-2 bg-[#A6231A]/80 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-[#C79A3B]/50 text-xs text-[#FBF4E7] shadow-lg">
@@ -43,115 +53,31 @@ export const Hero: React.FC<HeroProps> = ({ onSearch, openBookingFlow }) => {
           </div>
 
           {/* Title */}
-          <h1 className="font-heading font-extrabold text-3xl sm:text-5xl lg:text-6xl text-white tracking-tight leading-tight">
-            Book Your <span className="bg-gradient-to-r from-[#FBF4E7] via-[#C79A3B] to-[#E58F3B] bg-clip-text text-transparent">Sacred Journey</span>
+          <h1 className="font-heading font-extrabold text-4xl sm:text-6xl lg:text-7xl text-white tracking-tight leading-tight drop-shadow-lg">
+            Book Your <br className="hidden sm:block" /> <span className="bg-gradient-to-r from-[#FBF4E7] via-[#C79A3B] to-[#E58F3B] bg-clip-text text-transparent">Sacred Journey</span>
           </h1>
 
           {/* Subtitle */}
-          <p className="text-base sm:text-xl text-[#FBF4E7]/90 font-normal leading-relaxed max-w-2xl">
+          <p className="text-lg sm:text-xl text-[#FBF4E7]/90 font-medium leading-relaxed max-w-2xl drop-shadow-md">
             Experience peaceful temple tours across South India with guaranteed VIP darshan passes, AC Volvo luxury coaches, pure vegetarian meals, and guided pooja sets.
           </p>
 
           {/* Key Value Pill Highlights */}
-          <div className="flex flex-wrap gap-3 text-xs text-[#FBF4E7] pt-1">
-            <span className="flex items-center space-x-1.5 bg-black/30 backdrop-blur-sm px-2.5 py-1 rounded-md border border-white/10">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#3E7B4F]" />
-              <span>Confirmed VIP Darshan</span>
+          <div className="flex flex-wrap gap-3 text-xs text-[#FBF4E7] pt-2">
+            <span className="flex items-center space-x-1.5 bg-black/40 backdrop-blur-md px-3 py-1.5 rounded-md border border-white/20 shadow-md">
+              <ShieldCheck className="w-4 h-4 text-[#3E7B4F]" />
+              <span className="font-semibold">Confirmed VIP Darshan</span>
             </span>
-            <span className="flex items-center space-x-1.5 bg-black/30 backdrop-blur-sm px-2.5 py-1 rounded-md border border-white/10">
-              <Clock className="w-3.5 h-3.5 text-[#C79A3B]" />
-              <span>Same-Day Departure & Return</span>
+            <span className="flex items-center space-x-1.5 bg-black/40 backdrop-blur-md px-3 py-1.5 rounded-md border border-white/20 shadow-md">
+              <Clock className="w-4 h-4 text-[#C79A3B]" />
+              <span className="font-semibold">Same-Day Departure & Return</span>
             </span>
-            <span className="flex items-center space-x-1.5 bg-black/30 backdrop-blur-sm px-2.5 py-1 rounded-md border border-white/10">
-              <Star className="w-3.5 h-3.5 text-[#E58F3B]" />
-              <span>4.9★ Rated by 50,000+ Devotees</span>
+            <span className="flex items-center space-x-1.5 bg-black/40 backdrop-blur-md px-3 py-1.5 rounded-md border border-white/20 shadow-md">
+              <Star className="w-4 h-4 text-[#E58F3B]" />
+              <span className="font-semibold">4.9★ Rated by 50,000+ Devotees</span>
             </span>
           </div>
         </div>
-
-        {/* Search Bar Panel Card */}
-        <div className="mt-8 bg-[#FBF4E7] rounded-xl p-4 sm:p-6 shadow-2xl border-2 border-[#C79A3B]/60 text-[#3B2A22]">
-          <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
-            
-            {/* Destination / Temple Input */}
-            <div className="lg:col-span-4 space-y-1">
-              <label className="block text-xs font-bold text-[#3B2A22] uppercase tracking-wider flex items-center space-x-1">
-                <MapPin className="w-3.5 h-3.5 text-[#A6231A]" />
-                <span>Destination / Temple</span>
-              </label>
-              <div className="relative">
-                <input
-                  type="text"
-                  placeholder="e.g. Tirupati Balaji, Madurai, Rameshwaram..."
-                  value={destination}
-                  onChange={(e) => setDestination(e.target.value)}
-                  className="w-full bg-white text-[#3B2A22] placeholder-[#6E655D] px-3.5 py-2.5 rounded-lg border border-[#C79A3B]/40 focus:outline-none focus:ring-2 focus:ring-[#A6231A] text-sm font-medium shadow-sm"
-                />
-              </div>
-            </div>
-
-            {/* Travel Date */}
-            <div className="lg:col-span-3 space-y-1">
-              <label className="block text-xs font-bold text-[#3B2A22] uppercase tracking-wider flex items-center space-x-1">
-                <Calendar className="w-3.5 h-3.5 text-[#A6231A]" />
-                <span>Travel Date</span>
-              </label>
-              <input
-                type="date"
-                value={travelDate}
-                min={new Date().toISOString().split('T')[0]}
-                onChange={(e) => setTravelDate(e.target.value)}
-                className="w-full bg-white text-[#3B2A22] px-3.5 py-2.5 rounded-lg border border-[#C79A3B]/40 focus:outline-none focus:ring-2 focus:ring-[#A6231A] text-sm font-medium shadow-sm"
-              />
-            </div>
-
-            {/* Number of Passengers */}
-            <div className="lg:col-span-2 space-y-1">
-              <label className="block text-xs font-bold text-[#3B2A22] uppercase tracking-wider flex items-center space-x-1">
-                <Users className="w-3.5 h-3.5 text-[#A6231A]" />
-                <span>Devotees</span>
-              </label>
-              <select
-                value={passengers}
-                onChange={(e) => setPassengers(Number(e.target.value))}
-                className="w-full bg-white text-[#3B2A22] px-3.5 py-2.5 rounded-lg border border-[#C79A3B]/40 focus:outline-none focus:ring-2 focus:ring-[#A6231A] text-sm font-medium shadow-sm"
-              >
-                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
-                  <option key={num} value={num}>
-                    {num} {num === 1 ? 'Passenger' : 'Passengers'}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Search CTA Button */}
-            <div className="lg:col-span-3">
-              <button
-                type="submit"
-                className="sacred-btn w-full bg-[#A6231A] hover:bg-[#801B14] text-white py-2.5 px-4 rounded-lg text-sm font-bold flex items-center justify-center space-x-2 shadow-md border border-[#C79A3B]/40"
-              >
-                <Search className="w-4 h-4 text-[#C79A3B]" />
-                <span>Search Day Trips</span>
-              </button>
-            </div>
-
-          </form>
-
-          {/* Quick Filter Tag Buttons */}
-          <div className="mt-3.5 pt-3 border-t border-[#C79A3B]/20 flex items-center flex-wrap gap-2 text-xs">
-            <span className="text-[#6E655D] font-medium">Trending Trips:</span>
-            {['Tirupati Balaji VIP', 'Madurai Meenakshi', 'Rameshwaram Tirthas', 'Palani Murugan', 'Tanjore Big Temple'].map((tag) => (
-              <button
-                key={tag}
-                onClick={() => { setDestination(tag); openBookingFlow(); }}
-                className="bg-[#C79A3B]/10 hover:bg-[#A6231A] hover:text-white text-[#5C1A1A] px-2.5 py-1 rounded-md transition-colors text-xs font-semibold border border-[#C79A3B]/30"
-              >
-                {tag}
-              </button>
-            ))}
-          </div>
-        </div>
-
       </div>
 
       {/* Statistics Strip */}
