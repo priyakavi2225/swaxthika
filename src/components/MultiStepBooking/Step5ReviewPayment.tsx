@@ -75,7 +75,7 @@ export const Step5ReviewPayment: React.FC<Step5Props> = ({
         <div>
           <h2 className="font-heading font-extrabold text-xl text-[#FBF4E7] flex items-center space-x-2">
             <Sparkles className="w-5 h-5 text-[#C79A3B]" />
-            <span>Step 5: Review Booking & Secure Payment</span>
+            <span>Step 4: Review Booking & Secure Payment</span>
           </h2>
           <p className="text-xs text-[#FBF4E7]/80 mt-1">
             256-Bit SSL Encrypted Payment Gateway. Instant SMS & E-Ticket Generation.
@@ -347,7 +347,7 @@ export const Step5ReviewPayment: React.FC<Step5Props> = ({
 
           </div>
 
-          {/* Submit CTA & Back */}
+          {/* Submit CTA */}
           <div className="pt-4 space-y-3">
             <button
               onClick={handlePayNow}
@@ -362,18 +362,9 @@ export const Step5ReviewPayment: React.FC<Step5Props> = ({
               ) : (
                 <>
                   <Lock className="w-4 h-4 text-[#C79A3B]" />
-                  <span>Pay ₹{pricing.grandTotal} & Confirm Booking</span>
+                  <span>Confirm Booking</span>
                 </>
               )}
-            </button>
-
-            <button
-              onClick={onBack}
-              disabled={isProcessing}
-              className="w-full bg-transparent hover:bg-gray-100 text-[#3B2A22] py-2 rounded-lg text-xs font-bold border border-gray-300 flex items-center justify-center space-x-1"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Pooja Sets</span>
             </button>
           </div>
 

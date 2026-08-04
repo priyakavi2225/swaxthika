@@ -1,6 +1,6 @@
 import React from 'react';
 import { TempleTrip, CrowdLevel } from '../types';
-import { Clock, MapPin, Users, ChevronRight, ShieldCheck, Sparkles, Eye, Info } from 'lucide-react';
+import { MapPin, ChevronRight, Eye } from 'lucide-react';
 
 interface TripCardProps {
   trip: TempleTrip;
@@ -36,123 +36,52 @@ export const TripCard: React.FC<TripCardProps> = ({ trip, onSelectTrip, onViewDe
   };
 
   return (
-    <div className="sacred-card group flex flex-col h-full overflow-hidden bg-white rounded-xl border border-[#C79A3B]/30 hover:border-[#C79A3B] transition-all duration-300 hover:shadow-xl">
-      {/* Image Banner Header */}
-      <div className="relative h-48 overflow-hidden bg-[#3B2A22]">
-        <img 
-          src={trip.image} 
-          alt={trip.templeName}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+    <div 
+      className="sacred-card group relative flex flex-col aspect-[3/4] overflow-hidden bg-[#3B2A22] rounded-2xl cursor-pointer hover:shadow-2xl transition-all duration-300"
+      onClick={() => { if (trip.availableSeats > 0) onSelectTrip(trip); else onViewDetails(trip); }}
+    >
+      <img 
+        src={trip.image} 
+        alt={trip.templeName}
+        className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/10" />
 
-        {/* State / Category Badge Top Left */}
-        <div className="absolute top-3 left-3 flex flex-col space-y-1">
-          <span className="bg-[#5C1A1A]/90 backdrop-blur-md text-[#FBF4E7] text-[10px] font-bold px-2.5 py-1 rounded-md border border-[#C79A3B]/40 uppercase tracking-wider">
-            {trip.category}
-          </span>
-        </div>
-
-        {/* Crowd Indicator Badge Top Right */}
-        <div className="absolute top-3 right-3">
-          {getCrowdBadge(trip.crowdLevel)}
-        </div>
-
-        {/* Temple Name & Location Bottom Overlay */}
-        <div className="absolute bottom-3 left-3 right-3 text-white space-y-0.5">
-          <h3 className="font-heading font-bold text-lg leading-snug line-clamp-1 drop-shadow-md text-[#FBF4E7] group-hover:text-[#C79A3B] transition-colors">
-            {trip.templeName}
-          </h3>
-          <p className="text-xs text-[#FBF4E7]/90 flex items-center space-x-1">
-            <MapPin className="w-3.5 h-3.5 text-[#C79A3B] shrink-0" />
-            <span className="truncate">{trip.city}, {trip.state}</span>
-          </p>
-        </div>
+      {/* State / Category Badge Top Left */}
+      <div className="absolute top-4 left-4 z-10">
+        <span className="bg-[#5C1A1A]/90 backdrop-blur-md text-[#FBF4E7] text-[10px] font-bold px-2.5 py-1 rounded border border-[#C79A3B]/40 uppercase tracking-wider shadow-md">
+          {trip.category}
+        </span>
       </div>
 
-      {/* Card Content Details Body */}
-      <div className="p-4 flex-1 flex flex-col justify-between space-y-4">
+      {/* Crowd Indicator Badge Top Right */}
+      <div className="absolute top-4 right-4 z-10">
+        {getCrowdBadge(trip.crowdLevel)}
+      </div>
+
+      {/* Temple Name & Location Bottom Overlay */}
+      <div className="absolute bottom-0 left-0 right-0 p-5 space-y-1 z-10">
+        <h3 className="font-heading font-extrabold text-2xl leading-tight text-white drop-shadow-lg group-hover:text-[#C79A3B] transition-colors">
+          {trip.templeName}
+        </h3>
+        <p className="text-sm text-[#FBF4E7] flex items-center space-x-1.5 drop-shadow-md">
+          <MapPin className="w-4 h-4 text-[#C79A3B] shrink-0" />
+          <span className="truncate">{trip.city}, {trip.state}</span>
+        </p>
         
-        {/* Bus Specs & Timings */}
-        <div className="space-y-2.5 text-xs text-[#3B2A22]">
-          <div className="flex items-center justify-between bg-[#FBF4E7] p-2 rounded-lg border border-[#C79A3B]/20">
-            <div className="flex items-center space-x-1.5">
-              <Clock className="w-3.5 h-3.5 text-[#A6231A]" />
-              <span className="font-semibold">{trip.departureTime} departure</span>
-            </div>
-            <span className="text-[#6E655D]">→</span>
-            <div className="flex items-center space-x-1.5">
-              <span className="font-semibold">{trip.returnTime} return</span>
-            </div>
-          </div>
-
-          {/* Vehicle Type */}
-          <div className="flex items-center justify-between text-[#6E655D]">
-            <span className="truncate font-medium">{trip.vehicleType}</span>
-            {trip.availableSeats > 0 ? (
-              <span className="text-[#3E7B4F] font-bold shrink-0">{trip.availableSeats} seats left</span>
-            ) : (
-              <span className="text-[#B3382C] font-bold shrink-0">Fully Booked</span>
-            )}
-          </div>
-
-          {/* Seat Fill Progress Bar */}
-          <div className="w-full bg-gray-200 rounded-full h-1.5 overflow-hidden">
-            <div 
-              className={`h-full rounded-full ${
-                trip.availableSeats <= 8 ? 'bg-[#B3382C]' : 'bg-[#3E7B4F]'
-              }`}
-              style={{ width: `${((trip.capacity - trip.availableSeats) / trip.capacity) * 100}%` }}
-            />
-          </div>
-
-          {/* Feature Highlights (first 2) */}
-          <div className="space-y-1 pt-1">
-            {trip.features.slice(0, 2).map((feat, idx) => (
-              <p key={idx} className="text-[11px] text-[#6E655D] flex items-center space-x-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#C79A3B]"></span>
-                <span className="truncate">{feat}</span>
-              </p>
-            ))}
-          </div>
+        {/* Availability indicator */}
+        <div className="pt-2">
+          {trip.availableSeats > 0 ? (
+            <span className="text-[11px] text-[#C79A3B] font-bold uppercase tracking-wider flex items-center space-x-1">
+              <span>Book Trip</span>
+              <ChevronRight className="w-3 h-3" />
+            </span>
+          ) : (
+            <span className="text-[11px] text-red-400 font-bold uppercase tracking-wider">
+              Booking Closed
+            </span>
+          )}
         </div>
-
-        {/* Pricing and Action Footer */}
-        <div className="pt-3 border-t border-[#C79A3B]/20 flex items-center justify-between gap-2">
-          
-          <div>
-            <span className="text-[10px] text-[#6E655D] block font-medium">Price Per Seat</span>
-            <div className="flex items-baseline space-x-1">
-              <span className="font-heading font-extrabold text-xl text-[#A6231A]">₹{trip.pricePerSeat}</span>
-              <span className="text-[10px] text-[#6E655D]">/ seat</span>
-            </div>
-          </div>
-
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={() => onViewDetails(trip)}
-              className="p-2 rounded-lg bg-[#FBF4E7] text-[#5C1A1A] hover:bg-[#C79A3B]/20 transition-colors border border-[#C79A3B]/30"
-              title="View Detailed Temple History & Itinerary"
-            >
-              <Eye className="w-4 h-4 text-[#A6231A]" />
-            </button>
-
-            <button
-              onClick={() => { if (trip.availableSeats > 0) onSelectTrip(trip); }}
-              disabled={trip.availableSeats <= 0}
-              className={`sacred-btn px-3.5 py-2 rounded-lg text-xs font-bold flex items-center space-x-1 border shadow-md ${
-                trip.availableSeats > 0 
-                  ? 'bg-[#A6231A] hover:bg-[#801B14] text-white border-[#C79A3B]/40' 
-                  : 'bg-gray-300 text-gray-500 cursor-not-allowed border-gray-400'
-              }`}
-            >
-              <span>{trip.availableSeats > 0 ? 'Select Trip' : 'Booking Closed'}</span>
-              {trip.availableSeats > 0 && <ChevronRight className="w-3.5 h-3.5 text-[#C79A3B]" />}
-            </button>
-          </div>
-
-        </div>
-
       </div>
     </div>
   );

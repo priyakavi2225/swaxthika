@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { TempleTrip, Booking, PoojaSet, TempleDetail, UserProfile, Passenger, SelectedPoojaItem, PricingSummary } from './types';
 import { INITIAL_TRIPS, INITIAL_POOJA_SETS, INITIAL_BOOKINGS, INITIAL_TEMPLES, INITIAL_USER } from './data/mockData';
 
@@ -21,14 +21,15 @@ import { UserProfileModal } from './components/UserProfileModal';
 import { BusTrackerModal } from './components/BusTrackerModal';
 import { AboutUs } from './components/AboutUs';
 import { ContactUs } from './components/ContactUs';
+import { DarshanamFestivals } from './components/DarshanamFestivals';
 
 // Icons
-import { Sparkles, Star, ShieldCheck, Heart, Clock, ChevronRight, MapPin, Users, HelpCircle, ChevronDown, CheckCircle2, MessageSquare, Compass, X } from 'lucide-react';
+import { Sparkles, Star, ShieldCheck, Heart, Clock, ChevronRight, ChevronLeft, MapPin, Users, HelpCircle, ChevronDown, CheckCircle2, MessageSquare, Compass, X } from 'lucide-react';
 
 export default function App() {
   // Navigation & View State
   const [currentTab, setCurrentTab] = useState<string>('home');
-  const [isAdmin, setIsAdmin] = useState<boolean>(false);
+  const [isAdmin, setIsAdmin] = useState<boolean>(() => window.location.pathname.includes('/admin/s'));
   const [globalSearchQuery, setGlobalSearchQuery] = useState<string>('');
 
   // App Data States
@@ -46,7 +47,7 @@ export default function App() {
 
   // Multi-Step Booking Flow State
   const [bookingFlowOpen, setBookingFlowOpen] = useState(false);
-  const [bookingStep, setBookingStep] = useState<1 | 2 | 3 | 4 | 5>(1);
+  const [bookingStep, setBookingStep] = useState<1 | 2 | 3 | 4>(1);
   const [selectedTrip, setSelectedTrip] = useState<TempleTrip | null>(null);
   const [travelDate, setTravelDate] = useState<string>(() => {
     const tomorrow = new Date();
@@ -67,6 +68,26 @@ export default function App() {
   // FAQ open accordion state
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
+  // Prevent background scrolling when modals are open
+  useEffect(() => {
+    if (bookingFlowOpen || userProfileOpen || selectedTempleDetail || trackingBooking || confirmedBooking) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [bookingFlowOpen, userProfileOpen, selectedTempleDetail, trackingBooking, confirmedBooking]);
+
+  // Scroll to top of modal when booking step changes
+  const modalScrollRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (modalScrollRef.current) {
+      modalScrollRef.current.scrollTop = 0;
+    }
+  }, [bookingStep]);
+
   // Open Multi-step wizard
   const startBookingFlow = (tripId?: string) => {
     if (tripId) {
@@ -75,15 +96,17 @@ export default function App() {
         setSelectedTrip(found);
         setSelectedPickup(found.pickupPoints[0] || '');
         setSelectedDrop(found.dropPoints[0] || '');
-        setBookingStep(2);
+        setBookingStep(1);
+        setBookingFlowOpen(true);
       } else {
         setSelectedTrip(null);
-        setBookingStep(1);
+        setCurrentTab('trips');
+        setBookingFlowOpen(false);
       }
     } else {
-      setBookingStep(1);
+      setCurrentTab('trips');
+      setBookingFlowOpen(false);
     }
-    setBookingFlowOpen(true);
   };
 
   // Select trip from Step 1 or cards
@@ -91,7 +114,7 @@ export default function App() {
     setSelectedTrip(trip);
     setSelectedPickup(trip.pickupPoints[0] || '');
     setSelectedDrop(trip.dropPoints[0] || '');
-    setBookingStep(2);
+    setBookingStep(1);
     setBookingFlowOpen(true);
   };
 
@@ -166,6 +189,22 @@ export default function App() {
     setBookingFlowOpen(false); // Close wizard if open so they can see the full page results
   };
 
+  const handleSelectTempleFromSearch = (temple: TempleDetail) => {
+    setSelectedTempleDetail(temple);
+  };
+
+  const handleSelectLocationFromSearch = (location: string) => {
+    setGlobalSearchQuery(location);
+    setCurrentTab('temples'); // Show temples directory filtered by location
+  };
+
+  const handleSelectDateFromSearch = (date: string) => {
+    // If it looks like a date, set it and open trips
+    setTravelDate(date);
+    setCurrentTab('trips');
+    setBookingFlowOpen(false);
+  };
+
   // FAQ items list
   const faqs = [
     {
@@ -203,6 +242,11 @@ export default function App() {
         isAdmin={isAdmin}
         setIsAdmin={setIsAdmin}
         onSearch={handleNavbarSearch}
+        temples={temples}
+        trips={trips}
+        onSelectTemple={handleSelectTempleFromSearch}
+        onSelectDate={handleSelectDateFromSearch}
+        onSelectLocation={handleSelectLocationFromSearch}
       />
 
       {/* Main Content Router */}
@@ -229,9 +273,9 @@ export default function App() {
 
                 {/* Featured Day Trips Section */}
                 <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[#C79A3B]/30 pb-4">
-                    <div>
-                      <span className="text-xs font-bold text-[#A6231A] uppercase tracking-wider block">
+                  <div className="flex flex-col items-center text-center gap-2 border-b border-[#C79A3B]/30 pb-4">
+                    <div className="flex flex-col items-center">
+                      <span className="text-xs font-bold text-[#A6231A] uppercase tracking-wider block mb-1">
                         Popular Devotional Circuits
                       </span>
                       <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#5C1A1A]">
@@ -241,7 +285,7 @@ export default function App() {
 
                     <button
                       onClick={() => startBookingFlow()}
-                      className="text-xs text-[#A6231A] font-bold hover:underline flex items-center space-x-1 self-start sm:self-auto"
+                      className="text-xs text-[#A6231A] font-bold hover:underline flex items-center justify-center space-x-1 mt-1"
                     >
                       <span>Explore All {trips.length} Packages</span>
                       <ChevronRight className="w-4 h-4 text-[#C79A3B]" />
@@ -249,13 +293,14 @@ export default function App() {
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {trips.slice(0, 6).map((trip) => (
+                    {trips.slice(0, 5).map((trip) => (
                       <TripCard
                         key={trip.id}
                         trip={trip}
                         onSelectTrip={handleSelectTrip}
                         onViewDetails={(t) => {
-                          const details = temples.find((td) => td.id === `temple-1`) || temples[0];
+                          const templeId = t.id.replace('trip', 'temple');
+                          const details = temples.find((td) => td.id === templeId) || temples[0];
                           setSelectedTempleDetail(details);
                         }}
                       />
@@ -386,13 +431,18 @@ export default function App() {
             {/* TEMPLES DIRECTORY TAB */}
             {currentTab === 'temples' && (
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-                <div className="bg-[#5C1A1A] text-white p-6 rounded-2xl border-2 border-[#C79A3B] shadow-xl text-center space-y-2">
-                  <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#FBF4E7]">Sacred Temples Directory</h1>
-                  <p className="text-xs text-[#FBF4E7]/80">Explore ancient South Indian shrines, gopuram architecture, and pooja schedules.</p>
+                <div className="text-center space-y-2 mb-6">
+                  <h1 className="font-heading font-extrabold text-3xl sm:text-4xl text-[#5C1A1A] drop-shadow-sm flex items-center justify-center gap-3">
+                    <Sparkles className="w-8 h-8 text-[#C79A3B]" />
+                    <span>Sacred Temples Directory</span>
+                  </h1>
+                  <p className="text-sm font-bold text-[#5C1A1A]">Explore ancient South Indian shrines, gopuram architecture, and pooja schedules.</p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {temples.map((temple) => (
+                  {temples
+                    .filter(t => !globalSearchQuery || t.city.toLowerCase().includes(globalSearchQuery.toLowerCase()) || t.state.toLowerCase().includes(globalSearchQuery.toLowerCase()) || t.name.toLowerCase().includes(globalSearchQuery.toLowerCase()))
+                    .map((temple) => (
                     <div key={temple.id} className="bg-white rounded-xl border border-[#C79A3B]/30 overflow-hidden p-5 space-y-3 shadow-sm hover:shadow-md transition-shadow">
                       <div className="h-48 rounded-lg overflow-hidden relative">
                         <img src={temple.bannerImage} alt={temple.name} className="w-full h-full object-cover" />
@@ -442,6 +492,11 @@ export default function App() {
               />
             )}
 
+            {/* DHARISANAM TAB */}
+            {currentTab === 'dharisanam' && (
+              <DarshanamFestivals temples={temples} />
+            )}
+
             {/* ABOUT US TAB */}
             {currentTab === 'about' && (
               <AboutUs openBookingFlow={startBookingFlow} />
@@ -457,15 +512,30 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <Footer setCurrentTab={setCurrentTab} openBookingFlow={startBookingFlow} />
+      {!isAdmin && (
+        <Footer setCurrentTab={setCurrentTab} openBookingFlow={startBookingFlow} />
+      )}
 
       {/* MULTI-STEP BOOKING WIZARD MODAL */}
       {bookingFlowOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto animate-fadeIn">
-          <div className="bg-[#FBF4E7] w-full max-w-5xl rounded-2xl border-2 border-[#C79A3B] shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col text-[#3B2A22]">
+        <div 
+          ref={modalScrollRef}
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm overflow-y-auto p-3 sm:p-6 animate-fadeIn"
+        >
+          <div className="bg-[#FBF4E7] w-full max-w-5xl mx-auto rounded-2xl border-2 border-[#C79A3B] shadow-2xl my-8 flex flex-col text-[#3B2A22]">
             
             {/* Modal Header & Progress Indicator */}
-            <div className="bg-[#5C1A1A] text-white p-4 sm:p-5 border-b border-[#C79A3B]/40 relative">
+            <div className="bg-[#5C1A1A] text-white p-4 sm:p-5 border-b border-[#C79A3B]/40 relative rounded-t-2xl">
+              {bookingStep > 1 && (
+                <button
+                  onClick={() => setBookingStep((bookingStep - 1) as 1 | 2 | 3 | 4)}
+                  className="absolute top-4 left-4 text-white/80 hover:text-white p-1 rounded-full bg-white/10 flex items-center pr-3"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                  <span className="text-xs font-bold ml-1">Back</span>
+                </button>
+              )}
+
               <button
                 onClick={() => setBookingFlowOpen(false)}
                 className="absolute top-4 right-4 text-white/80 hover:text-white p-1 rounded-full bg-white/10"
@@ -475,13 +545,12 @@ export default function App() {
 
               <div className="max-w-2xl mx-auto space-y-3">
                 <div className="flex items-center justify-between text-xs font-bold text-[#C79A3B]">
-                  <span>Step {bookingStep} of 5</span>
+                  <span>Step {bookingStep} of 4</span>
                   <span className="text-white">
-                    {bookingStep === 1 && 'Choose Trip'}
-                    {bookingStep === 2 && 'Trip Details'}
-                    {bookingStep === 3 && 'Seats & Passengers'}
-                    {bookingStep === 4 && 'Pooja Sets'}
-                    {bookingStep === 5 && 'Review & Payment'}
+                    {bookingStep === 1 && 'Trip Details'}
+                    {bookingStep === 2 && 'Seats & Passengers'}
+                    {bookingStep === 3 && 'Pooja Sets'}
+                    {bookingStep === 4 && 'Review & Payment'}
                   </span>
                 </div>
 
@@ -489,31 +558,15 @@ export default function App() {
                 <div className="w-full bg-white/20 h-2 rounded-full overflow-hidden">
                   <div
                     className="bg-gradient-to-r from-[#C79A3B] to-[#A6231A] h-full transition-all duration-500"
-                    style={{ width: `${(bookingStep / 5) * 100}%` }}
+                    style={{ width: `${(bookingStep / 4) * 100}%` }}
                   />
                 </div>
               </div>
             </div>
 
             {/* Step Component Viewport */}
-            <div className="p-4 sm:p-6 overflow-y-auto flex-1">
-              {bookingStep === 1 && (
-                <Step1ChooseTrip
-                  trips={trips}
-                  onSelectTrip={(t) => {
-                    setSelectedTrip(t);
-                    setSelectedPickup(t.pickupPoints[0] || '');
-                    setSelectedDrop(t.dropPoints[0] || '');
-                    setBookingStep(2);
-                  }}
-                  onViewDetails={(t) => {
-                    setSelectedTempleDetail(temples[0]);
-                  }}
-                  selectedTripId={selectedTrip?.id}
-                />
-              )}
-
-              {bookingStep === 2 && selectedTrip && (
+            <div className="p-4 sm:p-6 flex-1">
+              {bookingStep === 1 && selectedTrip && (
                 <Step2TripDetails
                   trip={selectedTrip}
                   travelDate={travelDate}
@@ -522,34 +575,35 @@ export default function App() {
                   setSelectedPickup={setSelectedPickup}
                   selectedDrop={selectedDrop}
                   setSelectedDrop={setSelectedDrop}
+                  onContinue={() => setBookingStep(2)}
+                  onBack={() => { setBookingFlowOpen(false); setCurrentTab('trips'); }}
+                />
+              )}
+
+              {bookingStep === 2 && selectedTrip && (
+                <Step3SeatsPassengers
+                  trip={selectedTrip}
+                  passengers={passengers}
+                  setPassengers={setPassengers}
+                  seatCount={seatCount}
+                  setSeatCount={setSeatCount}
+                  savedPassengers={user.savedPassengers}
                   onContinue={() => setBookingStep(3)}
                   onBack={() => setBookingStep(1)}
                 />
               )}
 
               {bookingStep === 3 && (
-                <Step3SeatsPassengers
-                  passengers={passengers}
-                  setPassengers={setPassengers}
-                  seatCount={seatCount}
-                  setSeatCount={setSeatCount}
-                  savedPassengers={user.savedPassengers}
+                <Step4PoojaSets
+                  poojaSets={poojaSets}
+                  selectedPoojaSets={selectedPoojaSets}
+                  setSelectedPoojaSets={setSelectedPoojaSets}
                   onContinue={() => setBookingStep(4)}
                   onBack={() => setBookingStep(2)}
                 />
               )}
 
-              {bookingStep === 4 && (
-                <Step4PoojaSets
-                  poojaSets={poojaSets}
-                  selectedPoojaSets={selectedPoojaSets}
-                  setSelectedPoojaSets={setSelectedPoojaSets}
-                  onContinue={() => setBookingStep(5)}
-                  onBack={() => setBookingStep(3)}
-                />
-              )}
-
-              {bookingStep === 5 && selectedTrip && (
+              {bookingStep === 4 && selectedTrip && (
                 <Step5ReviewPayment
                   trip={selectedTrip}
                   travelDate={travelDate}
@@ -558,7 +612,7 @@ export default function App() {
                   selectedPoojaSets={selectedPoojaSets}
                   pricing={calculatePricing()}
                   onPaymentComplete={handlePaymentComplete}
-                  onBack={() => setBookingStep(4)}
+                  onBack={() => setBookingStep(3)}
                 />
               )}
             </div>

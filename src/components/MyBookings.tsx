@@ -32,26 +32,19 @@ export const MyBookings: React.FC<MyBookingsProps> = ({
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       
       {/* Header Banner */}
-      <div className="bg-[#5C1A1A] text-white p-6 rounded-2xl border-2 border-[#C79A3B]/40 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <span className="bg-[#A6231A] text-white text-[10px] font-bold px-2.5 py-0.5 rounded uppercase tracking-wider">
+      <div className="flex flex-col items-center justify-center text-center gap-4 mb-4">
+        <div className="flex flex-col items-center">
+          <span className="text-[#A6231A] text-[11px] font-bold uppercase tracking-wider">
             Devotee Dashboard
           </span>
-          <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#FBF4E7] mt-1">
-            My Temple Day Trip Bookings
+          <h1 className="font-heading font-extrabold text-3xl sm:text-4xl text-[#5C1A1A] mt-1 drop-shadow-sm flex items-center justify-center gap-3">
+            <Sparkles className="w-8 h-8 text-[#C79A3B]" />
+            <span>My Temple Day Trip Bookings</span>
           </h1>
-          <p className="text-xs text-[#FBF4E7]/80 mt-1">
+          <p className="text-sm font-bold text-[#5C1A1A] mt-2 max-w-2xl">
             Access your confirmed VIP entry passes, digital tickets, live bus tracking, and invoice downloads.
           </p>
         </div>
-
-        <button
-          onClick={() => openBookingFlow()}
-          className="sacred-btn bg-[#A6231A] hover:bg-[#801B14] text-white px-5 py-2.5 rounded-xl text-xs font-bold border border-[#C79A3B]/40 shadow-md self-start md:self-auto flex items-center space-x-1.5"
-        >
-          <Sparkles className="w-4 h-4 text-[#C79A3B]" />
-          <span>Book New Sacred Trip</span>
-        </button>
       </div>
 
       {/* Tabs Row */}

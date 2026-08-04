@@ -51,7 +51,7 @@ export const Step4PoojaSets: React.FC<Step4Props> = ({
         <div>
           <h2 className="font-heading font-extrabold text-xl text-[#FBF4E7] flex items-center space-x-2">
             <Sparkles className="w-5 h-5 text-[#C79A3B]" />
-            <span>Step 4: Sacred Pooja Sets & Prasadam Kits (Optional)</span>
+            <span>Step 3: Sacred Pooja Sets & Prasadam Kits (Optional)</span>
           </h2>
           <p className="text-xs text-[#FBF4E7]/80 mt-1">
             Pre-book pure, priest-inspected devotional offerings to avoid temple rush and long stall queues.
@@ -159,15 +159,7 @@ export const Step4PoojaSets: React.FC<Step4Props> = ({
       </div>
 
       {/* Navigation Footer */}
-      <div className="pt-2 flex justify-between gap-3">
-        <button
-          onClick={onBack}
-          className="bg-gray-100 hover:bg-gray-200 text-[#3B2A22] px-6 py-2.5 rounded-lg text-xs font-bold border border-gray-300 flex items-center space-x-1"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back</span>
-        </button>
-
+      <div className="pt-2 flex justify-end gap-3">
         <button
           onClick={onContinue}
           className="sacred-btn bg-[#A6231A] hover:bg-[#801B14] text-white px-6 py-2.5 rounded-lg text-xs font-bold flex items-center space-x-2 border border-[#C79A3B]/40 shadow-md"

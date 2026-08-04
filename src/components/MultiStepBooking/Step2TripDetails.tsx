@@ -44,7 +44,7 @@ export const Step2TripDetails: React.FC<Step2Props> = ({
         <div>
           <h2 className="font-heading font-extrabold text-xl text-[#FBF4E7] flex items-center space-x-2">
             <Sparkles className="w-5 h-5 text-[#C79A3B]" />
-            <span>Step 2: Trip & Boarding Details</span>
+            <span>Step 1: Trip & Boarding Details</span>
           </h2>
           <p className="text-xs text-[#FBF4E7]/80 mt-1">
             Review your selected temple package, choose pickup location, and set travel date.
@@ -231,14 +231,8 @@ export const Step2TripDetails: React.FC<Step2Props> = ({
           {/* Action Navigation Buttons */}
           <div className="pt-4 flex gap-3">
             <button
-              onClick={onBack}
-              className="flex-1 bg-gray-100 hover:bg-gray-200 text-[#3B2A22] py-2.5 rounded-lg text-xs font-bold border border-gray-300"
-            >
-              Back
-            </button>
-            <button
               onClick={handleNext}
-              className="sacred-btn flex-2 bg-[#A6231A] hover:bg-[#801B14] text-white py-2.5 rounded-lg text-xs font-bold flex items-center justify-center space-x-2 border border-[#C79A3B]/40 shadow-md"
+              className="sacred-btn w-full bg-[#A6231A] hover:bg-[#801B14] text-white py-2.5 rounded-lg text-xs font-bold flex items-center justify-center space-x-2 border border-[#C79A3B]/40 shadow-md"
             >
               <span>Continue to Seats & Passengers</span>
               <ArrowRight className="w-4 h-4 text-[#C79A3B]" />

@@ -7,9 +7,9 @@ export const INITIAL_TRIPS: TempleTrip[] = [
     city: 'Tirupati',
     state: 'Andhra Pradesh',
     category: 'Divya Desam',
-    image: 'https://images.unsplash.com/photo-1627894483216-2138af692e32?auto=format&fit=crop&q=80&w=1200',
+    image: '/tirupati.jpg',
     gallery: [
-      'https://images.unsplash.com/photo-1627894483216-2138af692e32?auto=format&fit=crop&q=80&w=1200',
+      '/tirupati.jpg',
       'https://images.unsplash.com/photo-1609766857041-ed402ea8069a?auto=format&fit=crop&q=80&w=1200',
       'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&q=80&w=1200'
     ],
@@ -34,9 +34,9 @@ export const INITIAL_TRIPS: TempleTrip[] = [
     city: 'Madurai',
     state: 'Tamil Nadu',
     category: 'Shakti Peeth',
-    image: 'https://images.unsplash.com/photo-1609766857041-ed402ea8069a?auto=format&fit=crop&q=80&w=1200',
+    image: '/madurai.jpg',
     gallery: [
-      'https://images.unsplash.com/photo-1609766857041-ed402ea8069a?auto=format&fit=crop&q=80&w=1200',
+      '/madurai.jpg',
       'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&q=80&w=1200'
     ],
     pricePerSeat: 1450,
@@ -60,7 +60,7 @@ export const INITIAL_TRIPS: TempleTrip[] = [
     city: 'Rameshwaram',
     state: 'Tamil Nadu',
     category: 'Jyotirlinga',
-    image: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&q=80&w=1200',
+    image: '/rameshwaram.jpg',
     pricePerSeat: 1950,
     departureTime: '03:30 AM',
     returnTime: '11:00 PM',
@@ -82,7 +82,7 @@ export const INITIAL_TRIPS: TempleTrip[] = [
     city: 'Thanjavur & Chidambaram',
     state: 'Tamil Nadu',
     category: 'Popular Day Trip',
-    image: 'https://images.unsplash.com/photo-1627894483216-2138af692e32?auto=format&fit=crop&q=80&w=1200',
+    image: '/tanjore.jpg',
     pricePerSeat: 1350,
     departureTime: '05:30 AM',
     returnTime: '09:30 PM',
@@ -104,7 +104,7 @@ export const INITIAL_TRIPS: TempleTrip[] = [
     city: 'Palani',
     state: 'Tamil Nadu',
     category: 'Murugan Arupadai',
-    image: 'https://images.unsplash.com/photo-1609766857041-ed402ea8069a?auto=format&fit=crop&q=80&w=1200',
+    image: '/palani.jpg',
     pricePerSeat: 1250,
     departureTime: '05:00 AM',
     returnTime: '08:30 PM',
@@ -126,7 +126,7 @@ export const INITIAL_TRIPS: TempleTrip[] = [
     city: 'Kanchipuram',
     state: 'Tamil Nadu',
     category: 'Shakti Peeth',
-    image: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&q=80&w=1200',
+    image: '/kanchipuram.jpg',
     pricePerSeat: 990,
     departureTime: '06:30 AM',
     returnTime: '07:30 PM',
@@ -148,7 +148,7 @@ export const INITIAL_TRIPS: TempleTrip[] = [
     city: 'Tiruchirappalli',
     state: 'Tamil Nadu',
     category: 'Divya Desam',
-    image: 'https://images.unsplash.com/photo-1627894483216-2138af692e32?auto=format&fit=crop&q=80&w=1200',
+    image: '/srirangam.jpg',
     pricePerSeat: 1200,
     departureTime: '05:30 AM',
     returnTime: '08:00 PM',
@@ -170,7 +170,7 @@ export const INITIAL_TRIPS: TempleTrip[] = [
     city: 'Guruvayur',
     state: 'Kerala',
     category: 'Popular Day Trip',
-    image: 'https://images.unsplash.com/photo-1609766857041-ed402ea8069a?auto=format&fit=crop&q=80&w=1200',
+    image: '/guruvayur.jpg',
     pricePerSeat: 1650,
     departureTime: '04:30 AM',
     returnTime: '09:00 PM',
@@ -193,7 +193,7 @@ export const INITIAL_POOJA_SETS: PoojaSet[] = [
     id: 'pooja-1',
     title: 'Archana Special Pooja Kit',
     category: 'Archana',
-    image: 'https://images.unsplash.com/photo-1609766857041-ed402ea8069a?auto=format&fit=crop&q=80&w=500',
+    image: '/pooja1.jpg',
     price: 251,
     description: 'Complete auspicious offering set for divine Archana blessings in your family’s nakshatra and gotra.',
     includedItems: [
@@ -210,7 +210,7 @@ export const INITIAL_POOJA_SETS: PoojaSet[] = [
     id: 'pooja-2',
     title: 'Maha Abhishekam Devotional Set',
     category: 'Abhishekam',
-    image: 'https://images.unsplash.com/photo-1627894483216-2138af692e32?auto=format&fit=crop&q=80&w=500',
+    image: '/pooja2.jpg',
     price: 501,
     description: 'Sacred liquid offerings for deity holy bathing (Abhishekam) prepared according to Agama Shastras.',
     includedItems: [
@@ -227,7 +227,7 @@ export const INITIAL_POOJA_SETS: PoojaSet[] = [
     id: 'pooja-3',
     title: 'Sarva Devata Prasadam & Blessing Kit',
     category: 'Prasadam',
-    image: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&q=80&w=500',
+    image: '/pooja3.jpg',
     price: 751,
     description: 'Take home sanctified temple prasadam, protective tulsi beads, and blessed temple kumkum for divine protection.',
     includedItems: [
@@ -244,7 +244,7 @@ export const INITIAL_POOJA_SETS: PoojaSet[] = [
     id: 'pooja-4',
     title: 'Special Homam & Hawan Kit',
     category: 'Homam',
-    image: 'https://images.unsplash.com/photo-1609766857041-ed402ea8069a?auto=format&fit=crop&q=80&w=500',
+    image: '/pooja4.jpg',
     price: 1201,
     description: 'Grand sacrificial fire offerings for health, prosperity, and obstacle removal during temple homams.',
     includedItems: [
@@ -261,7 +261,7 @@ export const INITIAL_POOJA_SETS: PoojaSet[] = [
     id: 'pooja-5',
     title: 'Fresh Sacred Flowers & Vilvam Pack',
     category: 'Flowers & Vilvam',
-    image: 'https://images.unsplash.com/photo-1627894483216-2138af692e32?auto=format&fit=crop&q=80&w=500',
+    image: '/pooja5.jpg',
     price: 151,
     description: 'Hand-picked fresh Bilva leaves for Lord Shiva or Lotus/Tulsi leaves for Lord Vishnu and Devi.',
     includedItems: [
@@ -352,7 +352,7 @@ export const INITIAL_TEMPLES: TempleDetail[] = [
     name: 'Sri Venkateswara Swamy Temple (Tirumala Balaji)',
     city: 'Tirupati',
     state: 'Andhra Pradesh',
-    bannerImage: 'https://images.unsplash.com/photo-1627894483216-2138af692e32?auto=format&fit=crop&q=80&w=1200',
+    bannerImage: '/tirupati.jpg',
     gopuramHeight: 'Ananda Nilayam Golden Vimanam',
     history: 'Constructed over centuries with contributions from Chola, Hoysala, and Vijayanagara dynasties. Lord Venkateswara, an incarnation of Lord Vishnu, is believed to reside here in Kali Yuga to save humanity.',
     significance: 'Most visited temple in the world. Famous for Srivari Laddu Prasadam, tonsure (hair offering), and the golden Ananda Nilayam tower.',
@@ -362,6 +362,10 @@ export const INITIAL_TEMPLES: TempleDetail[] = [
       { name: 'Archana', time: '04:00 AM - 05:30 AM' },
       { name: 'Sarvadarshan (General Queue)', time: '07:30 AM - 07:00 PM' },
       { name: 'Ekantha Seva', time: '01:30 AM' }
+    ],
+    festivals: [
+      { name: 'Srivari Brahmotsavam', date: 'October 12, 2026', description: 'Nine-day annual festival where the Lord is taken on various vahanas around the temple streets.' },
+      { name: 'Vaikuntha Ekadashi', date: 'December 29, 2026', description: 'Special Vaikuntha dwaram opens for devotees. Millions gather for darshan.' }
     ],
     dressCode: 'Strict Traditional Attire Required: Dhoti with Kurta/Utthareeyam for Men; Saree, Half-Saree, or Chudidhar with Dupatta for Women.',
     nearbyAttractions: ['Padmavathi Ammavari Temple (Tiruchanur)', 'Kapila Theertham Waterfalls', 'Sri Kalahasti Temple', 'Chandragiri Fort'],
@@ -376,7 +380,7 @@ export const INITIAL_TEMPLES: TempleDetail[] = [
     name: 'Arulmigu Meenakshi Sundareshwarar Temple',
     city: 'Madurai',
     state: 'Tamil Nadu',
-    bannerImage: 'https://images.unsplash.com/photo-1609766857041-ed402ea8069a?auto=format&fit=crop&q=80&w=1200',
+    bannerImage: '/madurai.jpg',
     gopuramHeight: '170 Feet (14 Towering Gopurams)',
     history: 'Built by King Kulasekara Pandya and expanded during the Nayaka dynasty. Dedicated to Goddess Meenakshi (Parvati) and Lord Sundareshwarar (Shiva).',
     significance: 'Celebrated for its Hall of 1000 Pillars, Golden Lotus Tank (Pottramarai Kulam), musical pillars, and intricate Dravidian carvings.',
@@ -386,12 +390,82 @@ export const INITIAL_TEMPLES: TempleDetail[] = [
       { name: 'Sayarakshai (Evening Aarthi)', time: '06:30 PM' },
       { name: 'Palliarai Pooja', time: '09:00 PM' }
     ],
+    festivals: [
+      { name: 'Chithirai Thiruvizha', date: 'April 24, 2026', description: 'The grand celestial wedding of Goddess Meenakshi and Lord Sundareswarar.' },
+      { name: 'Navaratri', date: 'October 10, 2026', description: 'Nine nights of special alankarams for Goddess Meenakshi.' }
+    ],
     dressCode: 'Decent Indian Attire. Mobile phones and electronic items are prohibited inside temple premises.',
     nearbyAttractions: ['Thirumalai Nayakar Mahal', 'Alagar Kovil Kallazhagar Temple', 'Palamuthircholai Murugan Temple', 'Gandhi Memorial Museum'],
     rating: 4.9,
     reviews: [
       { devotee: 'Anand & Family', rating: 5, comment: 'The architecture historian guide provided by Swaxthika was top class. Learned so much about Tamil spiritual heritage!', date: '2026-07-22' }
     ]
+  },
+  {
+    id: 'temple-3',
+    name: 'Rameshwaram Ramanathaswamy & Dhanushkodi Tirthas',
+    city: 'Rameshwaram',
+    state: 'Tamil Nadu',
+    bannerImage: '/rameshwaram.jpg',
+    gopuramHeight: 'Third longest corridor in the world',
+    history: 'A revered Jyotirlinga, historically believed to be established by Lord Rama.',
+    significance: 'Famous for the 22 holy teerthams and the longest temple corridor in India.',
+    poojaTimings: [
+      { name: 'Sphatika Linga Pooja', time: '05:00 AM' },
+      { name: 'Sarvadarshan', time: '06:00 AM - 08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Maha Shivaratri', date: 'March 08, 2026', description: 'Grand celebration with continuous poojas and fasting by devotees.' },
+      { name: 'Thai Amavasya', date: 'January 28, 2026', description: 'Auspicious day for holy dip in Agni Theertham and ancestor worship.' }
+    ],
+    dressCode: 'Decent Indian Attire. Wet clothes are not allowed inside the main sanctum.',
+    nearbyAttractions: ['Dhanushkodi', 'Pamban Bridge', 'Kalam National Memorial'],
+    rating: 4.9,
+    reviews: []
+  },
+  {
+    id: 'temple-4',
+    name: 'Tanjore Big Temple & Chidambaram Nataraja Express',
+    city: 'Thanjavur & Chidambaram',
+    state: 'Tamil Nadu',
+    bannerImage: '/tanjore.jpg',
+    gopuramHeight: '216 Feet Vimana',
+    history: 'A UNESCO World Heritage Site built by Raja Raja Chola I.',
+    significance: 'Architectural marvel of the Chola dynasty, renowned for its massive Shiva lingam.',
+    poojaTimings: [
+      { name: 'Morning Darshan', time: '06:00 AM - 12:00 PM' },
+      { name: 'Evening Darshan', time: '04:00 PM - 08:30 PM' }
+    ],
+    festivals: [
+      { name: 'Maha Shivaratri', date: 'March 08, 2026', description: 'Grand celebrations at the Big Temple with massive crowds.' },
+      { name: 'Arudra Darshanam', date: 'December 22, 2026', description: 'The most important festival for Lord Nataraja in Chidambaram.' }
+    ],
+    dressCode: 'Traditional Indian wear.',
+    nearbyAttractions: ['Saraswathi Mahal Library', 'Thanjavur Royal Palace'],
+    rating: 4.7,
+    reviews: []
+  },
+  {
+    id: 'temple-5',
+    name: 'Palani Murugan Hill Temple Express',
+    city: 'Palani',
+    state: 'Tamil Nadu',
+    bannerImage: '/palani.jpg',
+    gopuramHeight: 'Hill Shrine',
+    history: 'One of the Six Abodes of Murugan. The idol was created by sage Bhogar using Navapashanam.',
+    significance: 'Famous for the golden chariot, Panchamirtham, and tonsure offering.',
+    poojaTimings: [
+      { name: 'Vishvarupa Darshan', time: '06:00 AM' },
+      { name: 'Kaala Santhi', time: '08:00 AM' }
+    ],
+    festivals: [
+      { name: 'Thaipusam', date: 'February 03, 2026', description: 'Millions of devotees carry Kavadis up the hill.' },
+      { name: 'Panguni Uthiram', date: 'March 24, 2026', description: 'Special chariot festival and fasting by devotees.' }
+    ],
+    dressCode: 'Decent Attire.',
+    nearbyAttractions: ['Kodaikanal', 'Thiru Avinankudi Temple'],
+    rating: 4.8,
+    reviews: []
   }
 ];
 

@@ -99,6 +99,7 @@ export interface TempleDetail {
   history: string;
   significance: string;
   poojaTimings: { name: string; time: string }[];
+  festivals?: { name: string; date: string; description: string }[];
   dressCode: string;
   nearbyAttractions: string[];
   rating: number;

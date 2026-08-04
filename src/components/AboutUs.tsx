@@ -10,14 +10,15 @@ export const AboutUs: React.FC<AboutUsProps> = ({ openBookingFlow }) => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       
       {/* Banner */}
-      <div className="bg-[#5C1A1A] text-white p-8 rounded-2xl border-2 border-[#C79A3B] shadow-xl text-center space-y-3">
-        <span className="bg-[#A6231A] text-white text-[10px] font-bold px-3 py-1 rounded uppercase tracking-wider">
+      <div className="text-center space-y-3 mb-6">
+        <span className="text-[#A6231A] text-[11px] font-bold uppercase tracking-wider">
           Our Heritage & Devotional Legacy
         </span>
-        <h1 className="font-heading font-extrabold text-3xl sm:text-4xl text-[#FBF4E7]">
-          Connecting Devotees to Divine Temples Since 2012
+        <h1 className="font-heading font-extrabold text-3xl sm:text-4xl lg:text-5xl text-[#5C1A1A] drop-shadow-sm flex items-center justify-center gap-3">
+          <Sparkles className="w-8 h-8 sm:w-10 sm:h-10 text-[#C79A3B]" />
+          <span>Connecting Devotees to Divine Temples Since 2012</span>
         </h1>
-        <p className="text-xs sm:text-sm text-[#FBF4E7]/90 max-w-2xl mx-auto leading-relaxed">
+        <p className="text-sm sm:text-base font-bold text-[#5C1A1A] max-w-2xl mx-auto leading-relaxed">
           Swaxthika Travel was founded with a singular sacred mission: to make spiritual pilgrimage across South India peaceful, affordable, safe, and memorable for families, senior citizens, and solo devotees.
         </p>
       </div>

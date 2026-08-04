@@ -49,21 +49,22 @@ export const PoojaShop: React.FC<PoojaShopProps> = ({ poojaSets, openBookingFlow
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       
       {/* Header Banner */}
-      <div className="bg-[#5C1A1A] text-white p-6 rounded-2xl border-2 border-[#C79A3B]/40 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <span className="bg-[#A6231A] text-white text-[10px] font-bold px-2.5 py-0.5 rounded uppercase tracking-wider">
+      <div className="flex flex-col items-center justify-center text-center gap-4 mb-4">
+        <div className="flex flex-col items-center">
+          <span className="text-[#A6231A] text-[11px] font-bold uppercase tracking-wider">
             Sanctified Offerings
           </span>
-          <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#FBF4E7] mt-1">
-            Devotional Pooja Shop & Prasadam Kits
+          <h1 className="font-heading font-extrabold text-3xl sm:text-4xl text-[#5C1A1A] mt-1 drop-shadow-sm flex items-center justify-center gap-3">
+            <Sparkles className="w-8 h-8 text-[#C79A3B]" />
+            <span>Devotional Pooja Shop & Prasadam Kits</span>
           </h1>
-          <p className="text-xs text-[#FBF4E7]/80 mt-1">
+          <p className="text-sm font-bold text-[#5C1A1A] mt-2 max-w-2xl">
             Pure, priest-certified offerings, fresh garlands, Bilva leaves, and temple laddu prasadam packs delivered directly to your bus seat.
           </p>
         </div>
 
         {cartItemsCount > 0 && (
-          <div className="bg-white text-[#3B2A22] p-3 rounded-xl border-2 border-[#C79A3B] shadow-lg self-start md:self-auto flex items-center space-x-3">
+          <div className="bg-white text-[#3B2A22] p-3 rounded-xl border-2 border-[#C79A3B] shadow-lg flex items-center space-x-3">
             <div className="space-y-0.5">
               <span className="text-[10px] font-bold text-[#A6231A] uppercase block">{cartItemsCount} Items Selected</span>
               <span className="font-heading font-extrabold text-base text-[#5C1A1A]">Total: ₹{cartTotal}</span>

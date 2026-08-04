@@ -3,6 +3,7 @@ import { Passenger } from '../../types';
 import { Users, UserPlus, Trash2, ShieldCheck, ArrowRight, ArrowLeft, CheckCircle2, AlertCircle, BookmarkPlus, Sparkles } from 'lucide-react';
 
 interface Step3Props {
+  trip: TempleTrip;
   passengers: Passenger[];
   setPassengers: (passengers: Passenger[]) => void;
   seatCount: number;
@@ -13,6 +14,7 @@ interface Step3Props {
 }
 
 export const Step3SeatsPassengers: React.FC<Step3Props> = ({
+  trip,
   passengers,
   setPassengers,
   seatCount,
@@ -27,9 +29,11 @@ export const Step3SeatsPassengers: React.FC<Step3Props> = ({
 
   const [validationError, setValidationError] = useState('');
 
+  const maxSeats = Math.min(8, trip.availableSeats);
+
   // Update seat selection count
   const handleSeatCountChange = (newCount: number) => {
-    if (newCount < 1 || newCount > 8) return;
+    if (newCount < 1 || newCount > maxSeats) return;
     setSeatCount(newCount);
 
     // Update seat labels array
@@ -105,14 +109,18 @@ export const Step3SeatsPassengers: React.FC<Step3Props> = ({
         <div>
           <h2 className="font-heading font-extrabold text-xl text-[#FBF4E7] flex items-center space-x-2">
             <Sparkles className="w-5 h-5 text-[#C79A3B]" />
-            <span>Step 3: Seats & Devotee Passenger Details</span>
+            <span>Step 2: Seats & Devotee Passenger Details</span>
           </h2>
           <p className="text-xs text-[#FBF4E7]/80 mt-1">
             Choose seat count and submit devotee information required for VIP temple entry.
           </p>
         </div>
         <div className="hidden sm:block text-xs font-bold text-[#C79A3B] bg-white/10 px-3 py-1.5 rounded-lg border border-white/10">
-          Total Seats: {seatCount}
+          <div className="flex items-center space-x-2">
+            <span>Total Seats: {seatCount}</span>
+            <span className="text-white/50">|</span>
+            <span className="text-white">Total: ₹{seatCount * trip.pricePerSeat}</span>
+          </div>
         </div>
       </div>
 
@@ -125,29 +133,38 @@ export const Step3SeatsPassengers: React.FC<Step3Props> = ({
               <Users className="w-4 h-4 text-[#A6231A]" />
               <span>Number of Devotees / Seats</span>
             </h3>
-            <p className="text-xs text-[#6E655D]">Maximum 8 seats per booking transaction.</p>
+            <p className="text-xs text-[#6E655D]">
+              Maximum {maxSeats} seats available for this trip.
+            </p>
           </div>
 
-          <div className="flex items-center space-x-3 bg-[#FBF4E7] p-1.5 rounded-lg border border-[#C79A3B]/30 self-start sm:self-auto">
-            <button
-              onClick={() => handleSeatCountChange(seatCount - 1)}
-              disabled={seatCount <= 1}
-              className="w-8 h-8 rounded-md bg-white text-[#5C1A1A] font-bold disabled:opacity-40 shadow-sm border border-[#C79A3B]/30 flex items-center justify-center text-base"
-            >
-              -
-            </button>
+          <div className="flex items-center space-x-4 bg-[#FBF4E7] p-1.5 rounded-lg border border-[#C79A3B]/30 self-start sm:self-auto">
+            {/* Price per seat badge right next to controls */}
+            <div className="bg-[#A6231A] text-white px-3 py-1 rounded-md text-xs font-bold shadow-sm whitespace-nowrap">
+              ₹{trip.pricePerSeat} / seat
+            </div>
+            
+            <div className="flex items-center space-x-3 border-l border-[#C79A3B]/30 pl-4">
+              <button
+                onClick={() => handleSeatCountChange(seatCount - 1)}
+                disabled={seatCount <= 1}
+                className="w-8 h-8 rounded-md bg-white text-[#5C1A1A] font-bold disabled:opacity-40 shadow-sm border border-[#C79A3B]/30 flex items-center justify-center text-base"
+              >
+                -
+              </button>
 
-            <span className="font-heading font-extrabold text-lg text-[#A6231A] px-2 min-w-[32px] text-center">
-              {seatCount}
-            </span>
+              <span className="font-heading font-extrabold text-lg text-[#A6231A] px-2 min-w-[32px] text-center">
+                {seatCount}
+              </span>
 
-            <button
-              onClick={() => handleSeatCountChange(seatCount + 1)}
-              disabled={seatCount >= 8}
-              className="w-8 h-8 rounded-md bg-[#A6231A] text-white font-bold disabled:opacity-40 shadow-sm border border-[#C79A3B]/30 flex items-center justify-center text-base"
-            >
-              +
-            </button>
+              <button
+                onClick={() => handleSeatCountChange(seatCount + 1)}
+                disabled={seatCount >= maxSeats}
+                className="w-8 h-8 rounded-md bg-[#A6231A] text-white font-bold disabled:opacity-40 shadow-sm border border-[#C79A3B]/30 flex items-center justify-center text-base"
+              >
+                +
+              </button>
+            </div>
           </div>
         </div>
 
@@ -324,15 +341,7 @@ export const Step3SeatsPassengers: React.FC<Step3Props> = ({
       )}
 
       {/* Navigation Footer */}
-      <div className="pt-2 flex justify-between gap-3">
-        <button
-          onClick={onBack}
-          className="bg-gray-100 hover:bg-gray-200 text-[#3B2A22] px-6 py-2.5 rounded-lg text-xs font-bold border border-gray-300 flex items-center space-x-1"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back</span>
-        </button>
-
+      <div className="pt-2 flex justify-end gap-3">
         <button
           onClick={validateAndProceed}
           className="sacred-btn bg-[#A6231A] hover:bg-[#801B14] text-white px-6 py-2.5 rounded-lg text-xs font-bold flex items-center space-x-2 border border-[#C79A3B]/40 shadow-md"

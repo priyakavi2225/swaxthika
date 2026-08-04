@@ -18,14 +18,15 @@ export const ContactUs: React.FC = () => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       
       {/* Banner */}
-      <div className="bg-[#5C1A1A] text-white p-8 rounded-2xl border-2 border-[#C79A3B] shadow-xl text-center space-y-2">
-        <span className="bg-[#A6231A] text-white text-[10px] font-bold px-3 py-1 rounded uppercase tracking-wider">
+      <div className="text-center space-y-2 mb-6">
+        <span className="text-[#A6231A] text-[11px] font-bold uppercase tracking-wider">
           24/7 Devotee Support
         </span>
-        <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#FBF4E7]">
-          Get in Touch with Swaxthika Travel
+        <h1 className="font-heading font-extrabold text-3xl sm:text-4xl lg:text-5xl text-[#5C1A1A] drop-shadow-sm flex items-center justify-center gap-3">
+          <Sparkles className="w-8 h-8 sm:w-10 sm:h-10 text-[#C79A3B]" />
+          <span>Get in Touch with Swaxthika Travel</span>
         </h1>
-        <p className="text-xs text-[#FBF4E7]/80 max-w-lg mx-auto">
+        <p className="text-sm font-bold text-[#5C1A1A] max-w-lg mx-auto">
           Have questions about VIP darshan dress code, senior citizen pickup, or custom group temple tours? Our team is available 24/7.
         </p>
       </div>

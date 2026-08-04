@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { TempleTrip, Booking, PoojaSet, CrowdLevel } from '../types';
-import { ShieldCheck, Plus, Edit, Trash2, Bus, Users, DollarSign, Calendar, AlertCircle, Search, Save, CheckCircle2, Navigation, RefreshCw } from 'lucide-react';
+import { ShieldCheck, Plus, Edit, Trash2, Bus, Users, DollarSign, Calendar, AlertCircle, Search, Save, CheckCircle2, Navigation, RefreshCw, Star } from 'lucide-react';
 
 interface AdminDashboardProps {
   trips: TempleTrip[];
@@ -47,26 +47,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       
       {/* Header Banner */}
-      <div className="bg-[#5C1A1A] text-white p-6 rounded-2xl border-2 border-[#C79A3B] shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center space-x-2">
+      <div className="bg-[#5C1A1A] text-white p-6 rounded-2xl border-2 border-[#C79A3B] shadow-xl flex flex-col items-center justify-center gap-4 text-center">
+        <div className="flex flex-col items-center">
+          <div className="flex items-center justify-center space-x-2 mb-2">
             <ShieldCheck className="w-6 h-6 text-[#C79A3B]" />
             <span className="bg-[#A6231A] text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded uppercase tracking-wider">
               Swaxthika Operations Control
             </span>
           </div>
-          <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#FBF4E7] mt-1">
-            Admin Management Dashboard
+          <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#FBF4E7] flex items-center justify-center gap-3">
+            <Star className="w-6 h-6 sm:w-8 sm:h-8 text-[#C79A3B]" />
+            <span>Admin Management Dashboard</span>
           </h1>
-          <p className="text-xs text-[#FBF4E7]/80 mt-1">
+          <p className="text-xs text-[#FBF4E7]/80 mt-2 max-w-lg">
             Real-time control panel for trip routes, crowd alert indicators, devotee Aadhar passes, and bus fleet GPS.
           </p>
         </div>
 
-        <div className="flex gap-2">
+        <div className="mt-2">
           <button
             onClick={() => setShowNewTripModal(true)}
-            className="sacred-btn bg-[#A6231A] hover:bg-[#801B14] text-white px-4 py-2 rounded-xl text-xs font-bold border border-[#C79A3B]/40 flex items-center space-x-1 shadow-md"
+            className="sacred-btn bg-[#A6231A] hover:bg-[#801B14] text-white px-4 py-2 rounded-xl text-xs font-bold border border-[#C79A3B]/40 flex items-center justify-center space-x-1 shadow-md"
           >
             <Plus className="w-4 h-4 text-[#C79A3B]" />
             <span>Add Day Trip Package</span>

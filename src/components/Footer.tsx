@@ -15,11 +15,9 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentTab, openBookingFlow }
           {/* Brand Info */}
           <div className="space-y-4">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#C79A3B] to-[#A6231A] p-0.5">
-                <div className="w-full h-full bg-[#5C1A1A] rounded-[7px] flex items-center justify-center border border-[#C79A3B]/40">
-                  <svg viewBox="0 0 24 24" className="w-6 h-6 text-[#C79A3B]" fill="currentColor">
-                    <path d="M12 2L15 6H9L12 2ZM8 7H16L17 11H7L8 7ZM6 12H18L19 16H5L6 12ZM4 17H20V21H4V17ZM10 18H14V21H10V18Z" />
-                  </svg>
+              <div className="w-10 h-10 md:w-12 md:h-12 rounded-lg bg-gradient-to-br from-[#C79A3B] to-[#A6231A] p-0.5 shadow-md group-hover:scale-105 transition-transform">
+                <div className="w-full h-full bg-[#FBF4E7] rounded-[7px] flex items-center justify-center border border-[#C79A3B]/40 overflow-hidden">
+                  <img src="/hero-logo.jpg" alt="Swaxthika Travel Logo" className="w-full h-full object-cover" />
                 </div>
               </div>
               <div>
