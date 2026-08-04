@@ -46,19 +46,21 @@ export const Step4PoojaSets: React.FC<Step4Props> = ({
   return (
     <div className="space-y-6">
       
-      {/* Banner */}
-      <div className="bg-[#5C1A1A] text-white p-5 rounded-xl border border-[#C79A3B]/40 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h2 className="font-heading font-extrabold text-xl text-[#FBF4E7] flex items-center space-x-2">
-            <Sparkles className="w-5 h-5 text-[#C79A3B]" />
-            <span>Step 3: Sacred Pooja Sets & Prasadam Kits (Optional)</span>
-          </h2>
-          <p className="text-xs text-[#FBF4E7]/80 mt-1">
-            Pre-book pure, priest-inspected devotional offerings to avoid temple rush and long stall queues.
-          </p>
-        </div>
-        <div className="text-xs font-bold text-[#C79A3B] bg-white/10 px-3 py-1.5 rounded-lg border border-white/10 self-start md:self-auto">
-          Added Pooja Total: ₹{totalPoojaCost}
+      <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+        <div className="flex items-start gap-4">
+          <button
+            onClick={onBack}
+            className="text-xs text-[#5C1A1A] hover:bg-[#5C1A1A]/10 flex items-center justify-center font-bold px-3 py-1.5 rounded-lg border border-[#C79A3B]/40 transition-colors space-x-1 shrink-0"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back</span>
+          </button>
+          <div>
+            <h2 className="font-heading font-extrabold text-xl text-[#5C1A1A] flex items-center space-x-2">
+              <Sparkles className="w-5 h-5 text-[#C79A3B]" />
+              <span>Step 3: Sacred Pooja Sets</span>
+            </h2>
+          </div>
         </div>
       </div>
 

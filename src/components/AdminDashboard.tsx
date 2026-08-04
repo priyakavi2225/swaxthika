@@ -376,6 +376,106 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       )}
 
+      {/* Add New Trip Modal */}
+      {showNewTripModal && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <form onSubmit={(e) => {
+            e.preventDefault();
+            const formData = new FormData(e.currentTarget);
+            const newTrip: TempleTrip = {
+              id: 'trip-' + Date.now(),
+              templeName: formData.get('templeName') as string,
+              city: formData.get('city') as string,
+              state: 'Tamil Nadu',
+              category: 'Popular Day Trip',
+              image: '/madurai.jpg', // Placeholder
+              pricePerSeat: Number(formData.get('price')),
+              departureTime: '05:00 AM',
+              returnTime: '09:00 PM',
+              pickupPoints: ['Central Station'],
+              dropPoints: ['Central Station'],
+              vehicleType: 'Volvo AC Seater',
+              capacity: Number(formData.get('capacity')),
+              availableSeats: Number(formData.get('capacity')),
+              crowdLevel: 'Low',
+              description: 'Newly created day trip package.',
+              darshanClosingTime: '08:00 PM',
+              features: ['AC Bus', 'Guide'],
+              rating: 5.0,
+              reviewCount: 0
+            };
+            setTrips(prev => [...prev, newTrip]);
+            setShowNewTripModal(false);
+          }} className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 border-2 border-[#C79A3B]">
+            <h3 className="font-heading font-bold text-lg text-[#5C1A1A]">Add New Day Trip Package</h3>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="block font-bold text-[#3B2A22]">Temple Package Name</label>
+                <input
+                  name="templeName"
+                  type="text"
+                  required
+                  placeholder="e.g. Kanchipuram Divya Desam Tour"
+                  className="w-full bg-[#FBF4E7] p-2 rounded border border-[#C79A3B]/40 font-bold placeholder-[#C79A3B]/60"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block font-bold text-[#3B2A22]">Price Per Seat (₹)</label>
+                  <input
+                    name="price"
+                    type="number"
+                    required
+                    placeholder="e.g. 1500"
+                    className="w-full bg-[#FBF4E7] p-2 rounded border border-[#C79A3B]/40 font-bold placeholder-[#C79A3B]/60"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-[#3B2A22]">Total Capacity</label>
+                  <input
+                    name="capacity"
+                    type="number"
+                    required
+                    placeholder="e.g. 25"
+                    className="w-full bg-[#FBF4E7] p-2 rounded border border-[#C79A3B]/40 font-bold placeholder-[#C79A3B]/60"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-[#3B2A22]">Destination City</label>
+                <input
+                  name="city"
+                  type="text"
+                  required
+                  placeholder="e.g. Kanchipuram"
+                  className="w-full bg-[#FBF4E7] p-2 rounded border border-[#C79A3B]/40 font-bold placeholder-[#C79A3B]/60"
+                />
+              </div>
+            </div>
+
+            <div className="flex gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowNewTripModal(false)}
+                className="flex-1 bg-gray-100 text-[#3B2A22] py-2 rounded text-xs font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="flex-1 bg-[#A6231A] text-white py-2 rounded text-xs font-bold"
+              >
+                Create Package
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
     </div>
   );
 };

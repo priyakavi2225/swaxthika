@@ -70,20 +70,21 @@ export const Step5ReviewPayment: React.FC<Step5Props> = ({
   return (
     <div className="space-y-6">
       
-      {/* Banner */}
-      <div className="bg-[#5C1A1A] text-white p-5 rounded-xl border border-[#C79A3B]/40 flex items-center justify-between">
-        <div>
-          <h2 className="font-heading font-extrabold text-xl text-[#FBF4E7] flex items-center space-x-2">
-            <Sparkles className="w-5 h-5 text-[#C79A3B]" />
-            <span>Step 4: Review Booking & Secure Payment</span>
-          </h2>
-          <p className="text-xs text-[#FBF4E7]/80 mt-1">
-            256-Bit SSL Encrypted Payment Gateway. Instant SMS & E-Ticket Generation.
-          </p>
-        </div>
-        <div className="hidden sm:flex items-center space-x-1 text-xs text-[#3E7B4F] bg-[#3E7B4F]/20 px-3 py-1.5 rounded-lg border border-[#3E7B4F]/40 font-bold">
-          <ShieldCheck className="w-4 h-4" />
-          <span>SSL Secure Checkout</span>
+      <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+        <div className="flex items-start gap-4">
+          <button
+            onClick={onBack}
+            className="text-xs text-[#5C1A1A] hover:bg-[#5C1A1A]/10 flex items-center justify-center font-bold px-3 py-1.5 rounded-lg border border-[#C79A3B]/40 transition-colors space-x-1 shrink-0"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back</span>
+          </button>
+          <div>
+            <h2 className="font-heading font-extrabold text-xl text-[#5C1A1A] flex items-center space-x-2">
+              <Sparkles className="w-5 h-5 text-[#C79A3B]" />
+              <span>Step 4: Review Booking & Payment</span>
+            </h2>
+          </div>
         </div>
       </div>
 

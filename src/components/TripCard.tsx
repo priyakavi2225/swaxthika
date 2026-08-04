@@ -45,7 +45,6 @@ export const TripCard: React.FC<TripCardProps> = ({ trip, onSelectTrip, onViewDe
         alt={trip.templeName}
         className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/10" />
 
       {/* State / Category Badge Top Left */}
       <div className="absolute top-4 left-4 z-10">
@@ -59,12 +58,11 @@ export const TripCard: React.FC<TripCardProps> = ({ trip, onSelectTrip, onViewDe
         {getCrowdBadge(trip.crowdLevel)}
       </div>
 
-      {/* Temple Name & Location Bottom Overlay */}
       <div className="absolute bottom-0 left-0 right-0 p-5 space-y-1 z-10">
         <h3 className="font-heading font-extrabold text-2xl leading-tight text-white drop-shadow-lg group-hover:text-[#C79A3B] transition-colors">
           {trip.templeName}
         </h3>
-        <p className="text-sm text-[#FBF4E7] flex items-center space-x-1.5 drop-shadow-md">
+        <p className="text-sm text-[#FBF4E7] flex items-center space-x-1.5 drop-shadow-md bg-black/40 px-2 py-1 rounded backdrop-blur-sm w-fit">
           <MapPin className="w-4 h-4 text-[#C79A3B] shrink-0" />
           <span className="truncate">{trip.city}, {trip.state}</span>
         </p>

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { PoojaSet } from '../types';
 import { ShoppingBag, Plus, Minus, Star, CheckCircle2, Search, Filter, Sparkles, Check, ArrowRight } from 'lucide-react';
+import { PoojaDetailsModal } from './PoojaDetailsModal';
 
 interface PoojaShopProps {
   poojaSets: PoojaSet[];
@@ -12,6 +13,7 @@ export const PoojaShop: React.FC<PoojaShopProps> = ({ poojaSets, openBookingFlow
   const [searchTerm, setSearchTerm] = useState('');
   const [cart, setCart] = useState<{ [key: string]: number }>({});
   const [checkoutSuccess, setCheckoutSuccess] = useState(false);
+  const [selectedPooja, setSelectedPooja] = useState<PoojaSet | null>(null);
 
   const categories = ['All', 'Archana', 'Abhishekam', 'Prasadam', 'Homam', 'Flowers & Vilvam'];
 
@@ -122,75 +124,35 @@ export const PoojaShop: React.FC<PoojaShopProps> = ({ poojaSets, openBookingFlow
       {/* Items Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredSets.map((set) => {
-          const qty = cart[set.id] || 0;
           return (
-            <div key={set.id} className="sacred-card bg-white rounded-xl overflow-hidden border border-[#C79A3B]/30 flex flex-col justify-between">
+            <div key={set.id} className="sacred-card bg-white rounded-xl overflow-hidden border border-[#C79A3B]/30 flex flex-col justify-between group cursor-pointer" onClick={() => setSelectedPooja(set)}>
               
-              <div className="relative h-48 bg-[#3B2A22] overflow-hidden">
-                <img src={set.image} alt={set.title} className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                <span className="absolute top-3 left-3 bg-[#5C1A1A] text-white text-[10px] font-bold px-2.5 py-0.5 rounded uppercase">
+              <div className="relative aspect-square w-full bg-[#3B2A22] overflow-hidden">
+                <img src={set.image} alt={set.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <span className="absolute top-3 left-3 bg-[#5C1A1A] text-white text-[10px] font-bold px-2.5 py-0.5 rounded uppercase shadow-sm">
                   {set.category}
                 </span>
-                <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between text-white">
-                  <h3 className="font-heading font-bold text-base text-[#FBF4E7]">{set.title}</h3>
-                  <span className="font-heading font-extrabold text-lg text-[#C79A3B]">₹{set.price}</span>
-                </div>
-              </div>
-
-              <div className="p-4 space-y-3 flex-1 flex flex-col justify-between">
-                <div>
-                  <p className="text-xs text-[#6E655D] mb-3 leading-relaxed">{set.description}</p>
-                  
-                  <div className="bg-[#FBF4E7] p-2.5 rounded-lg border border-[#C79A3B]/20 space-y-1 text-xs">
-                    <span className="text-[10px] font-bold text-[#5C1A1A] uppercase block">Pack Contents:</span>
-                    {set.includedItems.map((item, idx) => (
-                      <div key={idx} className="flex items-center space-x-1.5 text-[11px] text-[#3B2A22]">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#3E7B4F] shrink-0" />
-                        <span className="truncate">{item}</span>
-                      </div>
-                    ))}
+                <div className="absolute bottom-4 left-4 right-4 flex flex-col text-white space-y-1 drop-shadow-md">
+                  <h3 className="font-heading font-extrabold text-xl text-[#FBF4E7] drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">{set.title}</h3>
+                  <div className="flex justify-between items-center w-full">
+                     <span className="font-heading font-extrabold text-lg text-[#C79A3B] drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">₹{set.price}</span>
+                     <span className="text-xs font-semibold bg-white/40 text-black px-2 py-1 rounded backdrop-blur-sm border border-white/30 flex items-center gap-1"><Search className="w-3 h-3"/> Details</span>
                   </div>
                 </div>
-
-                <div className="pt-3 border-t border-[#C79A3B]/20 flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#A6231A]">₹{set.price} per kit</span>
-
-                  <div className="flex items-center space-x-2">
-                    {qty > 0 ? (
-                      <div className="flex items-center space-x-2 bg-[#FBF4E7] p-1 rounded-lg border border-[#A6231A]">
-                        <button
-                          onClick={() => updateCartQty(set.id, -1)}
-                          className="w-7 h-7 rounded bg-white text-[#5C1A1A] font-bold text-sm shadow-sm flex items-center justify-center hover:bg-gray-100"
-                        >
-                          <Minus className="w-3.5 h-3.5" />
-                        </button>
-                        <span className="font-heading font-bold text-sm text-[#A6231A] px-2">{qty}</span>
-                        <button
-                          onClick={() => updateCartQty(set.id, 1)}
-                          className="w-7 h-7 rounded bg-[#A6231A] text-white font-bold text-sm shadow-sm flex items-center justify-center hover:bg-[#801B14]"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        onClick={() => updateCartQty(set.id, 1)}
-                        className="sacred-btn bg-[#A6231A] hover:bg-[#801B14] text-white px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1 border border-[#C79A3B]/40 shadow-sm"
-                      >
-                        <Plus className="w-3.5 h-3.5 text-[#C79A3B]" />
-                        <span>Add to Cart</span>
-                      </button>
-                    )}
-                  </div>
-                </div>
-
               </div>
 
             </div>
           );
         })}
       </div>
+
+      {/* Full-Screen Details Modal */}
+      <PoojaDetailsModal
+        poojaSet={selectedPooja}
+        qty={selectedPooja ? (cart[selectedPooja.id] || 0) : 0}
+        onUpdateQty={(delta) => selectedPooja && updateCartQty(selectedPooja.id, delta)}
+        onClose={() => setSelectedPooja(null)}
+      />
 
     </div>
   );

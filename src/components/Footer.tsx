@@ -8,12 +8,12 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ setCurrentTab, openBookingFlow }) => {
   return (
-    <footer className="bg-[#5C1A1A] text-[#FBF4E7] border-t-2 border-[#C79A3B] pt-12 pb-6">
+    <footer className="bg-[#5C1A1A] text-[#FBF4E7] border-t-2 border-[#C79A3B] pt-8 md:pt-12 pb-4 md:pb-6">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-white/10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 pb-6 md:pb-10 border-b border-white/10">
           
           {/* Brand Info */}
-          <div className="space-y-4">
+          <div className="space-y-3 md:space-y-4">
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 md:w-12 md:h-12 rounded-lg bg-gradient-to-br from-[#C79A3B] to-[#A6231A] p-0.5 shadow-md group-hover:scale-105 transition-transform">
                 <div className="w-full h-full bg-[#FBF4E7] rounded-[7px] flex items-center justify-center border border-[#C79A3B]/40 overflow-hidden">
@@ -48,53 +48,45 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentTab, openBookingFlow }
             <h4 className="font-heading font-bold text-sm text-[#C79A3B] tracking-wider uppercase">Quick Links</h4>
             <ul className="space-y-2 text-xs text-[#FBF4E7]/90">
               <li>
-                <button onClick={() => setCurrentTab('home')} className="hover:text-[#C79A3B] transition-colors flex items-center space-x-1">
+                <button onClick={() => { setCurrentTab('home'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="hover:text-[#C79A3B] transition-colors flex items-center space-x-1">
                   <span>›</span> <span>Home</span>
                 </button>
               </li>
               <li>
-                <button onClick={() => openBookingFlow()} className="hover:text-[#C79A3B] transition-colors flex items-center space-x-1">
+                <button onClick={() => { openBookingFlow(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="hover:text-[#C79A3B] transition-colors flex items-center space-x-1">
                   <span>›</span> <span>Book Day Trips</span>
                 </button>
               </li>
               <li>
-                <button onClick={() => setCurrentTab('temples')} className="hover:text-[#C79A3B] transition-colors flex items-center space-x-1">
+                <button onClick={() => { setCurrentTab('temples'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="hover:text-[#C79A3B] transition-colors flex items-center space-x-1">
                   <span>›</span> <span>Sacred Temples Directory</span>
                 </button>
               </li>
               <li>
-                <button onClick={() => setCurrentTab('pooja-sets')} className="hover:text-[#C79A3B] transition-colors flex items-center space-x-1">
+                <button onClick={() => { setCurrentTab('pooja-sets'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="hover:text-[#C79A3B] transition-colors flex items-center space-x-1">
                   <span>›</span> <span>Pooja Sets & Prasadam Shop</span>
                 </button>
               </li>
               <li>
-                <button onClick={() => setCurrentTab('my-bookings')} className="hover:text-[#C79A3B] transition-colors flex items-center space-x-1">
+                <button onClick={() => { setCurrentTab('my-bookings'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="hover:text-[#C79A3B] transition-colors flex items-center space-x-1">
                   <span>›</span> <span>My Bookings & E-Tickets</span>
                 </button>
               </li>
               <li>
-                <button onClick={() => setCurrentTab('about')} className="hover:text-[#C79A3B] transition-colors flex items-center space-x-1">
+                <button onClick={() => { setCurrentTab('about'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="hover:text-[#C79A3B] transition-colors flex items-center space-x-1">
                   <span>›</span> <span>About Us & Heritage</span>
                 </button>
               </li>
             </ul>
           </div>
 
-          {/* Popular Destinations & Policy */}
+          {/* Policies */}
           <div className="space-y-3">
-            <h4 className="font-heading font-bold text-sm text-[#C79A3B] tracking-wider uppercase">Popular Routes</h4>
-            <ul className="space-y-2 text-xs text-[#FBF4E7]/90">
-              <li className="hover:text-[#C79A3B] cursor-pointer" onClick={() => openBookingFlow()}>Tirupati Balaji One Day VIP Tour</li>
-              <li className="hover:text-[#C79A3B] cursor-pointer" onClick={() => openBookingFlow()}>Madurai Meenakshi & Rameshwaram</li>
-              <li className="hover:text-[#C79A3B] cursor-pointer" onClick={() => openBookingFlow()}>Tanjore Big Temple & Chidambaram</li>
-              <li className="hover:text-[#C79A3B] cursor-pointer" onClick={() => openBookingFlow()}>Palani Murugan Hill Temple Express</li>
-              <li className="hover:text-[#C79A3B] cursor-pointer" onClick={() => openBookingFlow()}>Kanchipuram Silk & Temple Circuit</li>
-            </ul>
-
-            <div className="pt-2 text-[11px] text-[#C79A3B] space-x-3">
-              <a href="#privacy" onClick={(e) => { e.preventDefault(); alert('Privacy Policy: Swaxthika Travel values your privacy. We never share devotee personal or Aadhar information with third parties.'); }} className="underline hover:text-white">Privacy Policy</a>
-              <a href="#refund" onClick={(e) => { e.preventDefault(); alert('Refund Policy: 100% refund on cancellations made 24h prior to departure. 50% refund within 12-24h.'); }} className="underline hover:text-white">Refund Policy</a>
-              <a href="#terms" onClick={(e) => { e.preventDefault(); alert('Terms of Service: Dress code guidelines strictly apply for all temple VIP passes.'); }} className="underline hover:text-white">Terms & Conditions</a>
+            <h4 className="font-heading font-bold text-sm text-[#C79A3B] tracking-wider uppercase">Legal & Policies</h4>
+            <div className="flex flex-col space-y-2 text-[11px] text-[#C79A3B]">
+              <a href="#privacy" onClick={(e) => { e.preventDefault(); alert('Privacy Policy: Swaxthika Travel values your privacy. We never share devotee personal or Aadhar information with third parties.'); }} className="underline hover:text-white inline-block">Privacy Policy</a>
+              <a href="#refund" onClick={(e) => { e.preventDefault(); alert('Refund Policy: 100% refund on cancellations made 24h prior to departure. 50% refund within 12-24h.'); }} className="underline hover:text-white inline-block">Refund Policy</a>
+              <a href="#terms" onClick={(e) => { e.preventDefault(); alert('Terms of Service: Dress code guidelines strictly apply for all temple VIP passes.'); }} className="underline hover:text-white inline-block">Terms & Conditions</a>
             </div>
           </div>
 

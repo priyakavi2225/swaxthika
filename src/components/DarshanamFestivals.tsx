@@ -1,12 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { TempleDetail } from '../types';
-import { Clock, Calendar, Star } from 'lucide-react';
+import { Star, Search } from 'lucide-react';
+import { TempleDetailsModal } from './TempleDetailsModal';
 
 interface DarshanamFestivalsProps {
   temples: TempleDetail[];
+  openBookingFlow: () => void;
 }
 
-export const DarshanamFestivals: React.FC<DarshanamFestivalsProps> = ({ temples }) => {
+export const DarshanamFestivals: React.FC<DarshanamFestivalsProps> = ({ temples, openBookingFlow }) => {
+  const [selectedTemple, setSelectedTemple] = useState<TempleDetail | null>(null);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fadeIn">
       <div className="text-center space-y-2 mb-8">
@@ -19,67 +23,37 @@ export const DarshanamFestivals: React.FC<DarshanamFestivalsProps> = ({ temples 
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {temples.map((temple) => (
-          <div key={temple.id} className="bg-white rounded-2xl border border-[#C79A3B]/30 overflow-hidden shadow-lg flex flex-col hover:shadow-xl transition-shadow">
-            <div className="h-48 relative">
-              <img src={temple.bannerImage} alt={temple.name} className="w-full h-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
-              <div className="absolute bottom-4 left-4 text-white">
-                <span className="text-[10px] text-[#C79A3B] font-bold uppercase block mb-1">{temple.city}, {temple.state}</span>
-                <h2 className="font-heading font-bold text-xl">{temple.name}</h2>
+          <div key={temple.id} className="sacred-card bg-white rounded-xl overflow-hidden border border-[#C79A3B]/30 flex flex-col justify-between group cursor-pointer" onClick={() => setSelectedTemple(temple)}>
+            
+              <div className="relative aspect-square w-full bg-[#3B2A22] overflow-hidden">
+              <img src={temple.bannerImage} alt={temple.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <span className="absolute top-3 left-3 bg-[#5C1A1A] text-white text-[10px] font-bold px-2.5 py-0.5 rounded uppercase shadow-sm">
+                {temple.city}, {temple.state}
+              </span>
+              <div className="absolute bottom-4 left-4 right-4 flex flex-col text-white space-y-1">
+                <h3 className="font-heading font-extrabold text-xl text-[#FBF4E7] drop-shadow-md">{temple.name}</h3>
+                <div className="flex justify-end items-center w-full mt-2">
+                   <span className="text-xs font-semibold bg-white/20 px-2 py-1 rounded backdrop-blur-sm border border-white/30 flex items-center gap-1"><Search className="w-3 h-3"/> View Timings & Festivals</span>
+                </div>
               </div>
             </div>
 
-            <div className="p-5 flex-1 flex flex-col space-y-6">
-              
-              {/* Darshan Timings */}
-              <div className="space-y-3">
-                <div className="flex items-center space-x-2 text-[#A6231A] border-b border-[#C79A3B]/20 pb-2">
-                  <Clock className="w-5 h-5" />
-                  <h3 className="font-bold text-sm uppercase tracking-wider">Regular Darshan Timings</h3>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {temple.poojaTimings.map((timing, idx) => (
-                    <div key={idx} className="bg-[#FBF4E7] p-2 rounded-lg border border-[#C79A3B]/10">
-                      <span className="block text-[10px] font-bold text-[#A6231A]">{timing.name}</span>
-                      <span className="block text-xs font-semibold text-[#3B2A22]">{timing.time}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Upcoming Festivals */}
-              <div className="space-y-3">
-                <div className="flex items-center space-x-2 text-[#A6231A] border-b border-[#C79A3B]/20 pb-2">
-                  <Calendar className="w-5 h-5" />
-                  <h3 className="font-bold text-sm uppercase tracking-wider">Upcoming Festivals & Special Darshan</h3>
-                </div>
-                {temple.festivals && temple.festivals.length > 0 ? (
-                  <div className="space-y-3">
-                    {temple.festivals.map((festival, idx) => (
-                      <div key={idx} className="bg-white border-l-4 border-[#C79A3B] pl-3 py-1">
-                        <div className="flex justify-between items-start">
-                          <h4 className="text-sm font-bold text-[#5C1A1A]">{festival.name}</h4>
-                          <span className="bg-[#A6231A] text-white text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ml-2">
-                            {festival.date}
-                          </span>
-                        </div>
-                        <p className="text-xs text-[#6E655D] mt-1">{festival.description}</p>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="text-xs text-[#6E655D] italic">
-                    No major festivals announced currently.
-                  </div>
-                )}
-              </div>
-
-            </div>
           </div>
         ))}
       </div>
+
+      {/* Full-Screen Details Modal */}
+      <TempleDetailsModal
+        temple={selectedTemple}
+        onClose={() => setSelectedTemple(null)}
+        onBookTrip={() => {
+          setSelectedTemple(null);
+          openBookingFlow();
+        }}
+        viewMode="darshanam"
+      />
     </div>
   );
 };

@@ -391,6 +391,8 @@ export const INITIAL_TEMPLES: TempleDetail[] = [
       { name: 'Palliarai Pooja', time: '09:00 PM' }
     ],
     festivals: [
+      { name: 'Maha Kumbhabhishekam', date: 'Upcoming Date TBD', description: 'The grand consecration ceremony of the temple vimanam and deities, a monumental spiritual event.' },
+      { name: 'Aadi Perukku', date: 'August 3, 2026', description: 'A unique monsoon festival thanking the river Goddess. Special alankarams and poojas are performed.' },
       { name: 'Chithirai Thiruvizha', date: 'April 24, 2026', description: 'The grand celestial wedding of Goddess Meenakshi and Lord Sundareswarar.' },
       { name: 'Navaratri', date: 'October 10, 2026', description: 'Nine nights of special alankarams for Goddess Meenakshi.' }
     ],

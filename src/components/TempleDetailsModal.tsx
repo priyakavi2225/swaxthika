@@ -7,181 +7,164 @@ interface TempleDetailsModalProps {
   trip?: TempleTrip;
   onClose: () => void;
   onBookTrip: (tripId?: string) => void;
+  viewMode?: 'history' | 'darshanam';
 }
 
 export const TempleDetailsModal: React.FC<TempleDetailsModalProps> = ({
   temple,
   trip,
   onClose,
-  onBookTrip
+  onBookTrip,
+  viewMode = 'history'
 }) => {
   if (!temple) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto animate-fadeIn">
-      <div className="bg-[#FBF4E7] w-full max-w-4xl rounded-2xl border-2 border-[#C79A3B] shadow-2xl overflow-hidden my-6 max-h-[90vh] flex flex-col text-[#3B2A22]">
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center animate-fadeIn p-0">
+      <div className="bg-[#FBF4E7] w-full h-full md:flex text-[#3B2A22] relative overflow-hidden">
         
-        {/* Banner with Close Button */}
-        <div className="relative h-64 bg-[#3B2A22] shrink-0">
+        {/* Left Side: Full Image */}
+        <div className="relative w-full md:w-1/2 lg:w-2/5 h-64 md:h-full bg-[#3B2A22] shrink-0">
           <img 
             src={temple.bannerImage} 
             alt={temple.name}
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#5C1A1A] via-black/40 to-transparent" />
 
+          {/* Mobile Close Button */}
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 bg-black/60 hover:bg-black/90 text-white p-2 rounded-full border border-white/20 transition-all z-10"
+            className="absolute top-4 right-4 md:hidden bg-black/60 hover:bg-black/90 text-white p-2 rounded-full border border-white/20 transition-all z-10"
           >
             <X className="w-5 h-5" />
           </button>
 
-          <div className="absolute bottom-4 left-6 right-6 text-white space-y-1">
-            <span className="bg-[#A6231A] text-white text-[10px] font-bold px-2.5 py-0.5 rounded uppercase tracking-wider">
+          <div className="absolute bottom-4 md:bottom-10 left-6 md:left-10 right-6 text-white space-y-2">
+            <span className="bg-[#A6231A] text-white text-[10px] md:text-xs font-bold px-3 py-1 rounded uppercase tracking-wider inline-block shadow-sm">
               {temple.state} Temple Heritage
             </span>
-            <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#FBF4E7]">
+            <h2 className="font-heading font-extrabold text-2xl sm:text-3xl lg:text-5xl text-[#FBF4E7] leading-tight drop-shadow-lg">
               {temple.name}
             </h2>
-            <p className="text-xs text-[#C79A3B] flex items-center space-x-1 font-semibold">
-              <MapPin className="w-3.5 h-3.5" />
+            <p className="text-xs lg:text-sm text-[#C79A3B] flex items-center space-x-1 font-semibold drop-shadow-md bg-black/40 px-2 py-1 rounded backdrop-blur-sm w-fit">
+              <MapPin className="w-4 h-4" />
               <span>{temple.city}, {temple.state} • {temple.gopuramHeight}</span>
             </p>
           </div>
         </div>
 
-        {/* Modal Scrollable Content */}
-        <div className="p-6 overflow-y-auto space-y-6 flex-1">
+        {/* Right Side: Scrollable Details */}
+        <div className="w-full md:w-1/2 lg:w-3/5 h-[calc(100%-16rem)] md:h-full flex flex-col relative">
           
-          {/* Quick Stats Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-white p-4 rounded-xl border border-[#C79A3B]/30 shadow-sm text-xs">
-            <div>
-              <span className="text-[10px] text-[#6E655D] font-bold uppercase block">Rating</span>
-              <div className="flex items-center space-x-1 font-bold text-[#A6231A]">
-                <Star className="w-4 h-4 fill-[#C79A3B] text-[#C79A3B]" />
-                <span>{temple.rating} / 5.0</span>
+          {/* Desktop Close Button */}
+          <button
+            onClick={onClose}
+            className="hidden md:flex absolute top-6 right-6 bg-white hover:bg-gray-100 text-[#3B2A22] p-2.5 rounded-full shadow-md transition-all z-10 border border-[#C79A3B]/30"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {/* Scrollable Content Area */}
+          {/* Scrollable Content Area */}
+          <div className="p-6 md:p-8 lg:p-12 overflow-y-auto flex-1 custom-scrollbar">
+            <h2 className="font-heading font-extrabold text-3xl md:text-4xl text-[#5C1A1A] mb-6">
+              {temple.name}
+            </h2>
+            
+            {viewMode === 'history' ? (
+              <div className="space-y-4">
+                <h3 className="font-heading font-bold text-lg md:text-xl text-[#5C1A1A] flex items-center space-x-2 border-b border-[#C79A3B]/20 pb-3">
+                  <BookOpen className="w-5 h-5 text-[#A6231A]" />
+                  <span>Temple Story & Significance</span>
+                </h3>
+                <div className="bg-white p-6 rounded-xl border border-[#C79A3B]/30 shadow-sm space-y-4 relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-[url('https://www.transparenttextures.com/patterns/arabesque.png')] opacity-10 rounded-bl-full pointer-events-none"></div>
+                  <p className="text-sm md:text-base text-[#6E655D] leading-relaxed relative z-10">{temple.history}</p>
+                  <p className="text-sm md:text-base text-[#6E655D] leading-relaxed relative z-10">{temple.significance}</p>
+                </div>
               </div>
-            </div>
-
-            <div>
-              <span className="text-[10px] text-[#6E655D] font-bold uppercase block">Gopuram Tower</span>
-              <span className="font-bold text-[#3B2A22]">{temple.gopuramHeight}</span>
-            </div>
-
-            <div>
-              <span className="text-[10px] text-[#6E655D] font-bold uppercase block">Dress Code</span>
-              <span className="font-bold text-[#3E7B4F]">Strict Traditional</span>
-            </div>
-
-            <div>
-              <span className="text-[10px] text-[#6E655D] font-bold uppercase block">VIP Entry</span>
-              <span className="font-bold text-[#A6231A]">Available on Trip</span>
-            </div>
-          </div>
-
-          {/* Temple History & Spiritual Significance */}
-          <div className="space-y-3 bg-white p-5 rounded-xl border border-[#C79A3B]/30">
-            <h3 className="font-heading font-bold text-base text-[#5C1A1A] flex items-center space-x-2 border-b border-[#C79A3B]/20 pb-2">
-              <BookOpen className="w-4 h-4 text-[#A6231A]" />
-              <span>History & Spiritual Significance</span>
-            </h3>
-            <p className="text-xs text-[#6E655D] leading-relaxed">{temple.history}</p>
-            <p className="text-xs text-[#3B2A22] font-semibold bg-[#FBF4E7] p-3 rounded-lg border border-[#C79A3B]/30">
-              ✨ <strong>Sacred Significance:</strong> {temple.significance}
-            </p>
-          </div>
-
-          {/* Pooja Timings & Seva Schedule */}
-          <div className="space-y-3 bg-white p-5 rounded-xl border border-[#C79A3B]/30">
-            <h3 className="font-heading font-bold text-base text-[#5C1A1A] flex items-center space-x-2 border-b border-[#C79A3B]/20 pb-2">
-              <Clock className="w-4 h-4 text-[#A6231A]" />
-              <span>Pooja Timings & Daily Seva Schedule</span>
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              {temple.poojaTimings.map((pooja, idx) => (
-                <div key={idx} className="bg-[#FBF4E7] p-2.5 rounded-lg border border-[#C79A3B]/20 flex justify-between items-center">
-                  <span className="font-bold text-[#3B2A22]">{pooja.name}</span>
-                  <span className="text-[#A6231A] font-mono font-bold">{pooja.time}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Dress Code Guidelines */}
-          <div className="bg-[#5C1A1A] text-white p-4 rounded-xl border border-[#C79A3B]/40 space-y-1 text-xs">
-            <span className="font-heading font-bold text-sm text-[#C79A3B] block uppercase tracking-wider">
-              Dress Code & Temple Guidelines
-            </span>
-            <p className="text-[#FBF4E7]/90">{temple.dressCode}</p>
-          </div>
-
-          {/* Nearby Attractions */}
-          <div className="space-y-2 bg-white p-5 rounded-xl border border-[#C79A3B]/30 text-xs">
-            <h4 className="font-heading font-bold text-sm text-[#5C1A1A] uppercase tracking-wider">
-              Nearby Holy Sites Included on Tour
-            </h4>
-            <div className="flex flex-wrap gap-2">
-              {temple.nearbyAttractions.map((att, idx) => (
-                <span key={idx} className="bg-[#FBF4E7] text-[#3B2A22] px-3 py-1 rounded-full border border-[#C79A3B]/30 font-semibold text-xs flex items-center space-x-1">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#3E7B4F]" />
-                  <span>{att}</span>
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {/* Devotee Reviews */}
-          <div className="space-y-3 bg-white p-5 rounded-xl border border-[#C79A3B]/30 text-xs">
-            <h4 className="font-heading font-bold text-sm text-[#5C1A1A] uppercase tracking-wider">
-              Devotee Experiences & Reviews
-            </h4>
-            <div className="space-y-3">
-              {temple.reviews.map((rev, idx) => (
-                <div key={idx} className="bg-[#FBF4E7]/60 p-3 rounded-lg border border-[#C79A3B]/20 space-y-1">
-                  <div className="flex justify-between items-center">
-                    <span className="font-bold text-[#3B2A22] flex items-center space-x-1">
-                      <User className="w-3.5 h-3.5 text-[#A6231A]" />
-                      <span>{rev.devotee}</span>
-                    </span>
-                    <span className="text-[#C79A3B] font-bold">★ {rev.rating}.0</span>
+            ) : (
+              <div className="space-y-8">
+                <div className="space-y-4">
+                  <h3 className="font-heading font-bold text-lg md:text-xl text-[#5C1A1A] flex items-center space-x-2 border-b border-[#C79A3B]/20 pb-3">
+                    <Clock className="w-5 h-5 text-[#A6231A]" />
+                    <span>General & Special Darshanam Timings</span>
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                    {temple.poojaTimings.map((pooja, idx) => (
+                      <div key={idx} className="bg-[#FBF4E7] p-3.5 rounded-lg border border-[#C79A3B]/20 flex justify-between items-center hover:bg-[#C79A3B]/10 transition-colors">
+                        <span className="font-bold text-[#3B2A22]">{pooja.name}</span>
+                        <span className="text-[#A6231A] font-mono font-bold">{pooja.time}</span>
+                      </div>
+                    ))}
                   </div>
-                  <p className="text-[#6E655D] italic">"{rev.comment}"</p>
-                  <span className="text-[10px] text-gray-400 block">{rev.date}</span>
                 </div>
-              ))}
+
+                <div className="space-y-4">
+                  <h3 className="font-heading font-bold text-lg md:text-xl text-[#5C1A1A] flex items-center space-x-2 border-b border-[#C79A3B]/20 pb-3">
+                    <Star className="w-5 h-5 text-[#A6231A]" />
+                    <span>VIP Darshanam Details</span>
+                  </h3>
+                  <div className="bg-white p-4 rounded-xl border border-[#C79A3B]/30 shadow-sm space-y-2 text-sm md:text-base">
+                    <p className="text-[#6E655D]">VIP Entry passes are pre-booked through Swaxthika Travel, ensuring immediate entry without waiting in general queues.</p>
+                    <p className="text-[#3E7B4F] font-bold">Includes dedicated escort guide from bus to temple sanctum.</p>
+                  </div>
+                </div>
+                
+                {temple.festivals && temple.festivals.length > 0 && (
+                  <div className="space-y-4">
+                    <h3 className="font-heading font-bold text-lg md:text-xl text-[#5C1A1A] flex items-center space-x-2 border-b border-[#C79A3B]/20 pb-3">
+                      <Calendar className="w-5 h-5 text-[#A6231A]" />
+                      <span>Major Temple Festivals</span>
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {temple.festivals.map((festival, idx) => (
+                        <div key={idx} className="bg-white p-4 rounded-xl border border-[#C79A3B]/30 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+                          <div>
+                            <span className="font-bold text-[#A6231A] text-base block mb-1">{festival.name}</span>
+                            <p className="text-[#6E655D] text-xs md:text-sm leading-relaxed mb-3">{festival.description}</p>
+                          </div>
+                          <div className="self-start text-xs bg-[#FBF4E7] text-[#5C1A1A] px-2 py-1 rounded font-semibold border border-[#C79A3B]/20">
+                            {festival.date}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Sticky CTA Footer */}
+          <div className="p-4 md:p-6 lg:p-8 bg-white border-t border-[#C79A3B]/30 flex items-center justify-between gap-4 sticky bottom-0 z-20 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+            <div>
+              <span className="text-xs md:text-sm text-[#6E655D] font-bold uppercase block">One Day Trip Package</span>
+              <span className="font-heading font-bold text-[#A6231A] text-lg md:text-xl">VIP Darshan + Volvo Bus Included</span>
+            </div>
+
+            <div className="flex gap-3 shrink-0">
+              <button
+                onClick={onClose}
+                className="hidden sm:block bg-gray-100 hover:bg-gray-200 text-[#3B2A22] px-6 py-3 rounded-xl text-sm font-bold transition-colors"
+              >
+                Close
+              </button>
+              <button
+                onClick={() => {
+                  onClose();
+                  onBookTrip(trip?.id);
+                }}
+                className="sacred-btn bg-[#A6231A] hover:bg-[#801B14] text-white px-6 md:px-8 py-3 rounded-xl text-sm md:text-base font-bold border border-[#C79A3B]/40 shadow-xl flex items-center space-x-2"
+              >
+                <Sparkles className="w-5 h-5 text-[#C79A3B]" />
+                <span>Book Day Trip Now</span>
+              </button>
             </div>
           </div>
 
         </div>
-
-        {/* Modal Sticky CTA Footer */}
-        <div className="p-4 bg-white border-t border-[#C79A3B]/30 flex items-center justify-between gap-4">
-          <div>
-            <span className="text-[10px] text-[#6E655D] font-bold uppercase block">One Day Trip Package</span>
-            <span className="font-heading font-bold text-[#A6231A] text-lg">VIP Darshan + Volvo Bus Included</span>
-          </div>
-
-          <div className="flex gap-2">
-            <button
-              onClick={onClose}
-              className="bg-gray-100 text-[#3B2A22] px-4 py-2 rounded-lg text-xs font-bold"
-            >
-              Close
-            </button>
-            <button
-              onClick={() => {
-                onClose();
-                onBookTrip(trip?.id);
-              }}
-              className="sacred-btn bg-[#A6231A] hover:bg-[#801B14] text-white px-5 py-2 rounded-lg text-xs font-bold border border-[#C79A3B]/40 shadow-md flex items-center space-x-1"
-            >
-              <Sparkles className="w-4 h-4 text-[#C79A3B]" />
-              <span>Book Day Trip Now</span>
-            </button>
-          </div>
-        </div>
-
+        
       </div>
     </div>
   );

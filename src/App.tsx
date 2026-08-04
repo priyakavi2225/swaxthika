@@ -292,33 +292,76 @@ export default function App() {
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {trips.slice(0, 5).map((trip) => (
-                      <TripCard
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12 justify-items-center">
+                    {trips.slice(0, 4).map((trip) => (
+                      <div 
                         key={trip.id}
-                        trip={trip}
-                        onSelectTrip={handleSelectTrip}
-                        onViewDetails={(t) => {
-                          const templeId = t.id.replace('trip', 'temple');
-                          const details = temples.find((td) => td.id === templeId) || temples[0];
-                          setSelectedTempleDetail(details);
-                        }}
-                      />
+                        className="group cursor-pointer flex flex-col items-center text-center space-y-4 w-full max-w-[280px]"
+                        onClick={() => handleSelectTrip(trip)}
+                      >
+                        <div className="relative w-full aspect-square transition-transform duration-500 group-hover:scale-105 scale-110 mb-4 flex items-center justify-center">
+                          {/* Golden Frame Placeholder Logo */}
+                          <img 
+                            src="/golden-frame.png" 
+                            alt="Sacred Frame Placeholder"
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
+                      </div>
                     ))}
                   </div>
                 </section>
 
                 {/* Popular Temples Directory Section */}
-                <section className="bg-[#5C1A1A] text-white py-12 border-y-2 border-[#C79A3B]">
+                <section className="bg-[#FBF4E7] text-[#3B2A22] pt-0 pb-12">
+                  
+                  {/* Decorative Full-Width Banner with CTA */}
+                  <div className="w-full relative mb-12 h-[400px] md:h-[450px] lg:h-[500px] border-b-2 border-[#C79A3B]/30 shadow-sm overflow-hidden flex items-center justify-center bg-transparent">
+                    {/* Full Background Image */}
+                    <div className="absolute inset-0 w-full h-full">
+                      <img 
+                        src="/sacred-banner-bg.jpg" 
+                        alt="Sacred Journey Banner" 
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+
+                    <div className="relative z-10 flex flex-col items-center justify-center text-center px-4 w-full h-full">
+                      <h2 className="font-heading font-extrabold text-3xl md:text-5xl lg:text-6xl text-[#5C1A1A] mb-6 drop-shadow-md">
+                        Begin Your Sacred Journey
+                      </h2>
+                      <div className="flex flex-col sm:flex-row gap-3">
+                        <button
+                          onClick={() => {
+                            setCurrentTab('trips');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className="sacred-btn bg-[#A6231A] hover:bg-[#801B14] text-white px-6 py-2.5 md:px-8 md:py-3 rounded-xl text-sm md:text-base font-heading font-extrabold border-2 border-[#C79A3B] shadow-xl transition-all hover:scale-105 uppercase tracking-wide"
+                        >
+                          Book My Trip
+                        </button>
+                        <button
+                          onClick={() => {
+                            setCurrentTab('dharisanam');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className="sacred-btn bg-[#FBF4E7] hover:bg-[#EADDCE] text-[#5C1A1A] px-6 py-2.5 md:px-8 md:py-3 rounded-xl text-sm md:text-base font-heading font-extrabold border-2 border-[#C79A3B] shadow-xl transition-all hover:scale-105 uppercase tracking-wide"
+                        >
+                          Dharisanam
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
                   <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
                     <div className="text-center max-w-2xl mx-auto space-y-2">
                       <span className="bg-[#A6231A] text-white text-[10px] font-bold px-3 py-1 rounded uppercase tracking-wider">
                         Ancient Dravidian Shrines
                       </span>
-                      <h2 className="font-heading font-extrabold text-2xl sm:text-4xl text-[#FBF4E7]">
+                      <h2 className="font-heading font-extrabold text-2xl sm:text-4xl text-[#5C1A1A]">
                         Sacred Temple Destinations
                       </h2>
-                      <p className="text-xs text-[#FBF4E7]/80">
+                      <p className="text-xs text-[#6E655D]">
                         Learn about ancient history, pooja timings, gopuram architecture, and dress code for South India's holiest shrines.
                       </p>
                     </div>
@@ -327,7 +370,7 @@ export default function App() {
                       {temples.map((temple) => (
                         <div
                           key={temple.id}
-                          className="bg-white/10 backdrop-blur-md rounded-2xl border border-[#C79A3B]/40 p-5 space-y-3 hover:border-[#C79A3B] transition-all cursor-pointer group"
+                          className="bg-white rounded-2xl border border-[#C79A3B]/40 p-5 space-y-3 shadow-sm hover:shadow-md hover:border-[#C79A3B] transition-all cursor-pointer group"
                           onClick={() => setSelectedTempleDetail(temple)}
                         >
                           <div className="h-40 rounded-xl overflow-hidden relative">
@@ -339,11 +382,11 @@ export default function App() {
                             </div>
                           </div>
 
-                          <p className="text-xs text-[#FBF4E7]/80 line-clamp-2">{temple.history}</p>
+                          <p className="text-xs text-[#6E655D] line-clamp-2">{temple.history}</p>
 
-                          <div className="flex justify-between items-center text-xs pt-1 border-t border-white/10">
-                            <span className="text-[#C79A3B] font-bold">★ {temple.rating} / 5.0 Rating</span>
-                            <span className="text-[#FBF4E7] font-bold group-hover:text-[#C79A3B] flex items-center space-x-1">
+                          <div className="flex justify-between items-center text-xs pt-1 border-t border-[#C79A3B]/20">
+                            <span className="text-[#C79A3B] font-bold mt-2">★ {temple.rating} / 5.0 Rating</span>
+                            <span className="text-[#A6231A] font-bold group-hover:text-[#5C1A1A] flex items-center space-x-1 mt-2">
                               <span>View History & Pooja Schedule</span>
                               <ChevronRight className="w-3.5 h-3.5" />
                             </span>
@@ -361,7 +404,7 @@ export default function App() {
                     <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#5C1A1A]">Devotee Experiences & Reviews</h2>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {[
                       {
                         name: 'Srinivasan & Kamala Ammal',
@@ -382,16 +425,12 @@ export default function App() {
                         comment: 'Very professional. The driver and guide were courteous. Pre-booked pooja sets were fresh and handed over right before entering Chidambaram Nataraja temple.'
                       }
                     ].map((review, idx) => (
-                      <div key={idx} className="sacred-card bg-white p-5 rounded-xl border border-[#C79A3B]/30 space-y-3">
-                        <div className="flex items-center space-x-1 text-[#C79A3B]">
-                          {[...Array(5)].map((_, i) => (
-                            <Star key={i} className="w-3.5 h-3.5 fill-[#C79A3B]" />
-                          ))}
-                        </div>
-                        <p className="text-[#6E655D] italic leading-relaxed">"{review.comment}"</p>
-                        <div className="pt-2 border-t border-gray-100">
-                          <strong className="block text-[#3B2A22]">{review.name}</strong>
-                          <span className="text-[10px] text-[#A6231A] font-semibold">{review.trip} ({review.location})</span>
+                      <div key={idx} className="sacred-card aspect-square flex flex-col justify-center items-center text-center bg-white p-6 md:p-8 rounded-2xl border-2 border-[#C79A3B]/40 space-y-4 shadow-lg hover:shadow-xl transition-shadow">
+                        <p className="text-[#3B2A22] font-extrabold text-sm md:text-base leading-relaxed drop-shadow-sm px-2">"{review.comment}"</p>
+                        <div className="pt-4 border-t-2 border-[#C79A3B]/30 w-12 mx-auto"></div>
+                        <div>
+                          <strong className="block text-[#A6231A] font-heading font-extrabold text-base md:text-lg drop-shadow-sm">{review.name}</strong>
+                          <span className="text-[10px] sm:text-xs text-[#5C1A1A] font-bold mt-1.5 block uppercase tracking-wider">{review.trip} <br/> ({review.location})</span>
                         </div>
                       </div>
                     ))}
@@ -444,7 +483,7 @@ export default function App() {
                     .filter(t => !globalSearchQuery || t.city.toLowerCase().includes(globalSearchQuery.toLowerCase()) || t.state.toLowerCase().includes(globalSearchQuery.toLowerCase()) || t.name.toLowerCase().includes(globalSearchQuery.toLowerCase()))
                     .map((temple) => (
                     <div key={temple.id} className="bg-white rounded-xl border border-[#C79A3B]/30 overflow-hidden p-5 space-y-3 shadow-sm hover:shadow-md transition-shadow">
-                      <div className="h-48 rounded-lg overflow-hidden relative">
+                      <div className="aspect-square rounded-lg overflow-hidden relative">
                         <img src={temple.bannerImage} alt={temple.name} className="w-full h-full object-cover" />
                       </div>
                       <h2 className="font-heading font-bold text-lg text-[#5C1A1A]">{temple.name}</h2>
@@ -453,7 +492,7 @@ export default function App() {
                         onClick={() => setSelectedTempleDetail(temple)}
                         className="sacred-btn bg-[#A6231A] text-white px-4 py-2 rounded-lg text-xs font-bold"
                       >
-                        View Full History & Pooja Schedule
+                        View Full Temple History
                       </button>
                     </div>
                   ))}
@@ -494,7 +533,7 @@ export default function App() {
 
             {/* DHARISANAM TAB */}
             {currentTab === 'dharisanam' && (
-              <DarshanamFestivals temples={temples} />
+              <DarshanamFestivals temples={temples} openBookingFlow={startBookingFlow} />
             )}
 
             {/* ABOUT US TAB */}
