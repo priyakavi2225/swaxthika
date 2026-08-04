@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { TempleTrip, Booking, PoojaSet, TempleDetail, UserProfile, Passenger, SelectedPoojaItem, PricingSummary } from './types';
 import { INITIAL_TRIPS, INITIAL_POOJA_SETS, INITIAL_BOOKINGS, INITIAL_TEMPLES, INITIAL_USER } from './data/mockData';
+import { supabase } from './lib/supabase';
 
 // Components
 import { Navbar } from './components/Navbar';
@@ -37,7 +38,10 @@ export default function App() {
   const [poojaSets, setPoojaSets] = useState<PoojaSet[]>(INITIAL_POOJA_SETS);
   const [bookings, setBookings] = useState<Booking[]>(INITIAL_BOOKINGS);
   const [user, setUser] = useState<UserProfile>(INITIAL_USER);
-  const [temples] = useState<TempleDetail[]>(INITIAL_TEMPLES);
+  const [temples, setTemples] = useState<TempleDetail[]>(INITIAL_TEMPLES);
+  
+  // Loading state for Supabase fetch
+  const [isLoadingData, setIsLoadingData] = useState<boolean>(true);
 
   // Modals
   const [userProfileOpen, setUserProfileOpen] = useState(false);
@@ -67,6 +71,36 @@ export default function App() {
 
   // FAQ open accordion state
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+
+  // Fetch data from Supabase on mount
+  useEffect(() => {
+    async function fetchSupabaseData() {
+      try {
+        setIsLoadingData(true);
+        // Fetch Temples
+        const { data: templesData, error: templeErr } = await supabase.from('temples').select('*');
+        if (templesData && templesData.length > 0) setTemples(templesData as any);
+        if (templeErr) console.warn("Supabase temples error:", templeErr);
+
+        // Fetch Trips
+        const { data: tripsData, error: tripsErr } = await supabase.from('trips').select('*');
+        if (tripsData && tripsData.length > 0) setTrips(tripsData as any);
+        if (tripsErr) console.warn("Supabase trips error:", tripsErr);
+
+        // Fetch Pooja Sets
+        const { data: poojasData, error: poojaErr } = await supabase.from('pooja_sets').select('*');
+        if (poojasData && poojasData.length > 0) setPoojaSets(poojasData as any);
+        if (poojaErr) console.warn("Supabase poojas error:", poojaErr);
+        
+      } catch (error) {
+        console.error("Error fetching from Supabase:", error);
+      } finally {
+        setIsLoadingData(false);
+      }
+    }
+    
+    fetchSupabaseData();
+  }, []);
 
   // Prevent background scrolling when modals are open
   useEffect(() => {
@@ -131,10 +165,11 @@ export default function App() {
   };
 
   // Payment Completed Callback
-  const handlePaymentComplete = (newBooking: Booking) => {
+  const handlePaymentComplete = async (newBooking: Booking) => {
+    // 1. Update local UI state immediately for responsiveness
     setBookings([newBooking, ...bookings]);
     
-    // Decrease available seats
+    // Decrease available seats locally
     setTrips(prevTrips => prevTrips.map(t => 
       t.id === newBooking.tripId 
         ? { ...t, availableSeats: Math.max(0, t.availableSeats - newBooking.passengers.length) }
@@ -143,6 +178,70 @@ export default function App() {
 
     setConfirmedBooking(newBooking);
     setBookingFlowOpen(false);
+
+    // 2. Save the Booking to Supabase asynchronously
+    try {
+      // Insert Booking
+      const { error: bookingErr } = await supabase.from('bookings').insert([{
+        id: newBooking.id,
+        user_id: null, // Guest checkout
+        trip_id: newBooking.tripId,
+        travel_date: newBooking.travelDate,
+        pickup_point: newBooking.pickupPoint,
+        seat_numbers: newBooking.seatNumbers,
+        pricing_seat_total: newBooking.pricing.seatTotal,
+        pricing_pooja_total: newBooking.pricing.poojaTotal,
+        pricing_service_fee: newBooking.pricing.serviceFee,
+        pricing_gst: newBooking.pricing.gst,
+        pricing_grand_total: newBooking.pricing.grandTotal,
+        payment_status: newBooking.paymentStatus,
+        payment_method: newBooking.paymentMethod,
+        qr_code: newBooking.qrCode,
+        status: newBooking.status,
+        bus_number: newBooking.busNumber,
+        driver_name: newBooking.driverName,
+        driver_phone: newBooking.driverPhone
+      }]);
+      if (bookingErr) console.error("Error inserting booking:", bookingErr);
+
+      // Insert Passengers
+      if (newBooking.passengers.length > 0) {
+        const passengerInserts = newBooking.passengers.map(p => ({
+          booking_id: newBooking.id,
+          name: p.name,
+          age: p.age,
+          gender: p.gender,
+          phone: p.phone,
+          emergency_contact: p.emergencyContact,
+          aadhar_number: p.aadharNumber,
+          relationship: p.relationship
+        }));
+        const { error: passErr } = await supabase.from('booking_passengers').insert(passengerInserts);
+        if (passErr) console.error("Error inserting passengers:", passErr);
+      }
+
+      // Insert Poojas
+      if (newBooking.selectedPoojaSets && newBooking.selectedPoojaSets.length > 0) {
+        const poojaInserts = newBooking.selectedPoojaSets.map(p => ({
+          booking_id: newBooking.id,
+          pooja_id: p.poojaId,
+          quantity: p.quantity,
+          price_at_booking: p.price
+        }));
+        const { error: poojaErr } = await supabase.from('booking_poojas').insert(poojaInserts);
+        if (poojaErr) console.error("Error inserting poojas:", poojaErr);
+      }
+
+      // Update Trip Available Seats in DB
+      const trip = trips.find(t => t.id === newBooking.tripId);
+      if (trip) {
+        await supabase.from('trips')
+          .update({ available_seats: Math.max(0, trip.availableSeats - newBooking.passengers.length) })
+          .eq('id', newBooking.tripId);
+      }
+    } catch (err) {
+      console.error("Critical error saving booking to Supabase:", err);
+    }
   };
 
   // Cancel Booking Handler
@@ -264,8 +363,15 @@ export default function App() {
           />
         ) : (
           <>
+            {isLoadingData && (
+              <div className="flex flex-col items-center justify-center py-20">
+                <div className="w-10 h-10 border-4 border-[#C79A3B] border-t-transparent rounded-full animate-spin mb-4"></div>
+                <p className="text-[#5C1A1A] font-bold text-sm">Syncing with secure servers...</p>
+              </div>
+            )}
+
             {/* HOME TAB VIEW */}
-            {currentTab === 'home' && (
+            {currentTab === 'home' && !isLoadingData && (
               <div className="space-y-12 pb-12">
                 
                 {/* Hero Section */}
