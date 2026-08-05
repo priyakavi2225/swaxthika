@@ -392,21 +392,21 @@ export default function App() {
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12 justify-items-center">
-                    {trips.slice(0, 4).map((trip) => (
+                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-6 justify-items-center">
+                    {trips.slice(0, 6).map((trip) => (
                       <div 
                         key={trip.id}
                         className="group cursor-pointer flex flex-col items-center text-center space-y-4 w-full max-w-[280px]"
                         onClick={() => handleSelectTrip(trip)}
                       >
-                        <div className="relative w-full aspect-square transition-transform duration-500 group-hover:scale-105 scale-110 mb-4 flex items-center justify-center">
-                          {/* Golden Frame Placeholder Logo */}
+                        <div className="relative w-full aspect-square transition-transform duration-500 group-hover:scale-105 scale-110 mb-4 flex items-center justify-center rounded-2xl overflow-hidden shadow-lg border border-[#C79A3B]/30">
                           <img 
-                            src="./golden-frame.png" 
-                            alt="Sacred Frame Placeholder"
-                            className="w-full h-full object-contain"
+                            src={trip.image} 
+                            alt={trip.templeName}
+                            className="w-full h-full object-cover"
                           />
                         </div>
+                        <h3 className="font-heading font-bold text-[#5C1A1A] group-hover:text-[#A6231A] transition-colors">{trip.templeName}</h3>
                       </div>
                     ))}
                   </div>
@@ -578,7 +578,7 @@ export default function App() {
                   <p className="text-sm font-bold text-[#5C1A1A]">Explore ancient South Indian shrines, gopuram architecture, and pooja schedules.</p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   {temples
                     .filter(t => !globalSearchQuery || (t.city || '').toLowerCase().includes(globalSearchQuery.toLowerCase()) || (t.state || '').toLowerCase().includes(globalSearchQuery.toLowerCase()) || (t.name || '').toLowerCase().includes(globalSearchQuery.toLowerCase()))
                     .map((temple) => (

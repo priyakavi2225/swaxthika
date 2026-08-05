@@ -66,20 +66,17 @@ export const Step1ChooseTrip: React.FC<Step1Props> = ({
           <div className="absolute top-0 right-0 w-24 h-24 bg-[#FBF4E7] opacity-50 rounded-bl-full pointer-events-none -z-0"></div>
           
           <div className="relative z-10 flex flex-col md:flex-row items-end gap-4">
-            <div className="w-full space-y-2 text-left">
+            <div className="flex-1 space-y-2 text-left relative min-w-[200px]">
               <label className="text-xs font-bold text-[#5C1A1A] uppercase tracking-wider flex items-center gap-1">
-                <MapPin className="w-3 h-3 text-[#A6231A]" /> Destination
+                <MapPin className="w-3 h-3 text-[#A6231A]" /> Destination / Temple
               </label>
-              <select 
+              <input 
+                type="text"
+                placeholder="Search by city, temple name..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full bg-[#FBF4E7]/50 border border-[#C79A3B]/30 rounded-xl p-3 md:p-3.5 text-sm md:text-base focus:ring-2 focus:ring-[#A6231A]/20 focus:border-[#A6231A] outline-none text-[#3B2A22] font-medium"
-              >
-                <option value="">Where would you like to go?</option>
-                {trips.map(t => (
-                  <option key={t.id} value={t.templeName}>{t.templeName} ({t.city})</option>
-                ))}
-              </select>
+              />
             </div>
             
             <div className="w-full md:w-48 space-y-2 text-left">
@@ -95,9 +92,8 @@ export const Step1ChooseTrip: React.FC<Step1Props> = ({
 
             <button
               onClick={() => {
-                const found = trips.find(t => t.templeName.toLowerCase() === searchTerm.toLowerCase());
-                if (found) {
-                  onSelectTrip(found);
+                if (filteredTrips.length > 0) {
+                  onSelectTrip(filteredTrips[0]);
                 }
               }}
               disabled={!searchTerm}
@@ -108,17 +104,7 @@ export const Step1ChooseTrip: React.FC<Step1Props> = ({
           </div>
         </div>
 
-        {/* Search Input Filter */}
-        <div className="max-w-2xl mx-auto relative pt-4">
-          <Search className="w-5 h-5 text-[#A6231A] absolute left-5 top-8" />
-          <input
-            type="text"
-            placeholder="Or search by city, spiritual keyword..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-14 pr-6 py-3.5 bg-white text-sm sm:text-base text-[#3B2A22] rounded-full border-2 border-[#C79A3B]/20 focus:outline-none focus:border-[#A6231A] shadow-sm placeholder:text-gray-400 font-medium transition-all"
-          />
-        </div>
+
       </div>
 
       {/* Trips Cards Grid */}
