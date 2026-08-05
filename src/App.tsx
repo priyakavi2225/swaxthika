@@ -77,20 +77,14 @@ export default function App() {
     async function fetchSupabaseData() {
       try {
         setIsLoadingData(true);
-        // Fetch Temples
-        const { data: templesData, error: templeErr } = await supabase.from('temples').select('*');
-        if (templesData && templesData.length > 0) setTemples(templesData as any);
-        if (templeErr) console.warn("Supabase temples error:", templeErr);
+        // Fetch Temples (Bypassed for now to use rich mock data)
+        setTemples(INITIAL_TEMPLES);
 
-        // Fetch Trips
-        const { data: tripsData, error: tripsErr } = await supabase.from('trips').select('*');
-        if (tripsData && tripsData.length > 0) setTrips(tripsData as any);
-        if (tripsErr) console.warn("Supabase trips error:", tripsErr);
+        // Fetch Trips (Bypassed for now to use rich mock data)
+        setTrips(INITIAL_TRIPS);
 
-        // Fetch Pooja Sets
-        const { data: poojasData, error: poojaErr } = await supabase.from('pooja_sets').select('*');
-        if (poojasData && poojasData.length > 0) setPoojaSets(poojasData as any);
-        if (poojaErr) console.warn("Supabase poojas error:", poojaErr);
+        // Fetch Pooja Sets (Bypassed for now to use rich mock data)
+        setPoojaSets(INITIAL_POOJA_SETS);
         
       } catch (error) {
         console.error("Error fetching from Supabase:", error);
@@ -408,7 +402,7 @@ export default function App() {
                         <div className="relative w-full aspect-square transition-transform duration-500 group-hover:scale-105 scale-110 mb-4 flex items-center justify-center">
                           {/* Golden Frame Placeholder Logo */}
                           <img 
-                            src="/golden-frame.png" 
+                            src="./golden-frame.png" 
                             alt="Sacred Frame Placeholder"
                             className="w-full h-full object-contain"
                           />
@@ -426,7 +420,7 @@ export default function App() {
                     {/* Full Background Image */}
                     <div className="absolute inset-0 w-full h-full">
                       <img 
-                        src="/sacred-banner-bg.jpg" 
+                        src="./sacred-banner-bg.jpg" 
                         alt="Sacred Journey Banner" 
                         className="w-full h-full object-cover"
                       />
@@ -480,7 +474,7 @@ export default function App() {
                           onClick={() => setSelectedTempleDetail(temple)}
                         >
                           <div className="h-40 rounded-xl overflow-hidden relative">
-                            <img src={temple.bannerImage} alt={temple.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                            <img src={temple.bannerImage || './trip-shape-1.jpg'} alt={temple.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                             <div className="absolute bottom-3 left-3 text-white space-y-0.5">
                               <span className="text-[10px] text-[#C79A3B] font-bold uppercase">{temple.state}</span>
@@ -586,11 +580,11 @@ export default function App() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {temples
-                    .filter(t => !globalSearchQuery || t.city.toLowerCase().includes(globalSearchQuery.toLowerCase()) || t.state.toLowerCase().includes(globalSearchQuery.toLowerCase()) || t.name.toLowerCase().includes(globalSearchQuery.toLowerCase()))
+                    .filter(t => !globalSearchQuery || (t.city || '').toLowerCase().includes(globalSearchQuery.toLowerCase()) || (t.state || '').toLowerCase().includes(globalSearchQuery.toLowerCase()) || (t.name || '').toLowerCase().includes(globalSearchQuery.toLowerCase()))
                     .map((temple) => (
                     <div key={temple.id} className="bg-white rounded-xl border border-[#C79A3B]/30 overflow-hidden p-5 space-y-3 shadow-sm hover:shadow-md transition-shadow">
                       <div className="aspect-square rounded-lg overflow-hidden relative">
-                        <img src={temple.bannerImage} alt={temple.name} className="w-full h-full object-cover" />
+                        <img src={temple.bannerImage || './trip-shape-2.jpg'} alt={temple.name} className="w-full h-full object-cover" />
                       </div>
                       <h2 className="font-heading font-bold text-lg text-[#5C1A1A]">{temple.name}</h2>
                       <p className="text-xs text-[#6E655D]">{temple.history}</p>
@@ -613,7 +607,7 @@ export default function App() {
                   trips={trips}
                   onSelectTrip={handleSelectTrip}
                   onViewDetails={(t) => {
-                    const found = temples.find((td) => td.id === 'temple-1') || temples[0];
+                    const found = temples.find((td) => td.name.toLowerCase().includes(t.templeName.split(' ')[0].toLowerCase()) || td.id === t.id) || temples[0];
                     setSelectedTempleDetail(found);
                   }}
                   selectedTripId={selectedTrip?.id}
@@ -639,7 +633,34 @@ export default function App() {
 
             {/* DHARISANAM TAB */}
             {currentTab === 'dharisanam' && (
-              <DarshanamFestivals temples={temples} openBookingFlow={startBookingFlow} />
+              <DarshanamFestivals 
+                temples={temples} 
+                openBookingFlow={startBookingFlow} 
+                onBookDarshan={(details, temple) => {
+                  const newBooking: Booking = {
+                    id: `darshan-${Date.now()}`,
+                    tripId: `darshan-${temple.id}`,
+                    templeName: temple.name,
+                    city: temple.city,
+                    travelDate: details.date,
+                    pickupPoint: 'Temple Entrance',
+                    passengers: Array(details.devotees).fill({ name: 'Devotee', age: 30, gender: 'Other', phone: '' }),
+                    selectedPoojaSets: [{ poojaId: 'slot', title: details.slot, quantity: 1, price: 50 }],
+                    seatNumbers: [],
+                    pricing: { seatTotal: 0, poojaTotal: 50, serviceFee: 10, gst: 0, grandTotal: 60 },
+                    paymentStatus: 'Paid',
+                    paymentMethod: 'UPI',
+                    bookingDate: new Date().toISOString(),
+                    qrCode: 'darshan-qr',
+                    status: 'Upcoming',
+                    busNumber: 'N/A',
+                    driverName: 'N/A',
+                    driverPhone: 'N/A'
+                  };
+                  handlePaymentComplete(newBooking);
+                  alert(`Successfully booked Darshanam slot for ${details.devotees} devotee(s) on ${details.date} at ${details.slot}!`);
+                }}
+              />
             )}
 
             {/* ABOUT US TAB */}
@@ -783,6 +804,31 @@ export default function App() {
           trip={trips[0]}
           onClose={() => setSelectedTempleDetail(null)}
           onBookTrip={startBookingFlow}
+          onBookDarshan={(details) => {
+            const newBooking: Booking = {
+              id: `darshan-${Date.now()}`,
+              tripId: `darshan-${selectedTempleDetail.id}`,
+              templeName: selectedTempleDetail.name,
+              city: selectedTempleDetail.city,
+              travelDate: details.date,
+              pickupPoint: 'Temple Entrance',
+              passengers: Array(details.devotees).fill({ name: 'Devotee', age: 30, gender: 'Other', phone: '' }),
+              selectedPoojaSets: [{ poojaId: 'slot', title: details.slot, quantity: 1, price: 50 }],
+              seatNumbers: [],
+              pricing: { seatTotal: 0, poojaTotal: 50, serviceFee: 10, gst: 0, grandTotal: 60 },
+              paymentStatus: 'Paid',
+              paymentMethod: 'UPI',
+              bookingDate: new Date().toISOString(),
+              qrCode: 'darshan-qr',
+              status: 'Upcoming',
+              busNumber: 'N/A',
+              driverName: 'N/A',
+              driverPhone: 'N/A'
+            };
+            handlePaymentComplete(newBooking);
+            setSelectedTempleDetail(null);
+            alert(`Successfully booked Darshanam slot for ${details.devotees} devotee(s) on ${details.date} at ${details.slot}!`);
+          }}
         />
       )}
 

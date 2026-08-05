@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { TempleDetail, TempleTrip } from '../types';
 import { MapPin, Clock, Star, X, CheckCircle2, Navigation, Sparkles, Calendar, BookOpen, User, ShieldCheck } from 'lucide-react';
 
@@ -7,6 +7,7 @@ interface TempleDetailsModalProps {
   trip?: TempleTrip;
   onClose: () => void;
   onBookTrip: (tripId?: string) => void;
+  onBookDarshan?: (details: { date: string; slot: string; devotees: number }) => void;
   viewMode?: 'history' | 'darshanam';
 }
 
@@ -15,9 +16,21 @@ export const TempleDetailsModal: React.FC<TempleDetailsModalProps> = ({
   trip,
   onClose,
   onBookTrip,
+  onBookDarshan,
   viewMode = 'history'
 }) => {
+  const [darshanDate, setDarshanDate] = useState('');
+  const [darshanSlot, setDarshanSlot] = useState('');
+  const [devoteeCount, setDevoteeCount] = useState(1);
+
   if (!temple) return null;
+
+  const fallbackTimings = temple.poojaTimings && temple.poojaTimings.length > 0 ? temple.poojaTimings : [
+    { name: 'Suprabhata Darshanam', time: '03:00 AM - 04:30 AM' },
+    { name: 'General Darshanam', time: '06:00 AM - 01:00 PM' },
+    { name: 'Special VIP Darshanam', time: '02:00 PM - 05:00 PM' },
+    { name: 'Evening Darshanam', time: '06:00 PM - 09:00 PM' }
+  ];
 
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center animate-fadeIn p-0">
@@ -26,7 +39,7 @@ export const TempleDetailsModal: React.FC<TempleDetailsModalProps> = ({
         {/* Left Side: Full Image */}
         <div className="relative w-full md:w-1/2 lg:w-2/5 h-64 md:h-full bg-[#3B2A22] shrink-0">
           <img 
-            src={temple.bannerImage} 
+            src={temple.bannerImage || './trip-shape-3.jpg'} 
             alt={temple.name}
             className="w-full h-full object-cover"
           />
@@ -91,7 +104,7 @@ export const TempleDetailsModal: React.FC<TempleDetailsModalProps> = ({
                     <span>General & Special Darshanam Timings</span>
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                    {temple.poojaTimings.map((pooja, idx) => (
+                    {fallbackTimings.map((pooja, idx) => (
                       <div key={idx} className="bg-[#FBF4E7] p-3.5 rounded-lg border border-[#C79A3B]/20 flex justify-between items-center hover:bg-[#C79A3B]/10 transition-colors">
                         <span className="font-bold text-[#3B2A22]">{pooja.name}</span>
                         <span className="text-[#A6231A] font-mono font-bold">{pooja.time}</span>
@@ -110,15 +123,69 @@ export const TempleDetailsModal: React.FC<TempleDetailsModalProps> = ({
                     <p className="text-[#3E7B4F] font-bold">Includes dedicated escort guide from bus to temple sanctum.</p>
                   </div>
                 </div>
+
+                {/* DARSHAN BOOKING BENTO BOX */}
+                <div className="space-y-4">
+                  <h3 className="font-heading font-bold text-lg md:text-xl text-[#5C1A1A] flex items-center space-x-2 border-b border-[#C79A3B]/20 pb-3">
+                    <Calendar className="w-5 h-5 text-[#A6231A]" />
+                    <span>Darshanam Slot Booking</span>
+                  </h3>
+                  <div className="bg-[#FBF4E7] p-5 rounded-xl border border-[#C79A3B]/40 shadow-sm space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="space-y-2">
+                        <label className="text-xs font-bold text-[#5C1A1A] uppercase">Select Date</label>
+                        <input 
+                          type="date" 
+                          value={darshanDate}
+                          onChange={(e) => setDarshanDate(e.target.value)}
+                          min={new Date().toISOString().split('T')[0]}
+                          className="w-full bg-white border border-[#C79A3B]/30 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-[#A6231A]/20 focus:border-[#A6231A] outline-none" 
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-xs font-bold text-[#5C1A1A] uppercase">Select Slot</label>
+                        <select 
+                          value={darshanSlot}
+                          onChange={(e) => setDarshanSlot(e.target.value)}
+                          className="w-full bg-white border border-[#C79A3B]/30 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-[#A6231A]/20 focus:border-[#A6231A] outline-none"
+                        >
+                          <option value="">Choose a Slot</option>
+                          {fallbackTimings.map((t, i) => (
+                            <option key={i} value={`${t.name} (${t.time})`}>{t.name} - {t.time}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-xs font-bold text-[#5C1A1A] uppercase">Devotees</label>
+                        <input 
+                          type="number" 
+                          min="1" 
+                          max="10" 
+                          value={devoteeCount}
+                          onChange={(e) => setDevoteeCount(parseInt(e.target.value))}
+                          className="w-full bg-white border border-[#C79A3B]/30 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-[#A6231A]/20 focus:border-[#A6231A] outline-none" 
+                        />
+                      </div>
+                    </div>
+                    <button 
+                      onClick={() => onBookDarshan?.({ date: darshanDate, slot: darshanSlot, devotees: devoteeCount })}
+                      disabled={!darshanDate || !darshanSlot}
+                      className="w-full bg-[#A6231A] hover:bg-[#801B14] disabled:bg-gray-400 text-white font-bold py-3 rounded-lg shadow-md transition-all flex justify-center items-center gap-2"
+                    >
+                      <Sparkles className="w-4 h-4" />
+                      Book Darshanam Now
+                    </button>
+                  </div>
+                </div>
                 
-                {temple.festivals && temple.festivals.length > 0 && (
+                {(temple.festivals || []).length > 0 && (
                   <div className="space-y-4">
                     <h3 className="font-heading font-bold text-lg md:text-xl text-[#5C1A1A] flex items-center space-x-2 border-b border-[#C79A3B]/20 pb-3">
                       <Calendar className="w-5 h-5 text-[#A6231A]" />
                       <span>Major Temple Festivals</span>
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {temple.festivals.map((festival, idx) => (
+                      {(temple.festivals || []).map((festival, idx) => (
                         <div key={idx} className="bg-white p-4 rounded-xl border border-[#C79A3B]/30 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
                           <div>
                             <span className="font-bold text-[#A6231A] text-base block mb-1">{festival.name}</span>

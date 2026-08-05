@@ -38,18 +38,18 @@ export const TripCard: React.FC<TripCardProps> = ({ trip, onSelectTrip, onViewDe
   return (
     <div 
       className="sacred-card group relative flex flex-col aspect-[3/4] overflow-hidden bg-[#3B2A22] rounded-2xl cursor-pointer hover:shadow-2xl transition-all duration-300"
-      onClick={() => { if (trip.availableSeats > 0) onSelectTrip(trip); else onViewDetails(trip); }}
+      onClick={() => onSelectTrip(trip)}
     >
       <img 
-        src={trip.image} 
-        alt={trip.templeName}
+        src={trip.image || './hero-bg.jpg'} 
+        alt={trip.templeName || 'Temple'}
         className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
       />
 
       {/* State / Category Badge Top Left */}
       <div className="absolute top-4 left-4 z-10">
         <span className="bg-[#5C1A1A]/90 backdrop-blur-md text-[#FBF4E7] text-[10px] font-bold px-2.5 py-1 rounded border border-[#C79A3B]/40 uppercase tracking-wider shadow-md">
-          {trip.category}
+          {trip.category || 'Destinations'}
         </span>
       </div>
 
@@ -68,17 +68,17 @@ export const TripCard: React.FC<TripCardProps> = ({ trip, onSelectTrip, onViewDe
         </p>
         
         {/* Availability indicator */}
-        <div className="pt-2">
-          {trip.availableSeats > 0 ? (
-            <span className="text-[11px] text-[#C79A3B] font-bold uppercase tracking-wider flex items-center space-x-1">
-              <span>Book Trip</span>
-              <ChevronRight className="w-3 h-3" />
-            </span>
-          ) : (
-            <span className="text-[11px] text-red-400 font-bold uppercase tracking-wider">
-              Booking Closed
-            </span>
-          )}
+        <div className="pt-2 flex items-center justify-between">
+          <span className="text-[11px] text-[#C79A3B] font-bold uppercase tracking-wider flex items-center space-x-1">
+            <span>Book Trip</span>
+            <ChevronRight className="w-3 h-3" />
+          </span>
+          <button 
+            onClick={(e) => { e.stopPropagation(); onViewDetails(trip); }} 
+            className="text-[10px] bg-black/50 hover:bg-black/80 text-white px-2 py-1 rounded border border-white/20 transition-colors flex items-center gap-1"
+          >
+            <Eye className="w-3 h-3" /> Details
+          </button>
         </div>
       </div>
     </div>

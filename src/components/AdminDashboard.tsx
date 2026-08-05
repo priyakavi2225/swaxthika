@@ -251,7 +251,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <p className="font-semibold text-[#3B2A22]">{b.templeName}</p>
                       <p className="text-[10px] text-[#6E655D]">{b.travelDate}</p>
                     </td>
-                    <td className="p-3 font-mono text-[11px] text-[#5C1A1A]">{b.seatNumbers.join(', ')}</td>
+                    <td className="p-3 font-mono text-[11px] text-[#5C1A1A]">
+                      {b.tripId.startsWith('darshan-') ? (
+                        <span className="bg-[#D98E2B] text-white px-2 py-0.5 rounded-full text-[10px] font-bold">Darshan Only</span>
+                      ) : (
+                        b.seatNumbers.join(', ')
+                      )}
+                    </td>
                     <td className="p-3 font-bold text-[#A6231A]">₹{b.pricing.grandTotal}</td>
                     <td className="p-3">
                       <span className="text-[#3E7B4F] font-bold flex items-center space-x-1 text-[11px]">
@@ -388,7 +394,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               city: formData.get('city') as string,
               state: 'Tamil Nadu',
               category: 'Popular Day Trip',
-              image: '/madurai.jpg', // Placeholder
+              image: './madurai.jpg', // Placeholder
               pricePerSeat: Number(formData.get('price')),
               departureTime: '05:00 AM',
               returnTime: '09:00 PM',

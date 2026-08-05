@@ -14,7 +14,7 @@ export const Hero: React.FC<HeroProps> = ({ onSearch, openBookingFlow }) => {
       <div className="absolute inset-0 overflow-hidden z-0 bg-black">
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: `url('/hero-bg.jpg')` }}
+          style={{ backgroundImage: `url('./hero-bg.jpg')` }}
         />
       </div>
 
@@ -39,6 +39,22 @@ export const Hero: React.FC<HeroProps> = ({ onSearch, openBookingFlow }) => {
           <p className="text-lg sm:text-xl text-[#3B2A22] font-extrabold leading-relaxed max-w-md">
             Experience peaceful temple tours across South India with guaranteed VIP darshan passes, AC Volvo luxury coaches, pure vegetarian meals, and guided pooja sets.
           </p>
+
+          {/* Action Buttons */}
+          <div className="flex flex-col sm:flex-row gap-4 pt-4">
+            <button
+              onClick={() => onSearch('', '', 1)}
+              className="sacred-btn bg-[#A6231A] hover:bg-[#801B14] text-white px-8 py-4 rounded-xl text-lg font-heading font-extrabold shadow-xl transition-all hover:scale-105"
+            >
+              Explore Temple Trips
+            </button>
+            <button
+              onClick={openBookingFlow}
+              className="sacred-btn bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border-2 border-white/50 hover:border-white px-8 py-4 rounded-xl text-lg font-heading font-extrabold shadow-xl transition-all hover:scale-105"
+            >
+              Quick Book Tickets
+            </button>
+          </div>
 
         </div>
       </div>

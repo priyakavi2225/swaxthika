@@ -2,189 +2,929 @@ import { TempleTrip, PoojaSet, Booking, TempleDetail, UserProfile } from '../typ
 
 export const INITIAL_TRIPS: TempleTrip[] = [
   {
-    id: 'trip-1',
-    templeName: 'Tirupati Tirumala Balaji VIP Darshan',
+    id: 'trip-auto-0',
+    templeName: 'Sri Venkateswara Swamy Temple',
     city: 'Tirupati',
-    state: 'Andhra Pradesh',
-    category: 'Divya Desam',
-    image: '/tirupati.jpg',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './temples/1.jpg',
     gallery: [
-      '/tirupati.jpg',
-      'https://images.unsplash.com/photo-1609766857041-ed402ea8069a?auto=format&fit=crop&q=80&w=1200',
-      'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&q=80&w=1200'
+      './temples/1.jpg'
     ],
-    pricePerSeat: 1850,
-    departureTime: '04:00 AM',
-    returnTime: '10:30 PM',
-    pickupPoints: ['Chennai Central Railway Stn', 'Koyambedu CMBT Bus Stand', 'Tambaram Railway Station', 'Kanchipuram Bypass'],
-    dropPoints: ['Tambaram', 'Koyambedu', 'Chennai Central'],
-    vehicleType: 'AC Volvo B11R Multi-Axle Luxury',
-    capacity: 25,
-    availableSeats: 2,
-    crowdLevel: 'High',
-    description: 'One-day express pilgrimage to Sri Venkateswara Swamy Temple at Tirumala with guaranteed Special Entry Darshan pass, breakfast, Srivari Laddu Prasadam, and experienced guide.',
-    darshanClosingTime: '08:00 PM',
-    features: ['VIP Special Entry Pass Included', 'Pure Veg Breakfast & Lunch', 'Srivari Laddu Prasadam (2 Per Seat)', 'Experienced Spiritual Tour Guide', 'Clean AC Volvo Bus'],
-    rating: 4.9,
-    reviewCount: 1420
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Sri Venkateswara Swamy Temple in Tirupati with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 538
   },
   {
-    id: 'trip-2',
-    templeName: 'Madurai Meenakshi Amman & Alagar Kovil',
+    id: 'trip-auto-1',
+    templeName: 'Meenakshi Amman Temple',
     city: 'Madurai',
     state: 'Tamil Nadu',
-    category: 'Shakti Peeth',
-    image: '/madurai.jpg',
+    category: 'Popular Day Trip',
+    image: './temples/2.jpg',
     gallery: [
-      '/madurai.jpg',
-      'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&q=80&w=1200'
+      './temples/2.jpg'
     ],
-    pricePerSeat: 1450,
-    departureTime: '05:00 AM',
-    returnTime: '09:00 PM',
-    pickupPoints: ['Madurai Mattuthavani Bus Stand', 'Periyar Bus Stand', 'Madurai Junction Railway Stn'],
-    dropPoints: ['Madurai Junction', 'Mattuthavani'],
-    vehicleType: 'Mercedes Benz Sleeper/Seater Luxury Coach',
-    capacity: 25,
-    availableSeats: 18,
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
     crowdLevel: 'Medium',
-    description: 'Immerse in the Dravidian architecture of Arulmigu Meenakshi Sundareshwarar Temple, visit the Golden Lotus Tank, Thirumalai Nayakar Palace, and Alagar Kovil Kallazhagar.',
+    description: 'Special guided tour to Meenakshi Amman Temple in Madurai with priority darshan.',
     darshanClosingTime: '08:30 PM',
-    features: ['Guided Architecture Walk', 'VIP Queue Token Assistance', 'Traditional Madurai Lunch Included', 'Footwear Care Service'],
+    features: ['Guided Tour', 'AC Transport'],
     rating: 4.8,
-    reviewCount: 980
+    reviewCount: 197
   },
   {
-    id: 'trip-3',
-    templeName: 'Rameshwaram Ramanathaswamy & Dhanushkodi Tirthas',
-    city: 'Rameshwaram',
-    state: 'Tamil Nadu',
-    category: 'Jyotirlinga',
-    image: '/rameshwaram.jpg',
-    pricePerSeat: 1950,
-    departureTime: '03:30 AM',
-    returnTime: '11:00 PM',
-    pickupPoints: ['Madurai Junction', 'Ramnad Bus Stand', 'Rameshwaram Bus Stand'],
-    dropPoints: ['Rameshwaram Stn', 'Madurai Junction'],
-    vehicleType: 'AC Scania Metrolink Super Coach',
-    capacity: 25,
-    availableSeats: 6,
-    crowdLevel: 'High',
-    description: 'Sacred trip to one of the 12 Jyotirlingas. Includes holy bath in the 22 Holy Wells (Tirthas), Sphatika Linga Darshan, Pamban Bridge view, and Dhanushkodi Ram Setu point.',
-    darshanClosingTime: '08:00 PM',
-    features: ['22 Tirthas Holy Bath Guide', 'Sphatika Linga Early Morning Pass', '4x4 Jeep ride to Dhanushkodi', 'Sattvic South Indian Meals'],
-    rating: 4.9,
-    reviewCount: 2150
-  },
-  {
-    id: 'trip-4',
-    templeName: 'Tanjore Big Temple & Chidambaram Nataraja Express',
-    city: 'Thanjavur & Chidambaram',
+    id: 'trip-auto-2',
+    templeName: 'Ramanathaswamy Temple',
+    city: 'Rameswaram',
     state: 'Tamil Nadu',
     category: 'Popular Day Trip',
-    image: '/tanjore.jpg',
-    pricePerSeat: 1350,
-    departureTime: '05:30 AM',
-    returnTime: '09:30 PM',
-    pickupPoints: ['Trichy Central Bus Stand', 'Tanjore New Bus Stand', 'Kumbakonam Railway Stn'],
-    dropPoints: ['Tanjore', 'Trichy'],
-    vehicleType: 'Force Traveller VIP 18-Seater',
-    capacity: 25,
-    availableSeats: 8,
-    crowdLevel: 'Low',
-    description: 'Explore UNESCO World Heritage Great Living Chola Temples: Brihadeeswarar Temple in Thanjavur and cosmic dancer Nataraja Temple at Chidambaram in one seamless day.',
-    darshanClosingTime: '08:00 PM',
-    features: ['UNESCO Heritage Historian Guide', 'Chidambaram Rahasya Special Pooja', 'Banana Leaf Traditional Meal', 'Comfortable Individual Reclining Seats'],
-    rating: 4.7,
-    reviewCount: 620
-  },
-  {
-    id: 'trip-5',
-    templeName: 'Palani Murugan Hill Temple Express',
-    city: 'Palani',
-    state: 'Tamil Nadu',
-    category: 'Murugan Arupadai',
-    image: '/palani.jpg',
-    pricePerSeat: 1250,
-    departureTime: '05:00 AM',
-    returnTime: '08:30 PM',
-    pickupPoints: ['Coimbatore Gandhipuram', 'Tiruppur New Bus Stand', 'Erode Junction'],
-    dropPoints: ['Tiruppur', 'Coimbatore'],
-    vehicleType: 'AC Volvo B9R Seater Coach',
-    capacity: 25,
-    availableSeats: 22,
+    image: './temples/3.jpg',
+    gallery: [
+      './temples/3.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
     crowdLevel: 'Medium',
-    description: 'Devotional trip to Arulmigu Dhandayuthapani Swamy Temple on Palani Hills. Includes Rope Car / Winch pre-booked tickets, Panchamirtham box, and Abhishekam darshan.',
+    description: 'Special guided tour to Ramanathaswamy Temple in Rameswaram with priority darshan.',
     darshanClosingTime: '08:30 PM',
-    features: ['Rope Car / Winch Ticket Included', 'Authentic Palani Panchamirtham Box', 'Special Darshan Line Token', 'Pure Veg Breakfast & Lunch'],
+    features: ['Guided Tour', 'AC Transport'],
     rating: 4.8,
-    reviewCount: 1100
+    reviewCount: 186
   },
   {
-    id: 'trip-6',
-    templeName: 'Kanchipuram Silk & Sacred Temples Circuit',
+    id: 'trip-auto-3',
+    templeName: 'Brihadeeswarar Temple',
+    city: 'Thanjavur',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './temples/4.jpg',
+    gallery: [
+      './temples/4.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Brihadeeswarar Temple in Thanjavur with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 145
+  },
+  {
+    id: 'trip-auto-4',
+    templeName: 'Vadapalani Murugan Temple',
+    city: 'Chennai',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './temples/5.png',
+    gallery: [
+      './temples/5.png'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Vadapalani Murugan Temple in Chennai with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 107
+  },
+  {
+    id: 'trip-auto-5',
+    templeName: 'Kamakshi Amman Temple',
     city: 'Kanchipuram',
     state: 'Tamil Nadu',
-    category: 'Shakti Peeth',
-    image: '/kanchipuram.jpg',
-    pricePerSeat: 990,
-    departureTime: '06:30 AM',
-    returnTime: '07:30 PM',
-    pickupPoints: ['Chennai Koyambedu', 'Guindy Kathipara', 'Tambaram Sanatorium'],
-    dropPoints: ['Guindy', 'Koyambedu'],
-    vehicleType: 'AC Executive Mini Luxury Bus',
-    capacity: 25,
-    availableSeats: 14,
-    crowdLevel: 'Low',
-    description: 'Visit Kamakshi Amman Temple, Ekambareswarar 3500-year-old Mango Tree Temple, Varadharaja Perumal Temple, and authentic Kanchi Silk Weavers Cooperative.',
-    darshanClosingTime: '08:00 PM',
-    features: ['5 Major Temples Covered', 'Authentic Silk Weavers Mill Visit', 'Filtered Drinking Water & Snacks', 'Spiritual Tour Escort'],
-    rating: 4.8,
-    reviewCount: 740
-  },
-  {
-    id: 'trip-7',
-    templeName: 'Srirangam Ranganathaswamy & Samayapuram Mariamman',
-    city: 'Tiruchirappalli',
-    state: 'Tamil Nadu',
-    category: 'Divya Desam',
-    image: '/srirangam.jpg',
-    pricePerSeat: 1200,
-    departureTime: '05:30 AM',
-    returnTime: '08:00 PM',
-    pickupPoints: ['Trichy Central Bus Stand', 'Srirangam Rajagopuram', 'Chatram Bus Stand'],
-    dropPoints: ['Srirangam', 'Trichy Central'],
-    vehicleType: 'AC Luxury Air Suspension Coach',
-    capacity: 25,
-    availableSeats: 19,
-    crowdLevel: 'Medium',
-    description: 'Visit the world’s largest functioning Hindu temple complex Sri Ranganathaswamy at Srirangam with 21 grand gopurams, followed by Samayapuram Mariamman blessings.',
-    darshanClosingTime: '08:30 PM',
-    features: ['Quick Viswaroopa Darshan Tokens', '7 Enclosure Architectural Walking Tour', 'Prasadam Kumkum & Tulsi Pack', 'AC Bus with Reclining Seats'],
-    rating: 4.9,
-    reviewCount: 1530
-  },
-  {
-    id: 'trip-8',
-    templeName: 'Guruvayur Sree Krishna & Thrissur Vadakkunnathan',
-    city: 'Guruvayur',
-    state: 'Kerala',
     category: 'Popular Day Trip',
-    image: '/guruvayur.jpg',
-    pricePerSeat: 1650,
-    departureTime: '04:30 AM',
-    returnTime: '09:00 PM',
-    pickupPoints: ['Kochi Ernakulam North', 'Aluva Metro Station', 'Thrissur Round'],
-    dropPoints: ['Aluva', 'Ernakulam'],
-    vehicleType: 'AC Volvo Multi-Axle Kerala Coach',
-    capacity: 25,
-    availableSeats: 15,
-    crowdLevel: 'High',
-    description: 'Devotional day trip to Guruvayur Sree Krishna Temple for Nirmalya Darshan, Elephant Sanctuary (Punnathur Kotta), and ancient Vadakkunnathan Temple in Thrissur.',
-    darshanClosingTime: '08:00 PM',
-    features: ['Nirmalya Darshan Queue Assistance', 'Kerala Traditional Palada Payasam', 'Elephant Sanctuary Entry Ticket', 'Experienced Malayalam/Tamil Escort'],
-    rating: 4.9,
-    reviewCount: 1290
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Kamakshi Amman Temple in Kanchipuram with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 220
+  },
+  {
+    id: 'trip-auto-6',
+    templeName: 'Sri Ranganathaswamy Temple',
+    city: 'Srirangam',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Sri Ranganathaswamy Temple in Srirangam with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 521
+  },
+  {
+    id: 'trip-auto-7',
+    templeName: 'Vadakkunnathan Temple',
+    city: 'Kerala',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Vadakkunnathan Temple in Kerala with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 484
+  },
+  {
+    id: 'trip-auto-8',
+    templeName: 'Arunachaleswarar Temple',
+    city: 'Tiruvannamalai',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Arunachaleswarar Temple in Tiruvannamalai with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 403
+  },
+  {
+    id: 'trip-auto-9',
+    templeName: 'Nataraja Temple',
+    city: 'Chidambaram',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Nataraja Temple in Chidambaram with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 502
+  },
+  {
+    id: 'trip-auto-10',
+    templeName: 'Ekambareswarar Temple',
+    city: 'Kanchipuram',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Ekambareswarar Temple in Kanchipuram with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 262
+  },
+  {
+    id: 'trip-auto-11',
+    templeName: 'Varadharaja Perumal Temple',
+    city: 'Kanchipuram',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Varadharaja Perumal Temple in Kanchipuram with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 489
+  },
+  {
+    id: 'trip-auto-12',
+    templeName: 'Kailasanathar Temple',
+    city: 'Kanchipuram',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Kailasanathar Temple in Kanchipuram with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 173
+  },
+  {
+    id: 'trip-auto-13',
+    templeName: 'Kapaleeshwarar Temple',
+    city: 'Chennai',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Kapaleeshwarar Temple in Chennai with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 228
+  },
+  {
+    id: 'trip-auto-14',
+    templeName: 'Marundeeswarar Temple',
+    city: 'Chennai',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Marundeeswarar Temple in Chennai with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 442
+  },
+  {
+    id: 'trip-auto-15',
+    templeName: 'Parthasarathy Temple',
+    city: 'Chennai',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Parthasarathy Temple in Chennai with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 165
+  },
+  {
+    id: 'trip-auto-16',
+    templeName: 'Palani Murugan Temple',
+    city: 'Dindigul',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Palani Murugan Temple in Dindigul with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 135
+  },
+  {
+    id: 'trip-auto-17',
+    templeName: 'Thiruchendur Murugan Temple',
+    city: 'Thoothukudi',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Thiruchendur Murugan Temple in Thoothukudi with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 453
+  },
+  {
+    id: 'trip-auto-18',
+    templeName: 'Swamimalai Murugan Temple',
+    city: 'Thanjavur',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Swamimalai Murugan Temple in Thanjavur with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 517
+  },
+  {
+    id: 'trip-auto-19',
+    templeName: 'Pazhamudircholai Murugan Temple',
+    city: 'Madurai',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Pazhamudircholai Murugan Temple in Madurai with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 145
+  },
+  {
+    id: 'trip-auto-20',
+    templeName: 'Thiruparankundram Murugan Temple',
+    city: 'Madurai',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Thiruparankundram Murugan Temple in Madurai with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 239
+  },
+  {
+    id: 'trip-auto-21',
+    templeName: 'Tiruttani Murugan Temple',
+    city: 'Tiruttani',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Tiruttani Murugan Temple in Tiruttani with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 189
+  },
+  {
+    id: 'trip-auto-22',
+    templeName: 'Jambukeswarar Temple',
+    city: 'Trichy',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Jambukeswarar Temple in Trichy with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 537
+  },
+  {
+    id: 'trip-auto-23',
+    templeName: 'Airavatesvara Temple',
+    city: 'Darasuram',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Airavatesvara Temple in Darasuram with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 372
+  },
+  {
+    id: 'trip-auto-24',
+    templeName: 'Gangaikonda Cholapuram Temple',
+    city: 'Ariyalur',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Gangaikonda Cholapuram Temple in Ariyalur with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 133
+  },
+  {
+    id: 'trip-auto-25',
+    templeName: 'Adi Kumbeswarar Temple',
+    city: 'Kumbakonam',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Adi Kumbeswarar Temple in Kumbakonam with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 400
+  },
+  {
+    id: 'trip-auto-26',
+    templeName: 'Sarangapani Temple',
+    city: 'Kumbakonam',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Sarangapani Temple in Kumbakonam with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 310
+  },
+  {
+    id: 'trip-auto-27',
+    templeName: 'Oppiliappan Temple',
+    city: 'Kumbakonam',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Oppiliappan Temple in Kumbakonam with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 527
+  },
+  {
+    id: 'trip-auto-28',
+    templeName: 'Chakrapani Temple',
+    city: 'Kumbakonam',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Chakrapani Temple in Kumbakonam with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 230
+  },
+  {
+    id: 'trip-auto-29',
+    templeName: 'Nellaiappar Temple',
+    city: 'Tirunelveli',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Nellaiappar Temple in Tirunelveli with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 379
+  },
+  {
+    id: 'trip-auto-30',
+    templeName: 'Srivilliputhur Andal Temple',
+    city: 'Srivilliputhur',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Srivilliputhur Andal Temple in Srivilliputhur with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 517
+  },
+  {
+    id: 'trip-auto-31',
+    templeName: 'Kanyakumari Bhagavathy Amman Temple',
+    city: 'Kanyakumari',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Kanyakumari Bhagavathy Amman Temple in Kanyakumari with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 506
+  },
+  {
+    id: 'trip-auto-32',
+    templeName: 'Shore Temple',
+    city: 'Mahabalipuram',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Shore Temple in Mahabalipuram with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 408
+  },
+  {
+    id: 'trip-auto-33',
+    templeName: 'Thyagaraja Temple',
+    city: 'Tiruvarur',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Thyagaraja Temple in Tiruvarur with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 248
+  },
+  {
+    id: 'trip-auto-34',
+    templeName: 'Namakkal Anjaneyar Temple',
+    city: 'Namakkal',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Namakkal Anjaneyar Temple in Namakkal with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 225
+  },
+  {
+    id: 'trip-auto-35',
+    templeName: 'Sankaranarayanar Temple',
+    city: 'Sankarankovil',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Sankaranarayanar Temple in Sankarankovil with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 296
+  },
+  {
+    id: 'trip-auto-36',
+    templeName: 'Arulmigu Dhandayuthapani Swamy Temple',
+    city: 'Palani',
+    state: 'Tamil Nadu',
+    category: 'Popular Day Trip',
+    image: './trip-shape-2.jpg',
+    gallery: [
+      './trip-shape-2.jpg'
+    ],
+    pricePerSeat: 1500,
+    departureTime: '06:00 AM',
+    returnTime: '08:00 PM',
+    pickupPoints: ['Central Station', 'Bus Stand'],
+    dropPoints: ['City Center'],
+    vehicleType: 'AC Deluxe Bus',
+    capacity: 40,
+    availableSeats: 40,
+    crowdLevel: 'Medium',
+    description: 'Special guided tour to Arulmigu Dhandayuthapani Swamy Temple in Palani with priority darshan.',
+    darshanClosingTime: '08:30 PM',
+    features: ['Guided Tour', 'AC Transport'],
+    rating: 4.8,
+    reviewCount: 217
   }
 ];
 
@@ -274,6 +1014,8 @@ export const INITIAL_POOJA_SETS: PoojaSet[] = [
   }
 ];
 
+
+
 export const INITIAL_BOOKINGS: Booking[] = [
   {
     id: 'SWAX-2026-8849',
@@ -346,128 +1088,933 @@ export const INITIAL_BOOKINGS: Booking[] = [
   }
 ];
 
+
+
 export const INITIAL_TEMPLES: TempleDetail[] = [
   {
-    id: 'temple-1',
-    name: 'Sri Venkateswara Swamy Temple (Tirumala Balaji)',
+    id: 'trip-auto-0',
+    name: 'Sri Venkateswara Swamy Temple',
     city: 'Tirupati',
-    state: 'Andhra Pradesh',
-    bannerImage: '/tirupati.jpg',
-    gopuramHeight: 'Ananda Nilayam Golden Vimanam',
-    history: 'Constructed over centuries with contributions from Chola, Hoysala, and Vijayanagara dynasties. Lord Venkateswara, an incarnation of Lord Vishnu, is believed to reside here in Kali Yuga to save humanity.',
-    significance: 'Most visited temple in the world. Famous for Srivari Laddu Prasadam, tonsure (hair offering), and the golden Ananda Nilayam tower.',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Tirupati, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './temples/1.jpg',
+    rating: 4.8,
     poojaTimings: [
-      { name: 'Suprabhatam', time: '03:00 AM - 03:30 AM' },
-      { name: 'Thomala Seva', time: '03:30 AM - 04:00 AM' },
-      { name: 'Archana', time: '04:00 AM - 05:30 AM' },
-      { name: 'Sarvadarshan (General Queue)', time: '07:30 AM - 07:00 PM' },
-      { name: 'Ekantha Seva', time: '01:30 AM' }
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
     ],
     festivals: [
-      { name: 'Srivari Brahmotsavam', date: 'October 12, 2026', description: 'Nine-day annual festival where the Lord is taken on various vahanas around the temple streets.' },
-      { name: 'Vaikuntha Ekadashi', date: 'December 29, 2026', description: 'Special Vaikuntha dwaram opens for devotees. Millions gather for darshan.' }
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
     ],
-    dressCode: 'Strict Traditional Attire Required: Dhoti with Kurta/Utthareeyam for Men; Saree, Half-Saree, or Chudidhar with Dupatta for Women.',
-    nearbyAttractions: ['Padmavathi Ammavari Temple (Tiruchanur)', 'Kapila Theertham Waterfalls', 'Sri Kalahasti Temple', 'Chandragiri Fort'],
-    rating: 4.9,
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
     reviews: [
-      { devotee: 'Srinivasan K.', rating: 5, comment: 'Swaxthika Travel made our VIP Darshan completely stress-free. The guide took care of our laddu tokens and queue entry seamlessly!', date: '2026-07-28' },
-      { devotee: 'Meenakshi Sundaram', rating: 5, comment: 'Clean AC Volvo bus, delicious hot breakfast at Tirupati, and timely return. Highly recommended!', date: '2026-07-20' }
-    ]
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
   },
   {
-    id: 'temple-2',
-    name: 'Arulmigu Meenakshi Sundareshwarar Temple',
+    id: 'trip-auto-1',
+    name: 'Meenakshi Amman Temple',
     city: 'Madurai',
     state: 'Tamil Nadu',
-    bannerImage: '/madurai.jpg',
-    gopuramHeight: '170 Feet (14 Towering Gopurams)',
-    history: 'Built by King Kulasekara Pandya and expanded during the Nayaka dynasty. Dedicated to Goddess Meenakshi (Parvati) and Lord Sundareshwarar (Shiva).',
-    significance: 'Celebrated for its Hall of 1000 Pillars, Golden Lotus Tank (Pottramarai Kulam), musical pillars, and intricate Dravidian carvings.',
+    history: 'A magnificent ancient temple located in Madurai, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './temples/2.jpg',
+    rating: 4.8,
     poojaTimings: [
-      { name: 'Thiruvananthal (Opening)', time: '05:00 AM' },
-      { name: 'Uchikalam Pooja', time: '11:00 AM - 12:00 PM' },
-      { name: 'Sayarakshai (Evening Aarthi)', time: '06:30 PM' },
-      { name: 'Palliarai Pooja', time: '09:00 PM' }
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
     ],
     festivals: [
-      { name: 'Maha Kumbhabhishekam', date: 'Upcoming Date TBD', description: 'The grand consecration ceremony of the temple vimanam and deities, a monumental spiritual event.' },
-      { name: 'Aadi Perukku', date: 'August 3, 2026', description: 'A unique monsoon festival thanking the river Goddess. Special alankarams and poojas are performed.' },
-      { name: 'Chithirai Thiruvizha', date: 'April 24, 2026', description: 'The grand celestial wedding of Goddess Meenakshi and Lord Sundareswarar.' },
-      { name: 'Navaratri', date: 'October 10, 2026', description: 'Nine nights of special alankarams for Goddess Meenakshi.' }
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
     ],
-    dressCode: 'Decent Indian Attire. Mobile phones and electronic items are prohibited inside temple premises.',
-    nearbyAttractions: ['Thirumalai Nayakar Mahal', 'Alagar Kovil Kallazhagar Temple', 'Palamuthircholai Murugan Temple', 'Gandhi Memorial Museum'],
-    rating: 4.9,
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
     reviews: [
-      { devotee: 'Anand & Family', rating: 5, comment: 'The architecture historian guide provided by Swaxthika was top class. Learned so much about Tamil spiritual heritage!', date: '2026-07-22' }
-    ]
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
   },
   {
-    id: 'temple-3',
-    name: 'Rameshwaram Ramanathaswamy & Dhanushkodi Tirthas',
-    city: 'Rameshwaram',
+    id: 'trip-auto-2',
+    name: 'Ramanathaswamy Temple',
+    city: 'Rameswaram',
     state: 'Tamil Nadu',
-    bannerImage: '/rameshwaram.jpg',
-    gopuramHeight: 'Third longest corridor in the world',
-    history: 'A revered Jyotirlinga, historically believed to be established by Lord Rama.',
-    significance: 'Famous for the 22 holy teerthams and the longest temple corridor in India.',
+    history: 'A magnificent ancient temple located in Rameswaram, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './temples/3.jpg',
+    rating: 4.8,
     poojaTimings: [
-      { name: 'Sphatika Linga Pooja', time: '05:00 AM' },
-      { name: 'Sarvadarshan', time: '06:00 AM - 08:00 PM' }
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
     ],
     festivals: [
-      { name: 'Maha Shivaratri', date: 'March 08, 2026', description: 'Grand celebration with continuous poojas and fasting by devotees.' },
-      { name: 'Thai Amavasya', date: 'January 28, 2026', description: 'Auspicious day for holy dip in Agni Theertham and ancestor worship.' }
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
     ],
-    dressCode: 'Decent Indian Attire. Wet clothes are not allowed inside the main sanctum.',
-    nearbyAttractions: ['Dhanushkodi', 'Pamban Bridge', 'Kalam National Memorial'],
-    rating: 4.9,
-    reviews: []
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
   },
   {
-    id: 'temple-4',
-    name: 'Tanjore Big Temple & Chidambaram Nataraja Express',
-    city: 'Thanjavur & Chidambaram',
+    id: 'trip-auto-3',
+    name: 'Brihadeeswarar Temple',
+    city: 'Thanjavur',
     state: 'Tamil Nadu',
-    bannerImage: '/tanjore.jpg',
-    gopuramHeight: '216 Feet Vimana',
-    history: 'A UNESCO World Heritage Site built by Raja Raja Chola I.',
-    significance: 'Architectural marvel of the Chola dynasty, renowned for its massive Shiva lingam.',
+    history: 'A magnificent ancient temple located in Thanjavur, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './temples/4.jpg',
+    rating: 4.8,
     poojaTimings: [
-      { name: 'Morning Darshan', time: '06:00 AM - 12:00 PM' },
-      { name: 'Evening Darshan', time: '04:00 PM - 08:30 PM' }
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
     ],
     festivals: [
-      { name: 'Maha Shivaratri', date: 'March 08, 2026', description: 'Grand celebrations at the Big Temple with massive crowds.' },
-      { name: 'Arudra Darshanam', date: 'December 22, 2026', description: 'The most important festival for Lord Nataraja in Chidambaram.' }
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
     ],
-    dressCode: 'Traditional Indian wear.',
-    nearbyAttractions: ['Saraswathi Mahal Library', 'Thanjavur Royal Palace'],
-    rating: 4.7,
-    reviews: []
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
   },
   {
-    id: 'temple-5',
-    name: 'Palani Murugan Hill Temple Express',
+    id: 'trip-auto-4',
+    name: 'Vadapalani Murugan Temple',
+    city: 'Chennai',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Chennai, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './temples/5.png',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-5',
+    name: 'Kamakshi Amman Temple',
+    city: 'Kanchipuram',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Kanchipuram, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-6',
+    name: 'Sri Ranganathaswamy Temple',
+    city: 'Srirangam',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Srirangam, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-7',
+    name: 'Vadakkunnathan Temple',
+    city: 'Kerala',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Kerala, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-8',
+    name: 'Arunachaleswarar Temple',
+    city: 'Tiruvannamalai',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Tiruvannamalai, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-9',
+    name: 'Nataraja Temple',
+    city: 'Chidambaram',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Chidambaram, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-10',
+    name: 'Ekambareswarar Temple',
+    city: 'Kanchipuram',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Kanchipuram, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-11',
+    name: 'Varadharaja Perumal Temple',
+    city: 'Kanchipuram',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Kanchipuram, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-12',
+    name: 'Kailasanathar Temple',
+    city: 'Kanchipuram',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Kanchipuram, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-13',
+    name: 'Kapaleeshwarar Temple',
+    city: 'Chennai',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Chennai, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-14',
+    name: 'Marundeeswarar Temple',
+    city: 'Chennai',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Chennai, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-15',
+    name: 'Parthasarathy Temple',
+    city: 'Chennai',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Chennai, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-16',
+    name: 'Palani Murugan Temple',
+    city: 'Dindigul',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Dindigul, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-17',
+    name: 'Thiruchendur Murugan Temple',
+    city: 'Thoothukudi',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Thoothukudi, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-18',
+    name: 'Swamimalai Murugan Temple',
+    city: 'Thanjavur',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Thanjavur, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-19',
+    name: 'Pazhamudircholai Murugan Temple',
+    city: 'Madurai',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Madurai, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-20',
+    name: 'Thiruparankundram Murugan Temple',
+    city: 'Madurai',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Madurai, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-21',
+    name: 'Tiruttani Murugan Temple',
+    city: 'Tiruttani',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Tiruttani, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-22',
+    name: 'Jambukeswarar Temple',
+    city: 'Trichy',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Trichy, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-23',
+    name: 'Airavatesvara Temple',
+    city: 'Darasuram',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Darasuram, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-24',
+    name: 'Gangaikonda Cholapuram Temple',
+    city: 'Ariyalur',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Ariyalur, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-25',
+    name: 'Adi Kumbeswarar Temple',
+    city: 'Kumbakonam',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Kumbakonam, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-26',
+    name: 'Sarangapani Temple',
+    city: 'Kumbakonam',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Kumbakonam, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-27',
+    name: 'Oppiliappan Temple',
+    city: 'Kumbakonam',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Kumbakonam, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-28',
+    name: 'Chakrapani Temple',
+    city: 'Kumbakonam',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Kumbakonam, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-29',
+    name: 'Nellaiappar Temple',
+    city: 'Tirunelveli',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Tirunelveli, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-30',
+    name: 'Srivilliputhur Andal Temple',
+    city: 'Srivilliputhur',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Srivilliputhur, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-31',
+    name: 'Kanyakumari Bhagavathy Amman Temple',
+    city: 'Kanyakumari',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Kanyakumari, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-32',
+    name: 'Shore Temple',
+    city: 'Mahabalipuram',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Mahabalipuram, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-33',
+    name: 'Thyagaraja Temple',
+    city: 'Tiruvarur',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Tiruvarur, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-34',
+    name: 'Namakkal Anjaneyar Temple',
+    city: 'Namakkal',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Namakkal, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-35',
+    name: 'Sankaranarayanar Temple',
+    city: 'Sankarankovil',
+    state: 'Tamil Nadu',
+    history: 'A magnificent ancient temple located in Sankarankovil, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
+    poojaTimings: [
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
+    ],
+    festivals: [
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
+    ],
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
+  },
+  {
+    id: 'trip-auto-36',
+    name: 'Arulmigu Dhandayuthapani Swamy Temple',
     city: 'Palani',
     state: 'Tamil Nadu',
-    bannerImage: '/palani.jpg',
-    gopuramHeight: 'Hill Shrine',
-    history: 'One of the Six Abodes of Murugan. The idol was created by sage Bhogar using Navapashanam.',
-    significance: 'Famous for the golden chariot, Panchamirtham, and tonsure offering.',
+    history: 'A magnificent ancient temple located in Palani, dedicated to preserving rich cultural and spiritual heritage.',
+    bannerImage: './trip-shape-1.jpg',
+    rating: 4.8,
     poojaTimings: [
-      { name: 'Vishvarupa Darshan', time: '06:00 AM' },
-      { name: 'Kaala Santhi', time: '08:00 AM' }
+      { name: 'Kala Santhi', time: '06:00 AM' },
+      { name: 'Uchikalam', time: '12:00 PM' },
+      { name: 'Sayarakshai', time: '05:30 PM' },
+      { name: 'Arthajamam', time: '08:00 PM' }
     ],
     festivals: [
-      { name: 'Thaipusam', date: 'February 03, 2026', description: 'Millions of devotees carry Kavadis up the hill.' },
-      { name: 'Panguni Uthiram', date: 'March 24, 2026', description: 'Special chariot festival and fasting by devotees.' }
+      { name: 'Brahmotsavam', date: 'April - May', description: 'Annual grand festival with chariot procession.' }
     ],
-    dressCode: 'Decent Attire.',
-    nearbyAttractions: ['Kodaikanal', 'Thiru Avinankudi Temple'],
-    rating: 4.8,
-    reviews: []
+    dressCode: 'Traditional wear required',
+    nearbyAttractions: ['Local markets', 'Ancient ponds'],
+    reviews: [
+      { devotee: 'Ramesh', rating: 5, comment: 'Divine experience', date: '2026-07-20' }
+    ],
+    significance: 'One of the most powerful ancient shrines in the region.',
+    gopuramHeight: '150 ft'
   }
 ];
 

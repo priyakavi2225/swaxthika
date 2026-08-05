@@ -1,20 +1,24 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { PoojaSet } from '../types';
-import { X, CheckCircle2, Sparkles, Plus, Minus, Info } from 'lucide-react';
+import { X, CheckCircle2, Sparkles, Plus, Minus, Info, ShoppingBag } from 'lucide-react';
 
 interface PoojaDetailsModalProps {
   poojaSet: PoojaSet | null;
   qty: number;
   onUpdateQty: (delta: number) => void;
   onClose: () => void;
+  onBuy?: () => void;
 }
 
 export const PoojaDetailsModal: React.FC<PoojaDetailsModalProps> = ({
   poojaSet,
   qty,
   onUpdateQty,
-  onClose
+  onClose,
+  onBuy
 }) => {
+  const [showConfirm, setShowConfirm] = useState(false);
+
   if (!poojaSet) return null;
 
   return (
@@ -83,7 +87,7 @@ export const PoojaDetailsModal: React.FC<PoojaDetailsModalProps> = ({
                 <span>What's Included in the Kit</span>
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {poojaSet.includedItems.map((item, idx) => (
+                {(poojaSet.includedItems || []).map((item, idx) => (
                   <div key={idx} className="bg-white p-3.5 rounded-lg border border-[#C79A3B]/20 flex items-center space-x-2 shadow-sm">
                     <CheckCircle2 className="w-4 h-4 text-[#3E7B4F] shrink-0" />
                     <span className="font-semibold text-sm text-[#3B2A22]">{item}</span>
@@ -103,21 +107,30 @@ export const PoojaDetailsModal: React.FC<PoojaDetailsModalProps> = ({
 
             <div className="flex gap-3 shrink-0 items-center">
               {qty > 0 ? (
-                <div className="flex items-center space-x-3 bg-[#FBF4E7] p-1.5 rounded-xl border-2 border-[#A6231A] shadow-md">
+                <>
+                  <div className="flex items-center space-x-3 bg-[#FBF4E7] p-1.5 rounded-xl border-2 border-[#A6231A] shadow-md">
+                    <button
+                      onClick={() => onUpdateQty(-1)}
+                      className="w-10 h-10 rounded-lg bg-white text-[#5C1A1A] font-bold shadow-sm flex items-center justify-center hover:bg-gray-100 transition-colors"
+                    >
+                      <Minus className="w-5 h-5" />
+                    </button>
+                    <span className="font-heading font-bold text-lg text-[#A6231A] px-2 min-w-[20px] text-center">{qty}</span>
+                    <button
+                      onClick={() => onUpdateQty(1)}
+                      className="w-10 h-10 rounded-lg bg-[#A6231A] text-white font-bold shadow-sm flex items-center justify-center hover:bg-[#801B14] transition-colors"
+                    >
+                      <Plus className="w-5 h-5" />
+                    </button>
+                  </div>
                   <button
-                    onClick={() => onUpdateQty(-1)}
-                    className="w-10 h-10 rounded-lg bg-white text-[#5C1A1A] font-bold shadow-sm flex items-center justify-center hover:bg-gray-100 transition-colors"
+                    onClick={() => setShowConfirm(true)}
+                    className="sacred-btn bg-[#A6231A] hover:bg-[#801B14] text-white px-6 md:px-8 py-3.5 rounded-xl text-sm md:text-base font-bold shadow-xl flex items-center space-x-2 animate-fadeIn"
                   >
-                    <Minus className="w-5 h-5" />
+                    <ShoppingBag className="w-5 h-5" />
+                    <span>Buy Now</span>
                   </button>
-                  <span className="font-heading font-bold text-lg text-[#A6231A] px-2 min-w-[20px] text-center">{qty}</span>
-                  <button
-                    onClick={() => onUpdateQty(1)}
-                    className="w-10 h-10 rounded-lg bg-[#A6231A] text-white font-bold shadow-sm flex items-center justify-center hover:bg-[#801B14] transition-colors"
-                  >
-                    <Plus className="w-5 h-5" />
-                  </button>
-                </div>
+                </>
               ) : (
                 <button
                   onClick={() => onUpdateQty(1)}
@@ -132,6 +145,48 @@ export const PoojaDetailsModal: React.FC<PoojaDetailsModalProps> = ({
 
         </div>
         
+        {/* Confirmation Overlay (Small Card) */}
+        {showConfirm && (
+          <div className="absolute inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn">
+            <div className="bg-white rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl border border-[#C79A3B]/30 transform transition-all">
+              <div className="p-6 text-center space-y-4">
+                <div className="w-16 h-16 bg-[#FBF4E7] rounded-full mx-auto flex items-center justify-center border-2 border-[#C79A3B]/30">
+                  <ShoppingBag className="w-8 h-8 text-[#A6231A]" />
+                </div>
+                <h3 className="font-heading font-extrabold text-2xl text-[#5C1A1A]">Confirm Purchase</h3>
+                <div className="bg-[#FBF4E7] p-4 rounded-xl text-left border border-[#C79A3B]/30">
+                  <p className="text-sm text-[#3B2A22] font-semibold flex justify-between">
+                    <span>{poojaSet.title}</span>
+                    <span>x {qty}</span>
+                  </p>
+                  <div className="h-px bg-[#C79A3B]/30 my-3"></div>
+                  <p className="text-base font-bold text-[#A6231A] flex justify-between">
+                    <span>Total Amount:</span>
+                    <span>₹{qty * poojaSet.price}</span>
+                  </p>
+                </div>
+                <div className="flex gap-3 pt-2">
+                  <button
+                    onClick={() => setShowConfirm(false)}
+                    className="flex-1 px-4 py-3 bg-gray-100 text-[#3B2A22] rounded-xl font-bold hover:bg-gray-200 transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={() => {
+                      setShowConfirm(false);
+                      if (onBuy) onBuy();
+                    }}
+                    className="flex-1 px-4 py-3 bg-[#A6231A] text-white rounded-xl font-bold hover:bg-[#801B14] transition-colors sacred-btn"
+                  >
+                    Confirm Order
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
       </div>
     </div>
   );

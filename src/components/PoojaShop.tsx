@@ -149,9 +149,13 @@ export const PoojaShop: React.FC<PoojaShopProps> = ({ poojaSets, openBookingFlow
       {/* Full-Screen Details Modal */}
       <PoojaDetailsModal
         poojaSet={selectedPooja}
-        qty={selectedPooja ? (cart[selectedPooja.id] || 0) : 0}
+        qty={selectedPooja ? cart[selectedPooja.id] || 0 : 0}
         onUpdateQty={(delta) => selectedPooja && updateCartQty(selectedPooja.id, delta)}
         onClose={() => setSelectedPooja(null)}
+        onBuy={() => {
+          handleCheckout();
+          setSelectedPooja(null);
+        }}
       />
 
     </div>

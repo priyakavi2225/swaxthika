@@ -103,7 +103,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Sacred Gopuram Emblem Icon replaced by Custom Logo */}
           <div className="w-10 h-10 md:w-12 md:h-12 rounded-lg bg-gradient-to-br from-[#C79A3B] to-[#A6231A] p-0.5 shadow-md group-hover:scale-105 transition-transform">
             <div className="w-full h-full bg-[#FBF4E7] rounded-[7px] flex items-center justify-center border border-[#C79A3B]/40 overflow-hidden">
-              <img src="/hero-logo.jpg" alt="Swaxthika Travel" className="w-full h-full object-cover" />
+              <img src="./hero-logo.jpg" alt="Swaxthika Travel" className="w-full h-full object-cover" />
             </div>
           </div>
           <div>

@@ -66,13 +66,13 @@ export const Step2TripDetails: React.FC<Step2Props> = ({
           
           <div className="relative h-48 rounded-lg overflow-hidden border border-[#C79A3B]/30">
             <img 
-              src={trip.image} 
-              alt={trip.templeName}
+              src={trip.image || './trip-shape-3.jpg'} 
+              alt={trip.templeName || 'Temple'}
               className="w-full h-full object-cover"
             />
             <div className="absolute bottom-3 left-3 text-white space-y-1">
               <span className="bg-[#A6231A] text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase shadow-sm">
-                {trip.category}
+                {trip.category || 'Destination'}
               </span>
               <h3 className="font-heading font-bold text-xl drop-shadow-md">{trip.templeName}</h3>
               <p className="text-xs text-[#FBF4E7] flex items-center space-x-1 drop-shadow-md bg-black/40 px-2 py-1 rounded backdrop-blur-sm w-fit">
@@ -100,7 +100,7 @@ export const Step2TripDetails: React.FC<Step2Props> = ({
               <span className="text-[10px] text-[#6E655D] uppercase font-bold block">Capacity & Seats</span>
               <p className="font-bold text-[#3B2A22] flex items-center space-x-1.5">
                 <Users className="w-4 h-4 text-[#A6231A]" />
-                <span>{trip.capacity} Total ({trip.availableSeats} Available)</span>
+                <span>{trip.capacity || 40} Total ({trip.availableSeats ?? 40} Available)</span>
               </p>
             </div>
 
@@ -115,7 +115,7 @@ export const Step2TripDetails: React.FC<Step2Props> = ({
             <div className="bg-[#FBF4E7] p-3 rounded-lg border border-[#C79A3B]/20 space-y-1">
               <span className="text-[10px] text-[#6E655D] uppercase font-bold block">Price Per Seat</span>
               <p className="font-bold text-[#A6231A] text-base">
-                ₹{trip.pricePerSeat} <span className="text-xs text-[#6E655D] font-normal">/ devotee</span>
+                ₹{trip.pricePerSeat || 1000} <span className="text-xs text-[#6E655D] font-normal">/ devotee</span>
               </p>
             </div>
           </div>
@@ -126,7 +126,7 @@ export const Step2TripDetails: React.FC<Step2Props> = ({
               Package Inclusions & Benefits
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              {trip.features.map((feat, idx) => (
+              {(trip.features || ['Guided Temple Darshan']).map((feat, idx) => (
                 <div key={idx} className="flex items-center space-x-2 text-[#3B2A22]">
                   <CheckCircle2 className="w-4 h-4 text-[#3E7B4F] shrink-0" />
                   <span>{feat}</span>

@@ -6,9 +6,10 @@ import { TempleDetailsModal } from './TempleDetailsModal';
 interface DarshanamFestivalsProps {
   temples: TempleDetail[];
   openBookingFlow: () => void;
+  onBookDarshan?: (details: { date: string; slot: string; devotees: number }, temple: TempleDetail) => void;
 }
 
-export const DarshanamFestivals: React.FC<DarshanamFestivalsProps> = ({ temples, openBookingFlow }) => {
+export const DarshanamFestivals: React.FC<DarshanamFestivalsProps> = ({ temples, openBookingFlow, onBookDarshan }) => {
   const [selectedTemple, setSelectedTemple] = useState<TempleDetail | null>(null);
 
   return (
@@ -52,6 +53,14 @@ export const DarshanamFestivals: React.FC<DarshanamFestivalsProps> = ({ temples,
           setSelectedTemple(null);
           openBookingFlow();
         }}
+        onBookDarshan={
+          onBookDarshan && selectedTemple 
+            ? (details) => {
+                onBookDarshan(details, selectedTemple);
+                setSelectedTemple(null);
+              } 
+            : undefined
+        }
         viewMode="darshanam"
       />
     </div>
