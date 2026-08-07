@@ -371,46 +371,7 @@ export default function App() {
                 {/* Hero Section */}
                 <Hero onSearch={handleHeroSearch} openBookingFlow={startBookingFlow} />
 
-                {/* Featured Day Trips Section */}
-                <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-                  <div className="flex flex-col items-center text-center gap-2 border-b border-[#C79A3B]/30 pb-4">
-                    <div className="flex flex-col items-center">
-                      <span className="text-xs font-bold text-[#A6231A] uppercase tracking-wider block mb-1">
-                        Popular Devotional Circuits
-                      </span>
-                      <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#5C1A1A]">
-                        Featured One-Day Temple Trips
-                      </h2>
-                    </div>
 
-                    <button
-                      onClick={() => startBookingFlow()}
-                      className="text-xs text-[#A6231A] font-bold hover:underline flex items-center justify-center space-x-1 mt-1"
-                    >
-                      <span>Explore All {trips.length} Packages</span>
-                      <ChevronRight className="w-4 h-4 text-[#C79A3B]" />
-                    </button>
-                  </div>
-
-                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-6 justify-items-center">
-                    {trips.slice(0, 6).map((trip) => (
-                      <div 
-                        key={trip.id}
-                        className="group cursor-pointer flex flex-col items-center text-center space-y-4 w-full max-w-[280px]"
-                        onClick={() => handleSelectTrip(trip)}
-                      >
-                        <div className="relative w-full aspect-square transition-transform duration-500 group-hover:scale-105 scale-110 mb-4 flex items-center justify-center rounded-2xl overflow-hidden shadow-lg border border-[#C79A3B]/30">
-                          <img 
-                            src={trip.image} 
-                            alt={trip.templeName}
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                        <h3 className="font-heading font-bold text-[#5C1A1A] group-hover:text-[#A6231A] transition-colors">{trip.templeName}</h3>
-                      </div>
-                    ))}
-                  </div>
-                </section>
 
                 {/* Popular Temples Directory Section */}
                 <section className="bg-[#FBF4E7] text-[#3B2A22] pt-0 pb-12">
@@ -618,7 +579,11 @@ export default function App() {
 
             {/* POOJA SHOP TAB */}
             {currentTab === 'pooja-sets' && (
-              <PoojaShop poojaSets={poojaSets} openBookingFlow={startBookingFlow} />
+                <PoojaShop 
+                  poojaSets={poojaSets} 
+                  openBookingFlow={startBookingFlow} 
+                  onCheckout={handlePaymentComplete}
+                />
             )}
 
             {/* MY BOOKINGS TAB */}
