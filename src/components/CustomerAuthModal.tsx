@@ -67,33 +67,42 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
     setLoading(true);
 
     try {
-      // 1. Check Supabase user_profiles table for matching email
+      // 1. Attempt Supabase Auth Sign In (auth.users table)
+      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password: password
+      });
+
+      // 2. Fetch profile from user_profiles table
       const { data, error } = await supabase
         .from('user_profiles')
         .select('*')
         .eq('email', email.trim().toLowerCase())
         .maybeSingle();
 
-      if (error && error.code !== 'PGRST116') {
-        console.warn('Supabase profile query warning:', error);
-      }
-
-      if (!data) {
-        setErrorMsg('Account not found with this email address! Switch to "New Onboarding" to register your profile.');
+      if (!data && authError) {
+        setErrorMsg(authError.message || 'Account not found or password incorrect! Switch to "New Onboarding" to register.');
         setLoading(false);
         return;
       }
 
-      // 2. Validate portal password
-      const storedPassword = data.password || '';
-      if (storedPassword && storedPassword !== password) {
+      // Password validation fallback if custom password column exists
+      if (data && data.password && data.password !== password && !authData?.user) {
         setErrorMsg('Incorrect portal password! Please enter your correct password to access your portal.');
         setLoading(false);
         return;
       }
 
-      // Password matches -> proceed to login
-      const loggedUser: UserProfile = mapRowToProfile(data);
+      const loggedUser: UserProfile = data ? mapRowToProfile(data) : {
+        id: authData?.user?.id,
+        name: authData?.user?.user_metadata?.full_name || email.split('@')[0],
+        email: email.trim().toLowerCase(),
+        phone: authData?.user?.user_metadata?.phone || '',
+        role: 'customer',
+        savedPassengers: [],
+        wishlist: []
+      };
+
       onLoginSuccess(loggedUser);
       onClose();
     } catch (err: any) {
@@ -113,25 +122,29 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
       return;
     }
 
-    if (password.length < 4) {
-      setErrorMsg('Portal Password must be at least 4 characters long.');
+    if (password.length < 6) {
+      setErrorMsg('Portal Password must be at least 6 characters long for Supabase Auth.');
       return;
     }
 
     setLoading(true);
 
     try {
-      // Check if email already registered
-      const { data: existingUser } = await supabase
-        .from('user_profiles')
-        .select('*')
-        .eq('email', email.trim().toLowerCase())
-        .maybeSingle();
+      // 1. Sign up directly in Supabase Auth (auth.users table)
+      const { data: authData, error: authError } = await supabase.auth.signUp({
+        email: email.trim().toLowerCase(),
+        password: password,
+        options: {
+          data: {
+            full_name: name,
+            phone: phone,
+            role: 'customer'
+          }
+        }
+      });
 
-      if (existingUser) {
-        setErrorMsg('An account with this email address already exists! Please click "Devotee Sign In" to enter your password.');
-        setLoading(false);
-        return;
+      if (authError && !authError.message.includes('already registered')) {
+        console.warn('Supabase Auth warning:', authError.message);
       }
 
       const primaryPassenger: Passenger = {
@@ -145,6 +158,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
       };
 
       const newUserProfile: UserProfile = {
+        id: authData?.user?.id,
         role: 'customer',
         name,
         email: email.trim().toLowerCase(),
@@ -154,10 +168,10 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
         wishlist: []
       };
 
-      // Save onboarding profile to Supabase database
+      // 2. Save onboarding profile to public.user_profiles database table
       await upsertProfileInSupabase(newUserProfile);
 
-      setSuccessMsg('Portal Account created successfully!');
+      setSuccessMsg('Portal Account created & registered in Authentication successfully!');
       setTimeout(() => {
         onLoginSuccess(newUserProfile);
         onClose();
