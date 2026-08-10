@@ -47,9 +47,6 @@ export const TripCard: React.FC<TripCardProps> = ({ trip, onSelectTrip, onViewDe
         className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
       />
 
-      {/* Dark gradient overlay for extreme contrast */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent opacity-90 transition-opacity"></div>
-
       {/* State / Category Badge Top Left */}
       <div className="absolute top-4 left-4 z-10 max-w-[50%] truncate">
         <span className="bg-[#5C1A1A]/95 text-[#FBF4E7] text-[10px] font-extrabold px-3 py-1.5 rounded-lg border border-[#C79A3B]/60 uppercase tracking-wider shadow-lg block truncate">
@@ -65,7 +62,7 @@ export const TripCard: React.FC<TripCardProps> = ({ trip, onSelectTrip, onViewDe
       {/* Card Content Overlay */}
       <div className="absolute bottom-0 left-0 right-0 p-5 space-y-3 z-10">
         <div className="space-y-1">
-          <h3 className="font-heading font-extrabold text-xl sm:text-2xl leading-tight text-white drop-shadow-md group-hover:text-[#C79A3B] transition-colors line-clamp-2">
+          <h3 className="font-heading font-extrabold text-xl sm:text-2xl leading-tight text-white drop-shadow-[0_4px_6px_rgba(0,0,0,1)] group-hover:text-[#C79A3B] transition-colors line-clamp-2">
             {trip.templeName}
           </h3>
           

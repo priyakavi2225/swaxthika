@@ -933,7 +933,7 @@ export const INITIAL_POOJA_SETS: PoojaSet[] = [
     id: 'pooja-1',
     title: 'Archana Special Pooja Kit',
     category: 'Archana',
-    image: '/pooja1.jpg',
+    image: '/pooja-archana.jpg',
     price: 251,
     description: 'Complete auspicious offering set for divine Archana blessings in your family’s nakshatra and gotra.',
     includedItems: [
@@ -948,9 +948,9 @@ export const INITIAL_POOJA_SETS: PoojaSet[] = [
   },
   {
     id: 'pooja-2',
-    title: 'Maha Abhishekam Devotional Set',
+    title: 'Maha Abhishekam Samagri Box',
     category: 'Abhishekam',
-    image: '/pooja2.jpg',
+    image: '/pooja-maha.jpg',
     price: 501,
     description: 'Sacred liquid offerings for deity holy bathing (Abhishekam) prepared according to Agama Shastras.',
     includedItems: [
@@ -967,7 +967,7 @@ export const INITIAL_POOJA_SETS: PoojaSet[] = [
     id: 'pooja-3',
     title: 'Sarva Devata Prasadam & Blessing Kit',
     category: 'Prasadam',
-    image: '/pooja3.jpg',
+    image: '/pooja-sarva.jpg',
     price: 751,
     description: 'Take home sanctified temple prasadam, protective tulsi beads, and blessed temple kumkum for divine protection.',
     includedItems: [
@@ -982,9 +982,9 @@ export const INITIAL_POOJA_SETS: PoojaSet[] = [
   },
   {
     id: 'pooja-4',
-    title: 'Special Homam & Hawan Kit',
+    title: 'Navagraha Shanti Homam Dravyam',
     category: 'Homam',
-    image: '/pooja4.jpg',
+    image: '/pooja-navagraha.png',
     price: 1201,
     description: 'Grand sacrificial fire offerings for health, prosperity, and obstacle removal during temple homams.',
     includedItems: [
