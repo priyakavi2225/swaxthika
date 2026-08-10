@@ -73,7 +73,7 @@ export default function App() {
   const [adminAuthOpen, setAdminAuthOpen] = useState(false);
 
   // App Data States
-  const [trips, setTrips] = useState<TempleTrip[]>(INITIAL_TRIPS);
+  const [trips, setTrips] = useState<TempleTrip[]>(INITIAL_TRIPS.slice(0, 6));
   const [poojaSets, setPoojaSets] = useState<PoojaSet[]>(INITIAL_POOJA_SETS);
   const [bookings, setBookings] = useState<Booking[]>(INITIAL_BOOKINGS);
   
@@ -301,9 +301,9 @@ export default function App() {
         // Fetch Trips from Supabase
         const { data: tripsData, error: tripsError } = await supabase.from('trips').select('*');
         if (!tripsError && tripsData && tripsData.length > 0) {
-          setTrips(tripsData.map(mapRowToTrip));
+          setTrips(tripsData.map(mapRowToTrip).slice(0, 6));
         } else {
-          setTrips(INITIAL_TRIPS);
+          setTrips(INITIAL_TRIPS.slice(0, 6));
           // Seed INITIAL_TRIPS into Supabase table so live updates (e.g. Crowd Level) persist
           const rowsToInsert = INITIAL_TRIPS.map(mapTripToRow);
           supabase.from('trips').upsert(rowsToInsert).then(({ error }) => {
@@ -314,9 +314,9 @@ export default function App() {
         // Fetch Pooja Sets from Supabase
         const { data: poojaData, error: poojaError } = await supabase.from('pooja_sets').select('*');
         if (!poojaError && poojaData && poojaData.length > 0) {
-          setPoojaSets(poojaData.map(mapRowToPooja));
+          setPoojaSets(poojaData.map(mapRowToPooja).filter(p => !['Comprehensive Temple Archana Kit', 'VIP Abhishekam Special Basket', 'Navagraha Shanti & Rahu-Kethu Pooja Box'].includes(p.title)));
         } else {
-          setPoojaSets(INITIAL_POOJA_SETS);
+          setPoojaSets(INITIAL_POOJA_SETS.filter(p => !['Comprehensive Temple Archana Kit', 'VIP Abhishekam Special Basket', 'Navagraha Shanti & Rahu-Kethu Pooja Box'].includes(p.title)));
         }
 
         // Fetch Bookings from Supabase

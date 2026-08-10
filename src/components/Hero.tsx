@@ -23,9 +23,7 @@ export const Hero: React.FC<HeroProps> = ({ onSearch, openBookingFlow }) => {
             isLoaded ? 'opacity-100' : 'opacity-0'
           }`}
         />
-        {/* Multi-stage Contrast Vignette Overlay to ensure text readability */}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/60 to-transparent z-10" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#2B1B15] via-transparent to-black/40 z-10" />
+        {/* Overlays removed per user request */}
       </div>
 
       {/* Hero Content Area */}
