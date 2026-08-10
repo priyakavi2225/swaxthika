@@ -58,10 +58,11 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
     setLoading(true);
 
     try {
+      const redirectUrl = window.location.origin;
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: window.location.origin
+          redirectTo: redirectUrl
         }
       });
 
@@ -216,25 +217,26 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-[#FBF4E7] rounded-3xl max-w-md w-full border-2 border-[#C79A3B] shadow-2xl overflow-hidden relative">
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+      <div className="bg-[#FBF4E7] rounded-3xl max-w-md w-full border-2 border-[#C79A3B] shadow-2xl overflow-hidden relative my-auto max-h-[92vh] flex flex-col animate-fadeIn">
         
         {/* Header */}
-        <div className="bg-[#5C1A1A] text-[#FBF4E7] p-6 text-center relative border-b-2 border-[#C79A3B]">
+        <div className="bg-[#5C1A1A] text-[#FBF4E7] p-4 sm:p-6 text-center relative border-b-2 border-[#C79A3B] shrink-0">
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 text-[#FBF4E7]/70 hover:text-white bg-black/20 p-1.5 rounded-full"
+            className="absolute top-3.5 right-3.5 text-[#FBF4E7]/70 hover:text-white bg-black/30 p-2 rounded-full min-w-[40px] min-h-[40px] flex items-center justify-center border border-white/10"
+            aria-label="Close"
           >
             <X className="w-5 h-5" />
           </button>
           
-          <div className="flex items-center justify-center space-x-2 mb-2">
-            <User className="w-7 h-7 text-[#C79A3B]" />
-            <span className="font-heading font-extrabold text-xl text-[#FBF4E7]">
-              Swaxthika Customer Portal
+          <div className="flex items-center justify-center space-x-2 mb-1">
+            <User className="w-6 h-6 sm:w-7 sm:h-7 text-[#C79A3B]" />
+            <span className="font-heading font-extrabold text-lg sm:text-xl text-[#FBF4E7]">
+              Swaxthika Devotee Portal
             </span>
           </div>
-          <p className="text-xs text-[#FBF4E7]/80">
+          <p className="text-[11px] sm:text-xs text-[#FBF4E7]/80 leading-snug">
             {currentUser?.email
               ? `Logged in as ${currentUser.name}`
               : 'Sign in or complete onboarding to track your temple trips & passes.'}
@@ -262,36 +264,36 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
             </button>
           </div>
         ) : (
-          <div className="p-6 space-y-4">
+          <div className="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1">
             {/* Tabs */}
             <div className="flex bg-[#EFE3CF] p-1 rounded-xl text-xs font-bold border border-[#C79A3B]/40">
               <button
                 onClick={() => setMode('signin')}
-                className={`flex-1 py-2 rounded-lg transition-all flex items-center justify-center space-x-1 ${
+                className={`flex-1 py-2.5 sm:py-2 rounded-lg transition-all flex items-center justify-center space-x-1 min-h-[40px] ${
                   mode === 'signin' ? 'bg-[#5C1A1A] text-white shadow' : 'text-[#6E655D]'
                 }`}
               >
-                <LogIn className="w-3.5 h-3.5 text-[#C79A3B]" />
+                <LogIn className="w-4 h-4 text-[#C79A3B]" />
                 <span>Devotee Sign In</span>
               </button>
               <button
                 onClick={() => setMode('signup')}
-                className={`flex-1 py-2 rounded-lg transition-all flex items-center justify-center space-x-1 ${
+                className={`flex-1 py-2.5 sm:py-2 rounded-lg transition-all flex items-center justify-center space-x-1 min-h-[40px] ${
                   mode === 'signup' ? 'bg-[#5C1A1A] text-white shadow' : 'text-[#6E655D]'
                 }`}
               >
-                <UserPlus className="w-3.5 h-3.5 text-[#C79A3B]" />
+                <UserPlus className="w-4 h-4 text-[#C79A3B]" />
                 <span>New Onboarding</span>
               </button>
             </div>
 
             {/* Quick Google Sign In */}
-            <div className="pt-1">
+            <div className="pt-0.5">
               <button
                 type="button"
                 onClick={handleGoogleSignIn}
                 disabled={loading}
-                className="w-full bg-white hover:bg-gray-50 text-[#3B2A22] font-bold py-2.5 px-4 rounded-xl border-2 border-[#C79A3B]/40 shadow-sm transition-all flex items-center justify-center space-x-2 text-xs group hover:border-[#C79A3B]"
+                className="w-full bg-white hover:bg-gray-50 text-[#3B2A22] font-bold py-3 px-4 rounded-xl border-2 border-[#C79A3B]/40 shadow-sm transition-all flex items-center justify-center space-x-2 text-xs sm:text-sm min-h-[44px] group hover:border-[#C79A3B]"
               >
                 <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
                   <path
@@ -379,7 +381,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full sacred-btn bg-[#A6231A] text-white py-3 rounded-xl font-bold text-xs border border-[#C79A3B]/40 shadow-md mt-2"
+                  className="w-full sacred-btn bg-[#A6231A] hover:bg-[#801B14] text-white py-3 rounded-xl font-bold text-xs sm:text-sm border border-[#C79A3B]/40 shadow-md mt-2 min-h-[44px] flex items-center justify-center space-x-1"
                 >
                   {loading ? 'Signing in...' : 'Sign In to My Account'}
                 </button>
@@ -506,7 +508,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full sacred-btn bg-[#A6231A] text-white py-3 rounded-xl font-bold text-xs border border-[#C79A3B]/40 shadow-md mt-3"
+                  className="w-full sacred-btn bg-[#A6231A] hover:bg-[#801B14] text-white py-3 rounded-xl font-bold text-xs sm:text-sm border border-[#C79A3B]/40 shadow-md mt-3 min-h-[44px] flex items-center justify-center space-x-1"
                 >
                   {loading ? 'Creating Account...' : 'Complete Profile Onboarding'}
                 </button>

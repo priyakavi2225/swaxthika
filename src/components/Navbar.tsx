@@ -80,7 +80,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'home', label: 'Home', icon: Compass },
     { id: 'temples', label: 'Temples', icon: Sparkles },
     { id: 'trips', label: 'Trips', icon: Calendar },
-    { id: 'dharisanam', label: 'Dharisanam', icon: Star },
     { id: 'pooja-sets', label: 'Pooja Shop', icon: ShoppingBag },
     { id: 'my-bookings', label: 'My Bookings', icon: Ticket, badge: bookingCount },
     { id: 'about', label: 'About Us', icon: Info },
@@ -111,13 +110,20 @@ export const Navbar: React.FC<NavbarProps> = ({
               <img src="/admin-logo.png" alt="Swaxthika Travel" className="w-full h-full object-contain p-0.5" />
             </div>
           </div>
-          <div>
-            <span className="font-heading font-extrabold text-xl sm:text-2xl tracking-wide bg-gradient-to-r from-[#FBF4E7] via-[#C79A3B] to-[#E58F3B] bg-clip-text text-transparent">
-              Swaxthika
-            </span>
-            <span className="block text-[10px] sm:text-[11px] text-[#C79A3B] font-medium tracking-wider uppercase -mt-0.5">
-              Travel
-            </span>
+          <div className="flex items-center">
+            <div>
+              <span className="font-heading font-extrabold text-xl sm:text-2xl tracking-wide bg-gradient-to-r from-[#FBF4E7] via-[#C79A3B] to-[#E58F3B] bg-clip-text text-transparent">
+                Swaxthika
+              </span>
+              <span className="block text-[10px] sm:text-[11px] text-[#C79A3B] font-medium tracking-wider uppercase -mt-0.5">
+                Travel
+              </span>
+            </div>
+            {currentTab && currentTab !== 'home' && (
+              <span className="ml-2.5 hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#A6231A] text-[#FBF4E7] border border-[#C79A3B]/40 shadow-sm capitalize">
+                {currentTab.replace('-', ' ')}
+              </span>
+            )}
           </div>
         </div>
 

@@ -29,27 +29,62 @@ export const Step3SeatsPassengers: React.FC<Step3Props> = ({
 
   const [validationError, setValidationError] = useState('');
 
-  const maxSeats = Math.min(8, trip.availableSeats);
+  const TOTAL_BUS_CAPACITY = 25;
+  const availableSeats = trip.availableSeats !== undefined ? trip.availableSeats : 25;
+  const bookedSeatsCount = Math.max(0, TOTAL_BUS_CAPACITY - availableSeats);
+  const maxSeatsAllowed = Math.min(TOTAL_BUS_CAPACITY, availableSeats);
+
+  // Auto-fill Devotee #1 from onboarding user profile if empty
+  React.useEffect(() => {
+    if (savedPassengers && savedPassengers.length > 0 && passengers.length > 0) {
+      const primary = savedPassengers[0];
+      if (primary && (!passengers[0].name.trim() || passengers[0].name === 'Primary Devotee')) {
+        const updated = [...passengers];
+        updated[0] = {
+          name: primary.name || updated[0].name,
+          age: primary.age || updated[0].age || 30,
+          gender: primary.gender || updated[0].gender || 'Male',
+          phone: primary.phone || updated[0].phone || '',
+          emergencyContact: primary.emergencyContact || updated[0].emergencyContact || '',
+          aadharNumber: primary.aadharNumber || updated[0].aadharNumber || ''
+        };
+        setPassengers(updated);
+      }
+    }
+  }, [savedPassengers]);
 
   // Update seat selection count
   const handleSeatCountChange = (newCount: number) => {
-    if (newCount < 1 || newCount > maxSeats) return;
+    if (newCount < 1) return;
+
+    if (newCount > maxSeatsAllowed) {
+      setValidationError(
+        `Limit Exceeded! Only ${availableSeats} balance seat(s) are available in this bus coach (Max capacity: ${TOTAL_BUS_CAPACITY} passengers).`
+      );
+      return;
+    }
+
+    setValidationError('');
     setSeatCount(newCount);
 
     // Update seat labels array
-    const newSeats = Array.from({ length: newCount }, (_, i) => `Seat ${(i + 4).toString().padStart(2, '0')}${i % 2 === 0 ? 'A' : 'B'}`);
+    const newSeats = Array.from({ length: newCount }, (_, i) => `Seat ${(i + 1).toString().padStart(2, '0')}${i % 2 === 0 ? 'A' : 'B'}`);
     setSelectedSeatIds(newSeats);
 
-    // Adjust passenger array size
+    // Adjust passenger array size with auto-prefilled defaults
     if (newCount > passengers.length) {
-      const added: Passenger[] = Array.from({ length: newCount - passengers.length }, () => ({
-        name: '',
-        age: 30,
-        gender: 'Male',
-        phone: '',
-        emergencyContact: '',
-        aadharNumber: ''
-      }));
+      const leadPhone = passengers[0]?.phone || '';
+      const added: Passenger[] = Array.from({ length: newCount - passengers.length }, (_, idx) => {
+        const pNum = passengers.length + idx + 1;
+        return {
+          name: `Devotee ${pNum}`,
+          age: 30,
+          gender: 'Male',
+          phone: leadPhone,
+          emergencyContact: '',
+          aadharNumber: ''
+        };
+      });
       setPassengers([...passengers, ...added]);
     } else if (newCount < passengers.length) {
       setPassengers(passengers.slice(0, newCount));
@@ -81,22 +116,26 @@ export const Step3SeatsPassengers: React.FC<Step3Props> = ({
   };
 
   const validateAndProceed = () => {
-    for (let i = 0; i < passengers.length; i++) {
-      const p = passengers[i];
-      if (!p.name.trim()) {
-        setValidationError(`Please enter name for Devotee #${i + 1}`);
-        return;
-      }
-      if (!p.age || p.age <= 0 || p.age > 110) {
-        setValidationError(`Please enter a valid age for Devotee #${i + 1}`);
-        return;
-      }
-      if (!p.phone.trim() || p.phone.trim().length < 10) {
-        setValidationError(`Please enter a valid 10-digit mobile number for Devotee #${i + 1}`);
-        return;
-      }
+    const lead = passengers[0];
+    if (!lead || !lead.name.trim()) {
+      setValidationError('Please enter Primary Lead Devotee name.');
+      return;
+    }
+    if (!lead.phone.trim() || lead.phone.trim().length < 10) {
+      setValidationError('Please enter a valid 10-digit mobile number for Lead Devotee.');
+      return;
     }
 
+    // Auto-complete default values for additional seats if left blank
+    const sanitizedPassengers = passengers.map((p, idx) => ({
+      ...p,
+      name: p.name.trim() || (idx === 0 ? 'Primary Devotee' : `Devotee ${idx + 1}`),
+      phone: p.phone.trim() || lead.phone.trim(),
+      age: Number(p.age) || 30,
+      gender: p.gender || 'Male'
+    }));
+
+    setPassengers(sanitizedPassengers);
     setValidationError('');
     onContinue();
   };
@@ -129,11 +168,16 @@ export const Step3SeatsPassengers: React.FC<Step3Props> = ({
           <div>
             <h3 className="font-heading font-bold text-sm text-[#5C1A1A] uppercase tracking-wider flex items-center space-x-1.5">
               <Users className="w-4 h-4 text-[#A6231A]" />
-              <span>Number of Devotees / Seats</span>
+              <span>Select Devotee Seats</span>
             </h3>
-            <p className="text-xs text-[#6E655D]">
-              Maximum {maxSeats} seats available for this trip.
-            </p>
+            <div className="flex items-center space-x-2 mt-1">
+              <span className="bg-[#5C1A1A]/10 text-[#5C1A1A] px-2 py-0.5 rounded text-[11px] font-bold">
+                Max Bus Capacity: {TOTAL_BUS_CAPACITY} Seats
+              </span>
+              <span className="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-[11px] font-bold border border-emerald-300">
+                Balance Seats Available: {availableSeats}
+              </span>
+            </div>
           </div>
 
           <div className="flex items-center space-x-4 bg-[#FBF4E7] p-1.5 rounded-lg border border-[#C79A3B]/30 self-start sm:self-auto">
@@ -144,6 +188,7 @@ export const Step3SeatsPassengers: React.FC<Step3Props> = ({
             
             <div className="flex items-center space-x-3 border-l border-[#C79A3B]/30 pl-4">
               <button
+                type="button"
                 onClick={() => handleSeatCountChange(seatCount - 1)}
                 disabled={seatCount <= 1}
                 className="w-8 h-8 rounded-md bg-white text-[#5C1A1A] font-bold disabled:opacity-40 shadow-sm border border-[#C79A3B]/30 flex items-center justify-center text-base"
@@ -156,8 +201,9 @@ export const Step3SeatsPassengers: React.FC<Step3Props> = ({
               </span>
 
               <button
+                type="button"
                 onClick={() => handleSeatCountChange(seatCount + 1)}
-                disabled={seatCount >= maxSeats}
+                disabled={seatCount >= maxSeatsAllowed}
                 className="w-8 h-8 rounded-md bg-[#A6231A] text-white font-bold disabled:opacity-40 shadow-sm border border-[#C79A3B]/30 flex items-center justify-center text-base"
               >
                 +
@@ -165,6 +211,13 @@ export const Step3SeatsPassengers: React.FC<Step3Props> = ({
             </div>
           </div>
         </div>
+
+        {validationError && (
+          <div className="bg-red-50 border-2 border-red-500 text-red-800 p-3 rounded-xl text-xs font-bold flex items-center space-x-2 animate-shake">
+            <AlertCircle className="w-5 h-5 text-red-600 shrink-0" />
+            <span>{validationError}</span>
+          </div>
+        )}
 
         {/* Selected Seat Chips Bar */}
         <div className="space-y-2">

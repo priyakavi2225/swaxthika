@@ -40,14 +40,13 @@ BEGIN
     COALESCE(NEW.raw_user_meta_data->>'role', 'customer'),
     COALESCE((NEW.raw_user_meta_data->'saved_passengers')::jsonb, '[]'::jsonb)
   )
-  ON CONFLICT (id) DO UPDATE SET
-    email = EXCLUDED.email,
+  ON CONFLICT (email) DO UPDATE SET
+    id = EXCLUDED.id,
     full_name = COALESCE(EXCLUDED.full_name, public.user_profiles.full_name),
     phone = COALESCE(EXCLUDED.phone, public.user_profiles.phone),
     updated_at = now();
   RETURN NEW;
 EXCEPTION WHEN OTHERS THEN
-  -- Safeguard: ensure trigger exception never blocks auth.users user creation
   RETURN NEW;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
@@ -75,7 +74,7 @@ CREATE TABLE IF NOT EXISTS public.temples (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
--- 5. TRIPS TABLE
+-- 5. TRIPS TABLE (Max 25 Passengers Capacity per Bus)
 CREATE TABLE IF NOT EXISTS public.trips (
   id TEXT PRIMARY KEY,
   temple_id TEXT REFERENCES public.temples(id) ON DELETE SET NULL,
@@ -90,9 +89,9 @@ CREATE TABLE IF NOT EXISTS public.trips (
   return_time TEXT,
   pickup_points TEXT[] DEFAULT '{}'::text[],
   drop_points TEXT[] DEFAULT '{}'::text[],
-  vehicle_type TEXT DEFAULT 'Luxury AC Sleeper Coach',
-  capacity INTEGER DEFAULT 30,
-  available_seats INTEGER DEFAULT 30,
+  vehicle_type TEXT DEFAULT 'Luxury AC Volvo Coach',
+  capacity INTEGER DEFAULT 25,
+  available_seats INTEGER DEFAULT 25,
   crowd_level TEXT DEFAULT 'Low' CHECK (crowd_level IN ('Low', 'Medium', 'High')),
   description TEXT,
   darshan_closing_time TEXT,
@@ -101,6 +100,10 @@ CREATE TABLE IF NOT EXISTS public.trips (
   review_count INTEGER DEFAULT 1,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
+
+-- Enforce max 25 capacity default
+ALTER TABLE public.trips ALTER COLUMN capacity SET DEFAULT 25;
+UPDATE public.trips SET capacity = 25 WHERE capacity IS NULL OR capacity > 25;
 
 -- 6. POOJA SETS TABLE
 CREATE TABLE IF NOT EXISTS public.pooja_sets (
@@ -139,75 +142,94 @@ CREATE TABLE IF NOT EXISTS public.bookings (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
--- CRITICAL FIX: Ensure user_id column is present if public.bookings already existed previously
-ALTER TABLE public.bookings ADD COLUMN IF NOT EXISTS user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE;
-ALTER TABLE public.bookings ADD COLUMN IF NOT EXISTS trip_id TEXT REFERENCES public.trips(id) ON DELETE SET NULL;
-ALTER TABLE public.bookings ADD COLUMN IF NOT EXISTS passengers JSONB DEFAULT '[]'::jsonb;
-ALTER TABLE public.bookings ADD COLUMN IF NOT EXISTS selected_pooja_sets JSONB DEFAULT '[]'::jsonb;
-ALTER TABLE public.bookings ADD COLUMN IF NOT EXISTS seat_numbers TEXT[] DEFAULT '{}'::text[];
-
 -- ============================================================================
--- 8. ROW LEVEL SECURITY (RLS) POLICIES
+-- 8. POSTGRESQL TRIGGER FOR BUS SEAT CAPACITY LIMIT (MAX 25 PASSENGERS)
 -- ============================================================================
 
--- Enable RLS on all tables
-ALTER TABLE public.user_profiles ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.temples ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.trips ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.pooja_sets ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.bookings ENABLE ROW LEVEL SECURITY;
+CREATE OR REPLACE FUNCTION public.check_bus_capacity_and_update_seats()
+RETURNS TRIGGER AS $$
+DECLARE
+  v_trip_id TEXT;
+  v_total_booked INTEGER;
+  v_new_passengers_count INTEGER := 0;
+  v_max_capacity INTEGER := 25;
+BEGIN
+  v_trip_id := NEW.trip_id;
+  
+  IF TG_OP = 'INSERT' OR TG_OP = 'UPDATE' THEN
+    v_new_passengers_count := COALESCE(jsonb_array_length(NEW.passengers), 1);
+  END IF;
 
--- ----------------------------------------------------------------------------
--- POLICIES: user_profiles
--- ----------------------------------------------------------------------------
-DROP POLICY IF EXISTS "Users can view own profile" ON public.user_profiles;
-CREATE POLICY "Users can view own profile" ON public.user_profiles
-  FOR SELECT USING (auth.uid() = id);
+  -- Calculate total already booked passengers for this trip (excluding current booking if updating)
+  SELECT COALESCE(SUM(jsonb_array_length(passengers)), 0)
+  INTO v_total_booked
+  FROM public.bookings
+  WHERE trip_id = v_trip_id 
+    AND status != 'Cancelled'
+    AND (TG_OP = 'INSERT' OR id != NEW.id);
 
-DROP POLICY IF EXISTS "Users can update own profile" ON public.user_profiles;
-CREATE POLICY "Users can update own profile" ON public.user_profiles
-  FOR UPDATE USING (auth.uid() = id);
+  -- Check if total passengers exceed maximum bus capacity of 25
+  IF (v_total_booked + v_new_passengers_count) > v_max_capacity THEN
+    RAISE EXCEPTION 'Bus capacity limit exceeded! You are trying to book % seat(s), but only % balance seats are available in this bus (Max capacity: 25).', 
+      v_new_passengers_count, GREATEST(0, v_max_capacity - v_total_booked);
+  END IF;
 
-DROP POLICY IF EXISTS "Allow profile creation during signup" ON public.user_profiles;
-CREATE POLICY "Allow profile creation during signup" ON public.user_profiles
-  FOR INSERT WITH CHECK (true);
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
 
--- ----------------------------------------------------------------------------
--- POLICIES: temples, trips & pooja_sets (Public Read Access)
--- ----------------------------------------------------------------------------
-DROP POLICY IF EXISTS "Public read temples" ON public.temples;
-CREATE POLICY "Public read temples" ON public.temples FOR SELECT USING (true);
+-- Bind validation trigger to BEFORE INSERT OR UPDATE on bookings
+DROP TRIGGER IF EXISTS trg_check_bus_capacity ON public.bookings;
+CREATE TRIGGER trg_check_bus_capacity
+  BEFORE INSERT OR UPDATE ON public.bookings
+  FOR EACH ROW EXECUTE FUNCTION public.check_bus_capacity_and_update_seats();
 
-DROP POLICY IF EXISTS "Public read trips" ON public.trips;
-CREATE POLICY "Public read trips" ON public.trips FOR SELECT USING (true);
+-- Trigger to automatically recalculate and update available_seats on trips table
+CREATE OR REPLACE FUNCTION public.update_trip_available_seats()
+RETURNS TRIGGER AS $$
+DECLARE
+  v_target_trip_id TEXT;
+  v_total_booked INTEGER;
+BEGIN
+  v_target_trip_id := COALESCE(NEW.trip_id, OLD.trip_id);
 
-DROP POLICY IF EXISTS "Public read pooja_sets" ON public.pooja_sets;
-CREATE POLICY "Public read pooja_sets" ON public.pooja_sets FOR SELECT USING (true);
+  IF v_target_trip_id IS NOT NULL THEN
+    SELECT COALESCE(SUM(jsonb_array_length(passengers)), 0)
+    INTO v_total_booked
+    FROM public.bookings
+    WHERE trip_id = v_target_trip_id AND status != 'Cancelled';
 
-DROP POLICY IF EXISTS "Allow trips update" ON public.trips;
-CREATE POLICY "Allow trips update" ON public.trips FOR ALL USING (true);
+    UPDATE public.trips
+    SET available_seats = GREATEST(0, 25 - v_total_booked)
+    WHERE id = v_target_trip_id;
+  END IF;
+  
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
 
-DROP POLICY IF EXISTS "Allow pooja_sets update" ON public.pooja_sets;
-CREATE POLICY "Allow pooja_sets update" ON public.pooja_sets FOR ALL USING (true);
-
--- ----------------------------------------------------------------------------
--- POLICIES: bookings
--- ----------------------------------------------------------------------------
-DROP POLICY IF EXISTS "Users can insert bookings" ON public.bookings;
-CREATE POLICY "Users can insert bookings" ON public.bookings FOR INSERT WITH CHECK (true);
-
-DROP POLICY IF EXISTS "Users can select own bookings" ON public.bookings;
-CREATE POLICY "Users can select own bookings" ON public.bookings
-  FOR SELECT USING (auth.uid() = user_id OR user_id IS NULL);
-
-DROP POLICY IF EXISTS "Users can update own bookings" ON public.bookings;
-CREATE POLICY "Users can update own bookings" ON public.bookings
-  FOR UPDATE USING (auth.uid() = user_id OR user_id IS NULL);
+DROP TRIGGER IF EXISTS trg_update_trip_seats ON public.bookings;
+CREATE TRIGGER trg_update_trip_seats
+  AFTER INSERT OR UPDATE OR DELETE ON public.bookings
+  FOR EACH ROW EXECUTE FUNCTION public.update_trip_available_seats();
 
 -- ============================================================================
--- 9. PERFORMANCE INDEXES
+-- 9. ONE-TIME SYNC ALL USERS
 -- ============================================================================
-CREATE INDEX IF NOT EXISTS idx_user_profiles_email ON public.user_profiles(email);
-CREATE INDEX IF NOT EXISTS idx_bookings_user_id ON public.bookings(user_id);
-CREATE INDEX IF NOT EXISTS idx_bookings_trip_id ON public.bookings(trip_id);
-CREATE INDEX IF NOT EXISTS idx_trips_crowd_level ON public.trips(crowd_level);
+UPDATE public.user_profiles up
+SET id = au.id,
+    full_name = COALESCE(up.full_name, au.raw_user_meta_data->>'full_name', au.raw_user_meta_data->>'name', split_part(au.email, '@', 1))
+FROM auth.users au
+WHERE up.email = au.email;
+
+INSERT INTO public.user_profiles (id, email, full_name, role, saved_passengers)
+SELECT 
+  au.id, 
+  au.email, 
+  COALESCE(au.raw_user_meta_data->>'full_name', au.raw_user_meta_data->>'name', split_part(au.email, '@', 1)),
+  'customer',
+  '[]'::jsonb
+FROM auth.users au
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.user_profiles up WHERE up.email = au.email OR up.id = au.id
+);

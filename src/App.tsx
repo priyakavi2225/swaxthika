@@ -22,7 +22,6 @@ import { UserProfileModal } from './components/UserProfileModal';
 import { BusTrackerModal } from './components/BusTrackerModal';
 import { AboutUs } from './components/AboutUs';
 import { ContactUs } from './components/ContactUs';
-import { DarshanamFestivals } from './components/DarshanamFestivals';
 import { CustomerAuthModal } from './components/CustomerAuthModal';
 import { AdminLoginModal } from './components/AdminLoginModal';
 
@@ -103,10 +102,9 @@ export default function App() {
   });
   const [selectedPickup, setSelectedPickup] = useState<string>('');
   const [selectedDrop, setSelectedDrop] = useState<string>('');
-  const [seatCount, setSeatCount] = useState<number>(2);
+  const [seatCount, setSeatCount] = useState<number>(1);
   const [passengers, setPassengers] = useState<Passenger[]>([
-    { name: 'Ramesh Kumar', age: 48, gender: 'Male', phone: '9876543210', emergencyContact: '9876543211', aadharNumber: '4839 2019 4832' },
-    { name: 'Lakshmi Ramesh', age: 44, gender: 'Female', phone: '9876543211', emergencyContact: '9876543210', aadharNumber: '9201 4832 1029' }
+    { name: '', age: 30, gender: 'Male', phone: '', emergencyContact: '', aadharNumber: '' }
   ]);
   const [selectedPoojaSets, setSelectedPoojaSets] = useState<SelectedPoojaItem[]>([
     { poojaId: 'pooja-1', title: 'Archana Special Pooja Kit', quantity: 1, price: 251 }
@@ -114,6 +112,21 @@ export default function App() {
 
   // FAQ open accordion state
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+
+  // Dynamically update document title for active page
+  useEffect(() => {
+    const titles: Record<string, string> = {
+      home: "Swaxthika Travel | South India's #1 Devotional Day Trip Platform",
+      temples: "Sacred Temples Directory | Swaxthika Travel",
+      trips: "Devotional Day Trips & Packages | Swaxthika Travel",
+      'pooja-sets': "Pooja Sets & Prasadam Shop | Swaxthika Travel",
+      'my-bookings': "My Bookings & E-Tickets | Swaxthika Travel",
+      about: "About Us & Sacred Heritage | Swaxthika Travel",
+      contact: "Contact Us & Support | Swaxthika Travel",
+      console: "Operations Console | Swaxthika Travel"
+    };
+    document.title = titles[currentTab] || "Swaxthika Travel";
+  }, [currentTab]);
 
   // Listen for Supabase Auth state changes (e.g. Google OAuth redirect return)
   useEffect(() => {
@@ -156,6 +169,27 @@ export default function App() {
       authListener?.subscription.unsubscribe();
     };
   }, []);
+
+  // Auto-sync Devotee #1 with logged-in user's onboarding profile
+  useEffect(() => {
+    if (user && user.name) {
+      setPassengers((prev) => {
+        const updated = [...prev];
+        const primarySaved = user.savedPassengers?.[0];
+        if (!updated[0] || !updated[0].name.trim()) {
+          updated[0] = {
+            name: user.name || primarySaved?.name || '',
+            age: primarySaved?.age || 30,
+            gender: primarySaved?.gender || 'Male',
+            phone: user.phone || primarySaved?.phone || '',
+            emergencyContact: primarySaved?.emergencyContact || '',
+            aadharNumber: primarySaved?.aadharNumber || ''
+          };
+        }
+        return updated;
+      });
+    }
+  }, [user]);
 
   // Strict Route Guard: Auto-redirect unauthorized users to /console
   useEffect(() => {
@@ -483,11 +517,13 @@ export default function App() {
     if (numPassengers > 0) {
       setSeatCount(numPassengers);
       setPassengers(
-        Array.from({ length: numPassengers }, (_, i) => ({
-          name: i === 0 ? 'Ramesh Kumar' : i === 1 ? 'Lakshmi Ramesh' : '',
-          age: 35,
+        Array.from({ length: numPassengers }, () => ({
+          name: '',
+          age: 30,
           gender: 'Male',
-          phone: '9876543210'
+          phone: '',
+          emergencyContact: '',
+          aadharNumber: ''
         }))
       );
     }
@@ -916,38 +952,6 @@ export default function App() {
                 onCancelBooking={handleCancelBooking}
                 onTrackBus={(b) => setTrackingBooking(b)}
                 openBookingFlow={startBookingFlow}
-              />
-            )}
-
-            {/* DHARISANAM TAB */}
-            {currentTab === 'dharisanam' && (
-              <DarshanamFestivals 
-                temples={temples} 
-                openBookingFlow={startBookingFlow} 
-                onBookDarshan={(details, temple) => {
-                  const newBooking: Booking = {
-                    id: `darshan-${Date.now()}`,
-                    tripId: `darshan-${temple.id}`,
-                    templeName: temple.name,
-                    city: temple.city,
-                    travelDate: details.date,
-                    pickupPoint: 'Temple Entrance',
-                    passengers: Array(details.devotees).fill({ name: 'Devotee', age: 30, gender: 'Other', phone: '' }),
-                    selectedPoojaSets: [{ poojaId: 'slot', title: details.slot, quantity: 1, price: 50 }],
-                    seatNumbers: [],
-                    pricing: { seatTotal: 0, poojaTotal: 50, serviceFee: 10, gst: 0, grandTotal: 60 },
-                    paymentStatus: 'Paid',
-                    paymentMethod: 'UPI',
-                    bookingDate: new Date().toISOString(),
-                    qrCode: 'darshan-qr',
-                    status: 'Upcoming',
-                    busNumber: 'N/A',
-                    driverName: 'N/A',
-                    driverPhone: 'N/A'
-                  };
-                  handlePaymentComplete(newBooking);
-                  alert(`Successfully booked Darshanam slot for ${details.devotees} devotee(s) on ${details.date} at ${details.slot}!`);
-                }}
               />
             )}
 

@@ -100,7 +100,7 @@ export const Step2TripDetails: React.FC<Step2Props> = ({
               <span className="text-[10px] text-[#6E655D] uppercase font-bold block">Capacity & Seats</span>
               <p className="font-bold text-[#3B2A22] flex items-center space-x-1.5">
                 <Users className="w-4 h-4 text-[#A6231A]" />
-                <span>{trip.capacity || 40} Total ({trip.availableSeats ?? 40} Available)</span>
+                <span>{trip.capacity || 25} Total ({trip.availableSeats ?? 25} Available)</span>
               </p>
             </div>
 
