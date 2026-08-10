@@ -26,7 +26,7 @@ import { CustomerAuthModal } from './components/CustomerAuthModal';
 import { AdminLoginModal } from './components/AdminLoginModal';
 
 // Icons
-import { Sparkles, Star, ShieldCheck, Heart, Clock, ChevronRight, ChevronLeft, MapPin, Users, HelpCircle, ChevronDown, CheckCircle2, MessageSquare, Compass, X } from 'lucide-react';
+import { Sparkles, Star, ShieldCheck, Heart, Clock, ChevronRight, ChevronLeft, MapPin, Users, HelpCircle, ChevronDown, CheckCircle2, MessageSquare, Compass, X, BookOpen, Ticket } from 'lucide-react';
 
 const TESTIMONIALS = [
   {
@@ -114,7 +114,7 @@ export default function App() {
   const [selectedDrop, setSelectedDrop] = useState<string>('');
   const [seatCount, setSeatCount] = useState<number>(1);
   const [passengers, setPassengers] = useState<Passenger[]>([
-    { name: '', age: 30, gender: 'Male', phone: '', emergencyContact: '', aadharNumber: '' }
+    { name: '', age: '' as any, gender: '' as any, phone: '', emergencyContact: '', aadharNumber: '' }
   ]);
   const [selectedPoojaSets, setSelectedPoojaSets] = useState<SelectedPoojaItem[]>([
     { poojaId: 'pooja-1', title: 'Archana Special Pooja Kit', quantity: 1, price: 251 }
@@ -172,41 +172,65 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // Listen for Supabase Auth state changes (e.g. Google OAuth redirect return)
+  // Listen for Supabase Auth state changes & restore user profile on page refresh
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session?.user) {
-        const loggedUser: UserProfile = {
-          id: session.user.id,
-          name: session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'Devotee',
-          email: session.user.email || '',
-          phone: session.user.user_metadata?.phone || '',
-          role: session.user.user_metadata?.role || 'customer',
-          savedPassengers: [],
-          wishlist: []
-        };
-        setUser(loggedUser);
-        localStorage.setItem('swaxthika_current_user', JSON.stringify(loggedUser));
-        if (window.location.search.includes('error') || window.location.hash.includes('access_token')) {
-          window.history.replaceState({}, '', window.location.pathname);
+    async function restoreUserProfile(session: any) {
+      if (!session?.user) return;
+
+      // Check existing localStorage user profile first
+      let currentLocal: UserProfile | null = null;
+      try {
+        const saved = localStorage.getItem('swaxthika_current_user');
+        if (saved) currentLocal = JSON.parse(saved);
+      } catch (e) {}
+
+      // Query database user_profiles table for full_name and savedPassengers
+      let dbName = '';
+      let dbPhone = '';
+      let dbPassengers: any[] = [];
+
+      try {
+        const { data: dbProfile } = await supabase
+          .from('user_profiles')
+          .select('*')
+          .eq('email', session.user.email)
+          .maybeSingle();
+
+        if (dbProfile) {
+          dbName = dbProfile.full_name || dbProfile.name || '';
+          dbPhone = dbProfile.phone || '';
+          dbPassengers = dbProfile.saved_passengers || dbProfile.savedPassengers || [];
         }
+      } catch (err) {}
+
+      const finalName = dbName || currentLocal?.name || session.user.user_metadata?.full_name || 'Devotee';
+      const finalPhone = dbPhone || currentLocal?.phone || session.user.user_metadata?.phone || '';
+      const finalPassengers = dbPassengers.length ? dbPassengers : (currentLocal?.savedPassengers || []);
+
+      const loggedUser: UserProfile = {
+        id: session.user.id,
+        name: finalName,
+        email: session.user.email || '',
+        phone: finalPhone,
+        role: session.user.user_metadata?.role || currentLocal?.role || 'customer',
+        savedPassengers: finalPassengers,
+        wishlist: currentLocal?.wishlist || []
+      };
+
+      setUser(loggedUser);
+      localStorage.setItem('swaxthika_current_user', JSON.stringify(loggedUser));
+
+      if (window.location.search.includes('error') || window.location.hash.includes('access_token')) {
+        window.history.replaceState({}, '', window.location.pathname);
       }
+    }
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) restoreUserProfile(session);
     });
 
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session?.user) {
-        const loggedUser: UserProfile = {
-          id: session.user.id,
-          name: session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'Devotee',
-          email: session.user.email || '',
-          phone: session.user.user_metadata?.phone || '',
-          role: session.user.user_metadata?.role || 'customer',
-          savedPassengers: [],
-          wishlist: []
-        };
-        setUser(loggedUser);
-        localStorage.setItem('swaxthika_current_user', JSON.stringify(loggedUser));
-      }
+      if (session) restoreUserProfile(session);
     });
 
     return () => {
@@ -223,8 +247,8 @@ export default function App() {
         if (!updated[0] || !updated[0].name.trim()) {
           updated[0] = {
             name: user.name || primarySaved?.name || '',
-            age: primarySaved?.age || 30,
-            gender: primarySaved?.gender || 'Male',
+            age: primarySaved?.age || ('' as any),
+            gender: primarySaved?.gender || ('' as any),
             phone: user.phone || primarySaved?.phone || '',
             emergencyContact: primarySaved?.emergencyContact || '',
             aadharNumber: primarySaved?.aadharNumber || ''
@@ -958,6 +982,101 @@ export default function App() {
                       >
                         View Full Temple History
                       </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* SACRED DHARISANAM TIMINGS & VIP PASS TAB */}
+            {currentTab === 'dharisanam' && (
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fadeIn">
+                {/* Page Header */}
+                <div className="text-center max-w-3xl mx-auto space-y-3">
+                  <span className="bg-[#A6231A] text-white text-[11px] font-extrabold px-3.5 py-1 rounded-full uppercase tracking-wider border border-[#C79A3B]/40 shadow-sm inline-flex items-center space-x-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-[#C79A3B]" />
+                    <span>Divine Queue & Seva Timings</span>
+                  </span>
+
+                  <h1 className="font-heading font-extrabold text-3xl sm:text-5xl text-[#5C1A1A]">
+                    Sacred Temple Dharisanam Timings & VIP Passes
+                  </h1>
+
+                  <p className="text-xs sm:text-sm text-[#6E655D] leading-relaxed font-medium">
+                    Official daily queue schedules, Suprabhata Seva hours, Special VIP Darshanam slots, and temple dress code guidelines for South India's divine shrines.
+                  </p>
+                </div>
+
+                {/* Temple Dharisanam Cards Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {temples.map((temple) => (
+                    <div key={temple.id} className="bg-white rounded-3xl border-2 border-[#C79A3B]/40 shadow-lg overflow-hidden flex flex-col justify-between hover:border-[#C79A3B] transition-all">
+                      
+                      {/* Card Banner Image */}
+                      <div className="h-48 relative overflow-hidden">
+                        <img src={temple.bannerImage} alt={temple.name} className="w-full h-full object-cover" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+                        <div className="absolute bottom-4 left-4 text-white space-y-0.5">
+                          <span className="text-[10px] text-[#C79A3B] font-bold uppercase tracking-wider">{temple.city}, {temple.state}</span>
+                          <h3 className="font-heading font-extrabold text-xl text-white">{temple.name}</h3>
+                        </div>
+                        <span className="absolute top-4 right-4 bg-[#5C1A1A] text-[#C79A3B] font-extrabold text-xs px-3 py-1 rounded-full border border-[#C79A3B]/50 shadow-md">
+                          ★ {temple.rating} / 5.0
+                        </span>
+                      </div>
+
+                      {/* Darshanam Slots Table */}
+                      <div className="p-5 space-y-4 text-xs">
+                        <div className="space-y-2">
+                          <h4 className="font-heading font-bold text-sm text-[#5C1A1A] flex items-center space-x-1.5 border-b border-[#C79A3B]/20 pb-2">
+                            <Clock className="w-4 h-4 text-[#A6231A]" />
+                            <span>Daily Darshanam & Pooja Timings</span>
+                          </h4>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                            {temple.poojaTimings.map((pt, idx) => (
+                              <div key={idx} className="bg-[#FBF4E7] p-2.5 rounded-xl border border-[#C79A3B]/30 flex flex-col justify-center">
+                                <span className="font-bold text-[#5C1A1A] text-[11px]">{pt.name}</span>
+                                <span className="text-[11px] text-[#A6231A] font-extrabold mt-0.5">{pt.time}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Dress Code Note */}
+                        <div className="bg-[#5C1A1A]/5 border border-[#C79A3B]/30 rounded-xl p-3 flex items-start space-x-2 text-[11px] text-[#5C1A1A]">
+                          <ShieldCheck className="w-4 h-4 text-[#A6231A] shrink-0 mt-0.5" />
+                          <div>
+                            <span className="font-bold block">Temple Dress Code:</span>
+                            <span className="text-[#6E655D]">{temple.dressCode}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Action Buttons */}
+                      <div className="p-4 bg-[#FBF4E7]/50 border-t border-[#C79A3B]/20 flex flex-col sm:flex-row gap-2">
+                        <button
+                          onClick={() => {
+                            setSelectedTempleDetail(temple);
+                          }}
+                          className="flex-1 sacred-btn bg-white hover:bg-[#FBF4E7] text-[#5C1A1A] py-2.5 rounded-xl font-extrabold text-xs border border-[#C79A3B]/40 shadow-sm flex items-center justify-center space-x-1"
+                        >
+                          <BookOpen className="w-3.5 h-3.5 text-[#A6231A]" />
+                          <span>Full Schedule & History</span>
+                        </button>
+
+                        <button
+                          onClick={() => {
+                            const targetTrip = trips.find(t => t.templeName.toLowerCase().includes(temple.name.split(' ')[0].toLowerCase())) || trips[0];
+                            startBookingFlow(targetTrip?.id);
+                          }}
+                          className="flex-1 sacred-btn bg-[#A6231A] hover:bg-[#801B14] text-white py-2.5 rounded-xl font-extrabold text-xs border border-[#C79A3B] shadow-md flex items-center justify-center space-x-1"
+                        >
+                          <Ticket className="w-3.5 h-3.5 text-[#C79A3B]" />
+                          <span>Book VIP Darshanam Trip</span>
+                        </button>
+                      </div>
+
                     </div>
                   ))}
                 </div>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { TempleTrip, Booking, PoojaSet, CrowdLevel, UserProfile } from '../types';
+import { TempleTrip, Booking, PoojaSet, CrowdLevel, UserProfile, Passenger } from '../types';
 import { 
   updateTripCrowdLevelInSupabase, 
   upsertTripInSupabase, 
@@ -10,7 +10,8 @@ import {
 } from '../lib/supabase';
 import { 
   ShieldCheck, Plus, Edit, Trash2, Bus, Users, DollarSign, Calendar, AlertCircle, 
-  Search, Save, CheckCircle2, Navigation, RefreshCw, Star, Package, UserCheck 
+  Search, Save, CheckCircle2, Navigation, RefreshCw, Star, Package, UserCheck,
+  Store, Printer, CreditCard, QrCode, PhoneCall, Check, X
 } from 'lucide-react';
 
 interface AdminDashboardProps {
@@ -36,13 +37,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [showNewPoojaModal, setShowNewPoojaModal] = useState(false);
   const [editingPooja, setEditingPooja] = useState<PoojaSet | null>(null);
 
+  // Offline Counter / Walk-in / Phone Booking State
+  const [showOfflineBookingModal, setShowOfflineBookingModal] = useState(false);
+  const [printedBookingPass, setPrintedBookingPass] = useState<Booking | null>(null);
+
   // Customer Profiles loaded from Supabase for Admin view
   const [customerProfiles, setCustomerProfiles] = useState<UserProfile[]>([]);
   const [loadingProfiles, setLoadingProfiles] = useState(false);
 
   // Calculate KPIs
-  const totalRevenue = bookings.reduce((sum, b) => sum + (b.paymentStatus === 'Paid' ? b.pricing.grandTotal : 0), 0);
-  const totalDevotees = bookings.reduce((sum, b) => sum + b.passengers.length, 0);
+  const totalRevenue = bookings.reduce((sum, b) => sum + (b.paymentStatus === 'Paid' ? b.pricing?.grandTotal || 0 : 0), 0);
+  const totalDevotees = bookings.reduce((sum, b) => sum + (b.passengers?.length || 0), 0);
   const activeTripsCount = trips.length;
 
   // Load customer profiles when Profiles tab is selected
@@ -121,21 +126,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <span>Admin Management Console</span>
           </h1>
           <p className="text-xs text-[#FBF4E7]/80 mt-2 max-w-lg">
-            Real-time control panel for live crowd alert indicators, trip packages, devotee onboarding profiles, and Pooja kits synced to Supabase.
+            Real-time control panel for offline walk-in bookings, live crowd alert indicators, trip packages, devotee onboarding profiles, and Pooja kits.
           </p>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap justify-center gap-2">
+          <button
+            onClick={() => setShowOfflineBookingModal(true)}
+            className="sacred-btn bg-[#3E7B4F] hover:bg-[#2E5E3B] text-white px-4 py-2.5 rounded-xl text-xs font-bold border border-[#C79A3B]/40 flex items-center justify-center space-x-1.5 shadow-md"
+          >
+            <Store className="w-4 h-4 text-[#C79A3B]" />
+            <span>+ Offline / Walk-In Counter Booking</span>
+          </button>
+
           <button
             onClick={() => setShowNewTripModal(true)}
-            className="sacred-btn bg-[#A6231A] hover:bg-[#801B14] text-white px-4 py-2 rounded-xl text-xs font-bold border border-[#C79A3B]/40 flex items-center justify-center space-x-1 shadow-md"
+            className="sacred-btn bg-[#A6231A] hover:bg-[#801B14] text-white px-4 py-2.5 rounded-xl text-xs font-bold border border-[#C79A3B]/40 flex items-center justify-center space-x-1.5 shadow-md"
           >
             <Plus className="w-4 h-4 text-[#C79A3B]" />
             <span>Add Day Trip Package</span>
           </button>
+          
           <button
             onClick={() => setShowNewPoojaModal(true)}
-            className="sacred-btn bg-[#3B2A22] hover:bg-[#2A1E18] text-[#FBF4E7] px-4 py-2 rounded-xl text-xs font-bold border border-[#C79A3B]/40 flex items-center justify-center space-x-1 shadow-md"
+            className="sacred-btn bg-[#3B2A22] hover:bg-[#2A1E18] text-[#FBF4E7] px-4 py-2.5 rounded-xl text-xs font-bold border border-[#C79A3B]/40 flex items-center justify-center space-x-1.5 shadow-md"
           >
             <Package className="w-4 h-4 text-[#C79A3B]" />
             <span>Add Pooja Kit</span>
@@ -170,7 +184,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <div className="bg-white p-5 rounded-xl border border-[#C79A3B]/30 shadow-sm space-y-1">
               <span className="text-[10px] text-[#6E655D] font-bold uppercase block">Total Booking Revenue</span>
               <p className="font-heading font-extrabold text-2xl text-[#A6231A]">₹{totalRevenue.toLocaleString()}</p>
-              <span className="text-[11px] text-[#3E7B4F] font-bold">100% Paid Online</span>
+              <span className="text-[11px] text-[#3E7B4F] font-bold">Online & Counter Payments</span>
             </div>
 
             <div className="bg-white p-5 rounded-xl border border-[#C79A3B]/30 shadow-sm space-y-1">
@@ -188,7 +202,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <div className="bg-white p-5 rounded-xl border border-[#C79A3B]/30 shadow-sm space-y-1">
               <span className="text-[10px] text-[#6E655D] font-bold uppercase block">Total Bookings Recorded</span>
               <p className="font-heading font-extrabold text-2xl text-[#A6231A]">{bookings.length}</p>
-              <span className="text-[11px] text-[#6E655D] font-bold">Instant Confirmation</span>
+              <span className="text-[11px] text-[#6E655D] font-bold">Online & Walk-In Counter</span>
             </div>
 
           </div>
@@ -299,7 +313,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* Bookings Management Tab */}
       {activeTab === 'Bookings' && (
         <div className="bg-white p-5 rounded-xl border border-[#C79A3B]/30 shadow-sm space-y-4">
-          <h3 className="font-heading font-bold text-base text-[#5C1A1A]">Devotee Bookings & Aadhar Verification</h3>
+          <div className="flex justify-between items-center border-b border-[#C79A3B]/20 pb-3">
+            <div>
+              <h3 className="font-heading font-bold text-base text-[#5C1A1A]">Devotee Bookings (Online & Offline Counter)</h3>
+              <p className="text-xs text-[#6E655D]">Manage verified online & offline walk-in bookings with instant ticket printing.</p>
+            </div>
+            
+            <button
+              onClick={() => setShowOfflineBookingModal(true)}
+              className="bg-[#3E7B4F] hover:bg-[#2E5E3B] text-white px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1.5 shadow-sm"
+            >
+              <Store className="w-4 h-4 text-[#C79A3B]" />
+              <span>+ Add Offline Counter Booking</span>
+            </button>
+          </div>
           
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
@@ -308,16 +335,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <th className="p-3">Booking ID</th>
                   <th className="p-3">Devotee Name & Phone</th>
                   <th className="p-3">Temple & Date</th>
-                  <th className="p-3">Seats</th>
+                  <th className="p-3">Seats / Channel</th>
                   <th className="p-3">Amount</th>
-                  <th className="p-3">Aadhar Verified</th>
                   <th className="p-3">Status</th>
+                  <th className="p-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {bookings.map((b) => (
                   <tr key={b.id} className="hover:bg-gray-50">
-                    <td className="p-3 font-mono font-bold text-[#A6231A]">{b.id}</td>
+                    <td className="p-3 font-mono font-bold text-[#A6231A]">
+                      {b.id}
+                      {b.id.includes('COUNTER') || b.id.includes('OFFLINE') ? (
+                        <span className="block text-[9px] bg-[#C79A3B]/20 text-[#5C1A1A] font-bold px-1.5 py-0.2 rounded w-fit mt-0.5">
+                          Walk-In Counter
+                        </span>
+                      ) : (
+                        <span className="block text-[9px] bg-blue-100 text-blue-800 font-bold px-1.5 py-0.2 rounded w-fit mt-0.5">
+                          Online Web
+                        </span>
+                      )}
+                    </td>
                     <td className="p-3">
                       <p className="font-bold text-[#3B2A22]">{b.passengers[0]?.name || 'Devotee'}</p>
                       <p className="text-[10px] text-[#6E655D]">{b.passengers[0]?.phone}</p>
@@ -337,17 +375,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </td>
                     <td className="p-3 font-bold text-[#A6231A]">₹{b.pricing?.grandTotal || 0}</td>
                     <td className="p-3">
-                      <span className="text-[#3E7B4F] font-bold flex items-center space-x-1 text-[11px]">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        <span>Aadhar Verified</span>
-                      </span>
-                    </td>
-                    <td className="p-3">
                       <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                         b.status === 'Upcoming' ? 'bg-[#3E7B4F] text-white' : 'bg-gray-200 text-[#3B2A22]'
                       }`}>
                         {b.status}
                       </span>
+                    </td>
+                    <td className="p-3 text-right">
+                      <button
+                        onClick={() => setPrintedBookingPass(b)}
+                        className="bg-[#5C1A1A] text-white px-2.5 py-1 rounded text-[10px] font-bold hover:bg-[#801B14] flex items-center space-x-1 ml-auto"
+                      >
+                        <Printer className="w-3 h-3 text-[#C79A3B]" />
+                        <span>Print Pass</span>
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -357,7 +398,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       )}
 
-      {/* Pooja Sets Management Tab (FIXED BLANK SCREEN BUG) */}
+      {/* Pooja Sets Management Tab */}
       {activeTab === 'Pooja' && (
         <div className="bg-white p-5 rounded-xl border border-[#C79A3B]/30 shadow-sm space-y-4">
           <div className="flex justify-between items-center border-b border-[#C79A3B]/20 pb-3">
@@ -509,6 +550,31 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             ))}
           </div>
         </div>
+      )}
+
+      {/* OFFLINE COUNTER / WALK-IN BOOKING MODAL */}
+      {showOfflineBookingModal && (
+        <OfflineBookingFormModal
+          trips={trips}
+          onClose={() => setShowOfflineBookingModal(false)}
+          onSuccess={(newBooking, updatedTrip) => {
+            // Update trips state
+            setTrips((prev) => prev.map((t) => (t.id === updatedTrip.id ? updatedTrip : t)));
+            // Update bookings state
+            setBookings((prev) => [newBooking, ...prev]);
+            // Close modal & open print pass modal
+            setShowOfflineBookingModal(false);
+            setPrintedBookingPass(newBooking);
+          }}
+        />
+      )}
+
+      {/* PRINTABLE PASS MODAL */}
+      {printedBookingPass && (
+        <PrintableTicketModal
+          booking={printedBookingPass}
+          onClose={() => setPrintedBookingPass(null)}
+        />
       )}
 
       {/* Edit Trip Modal */}
@@ -835,6 +901,505 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       )}
 
+    </div>
+  );
+};
+
+// --- SUB-COMPONENT 1: OFFLINE WALK-IN COUNTER BOOKING FORM MODAL ---
+interface OfflineModalProps {
+  trips: TempleTrip[];
+  onClose: () => void;
+  onSuccess: (newBooking: Booking, updatedTrip: TempleTrip) => void;
+}
+
+const OfflineBookingFormModal: React.FC<OfflineModalProps> = ({ trips, onClose, onSuccess }) => {
+  const [selectedTripId, setSelectedTripId] = useState<string>(trips[0]?.id || '');
+  const [seatCount, setSeatCount] = useState<number>(1);
+  const [travelDate, setTravelDate] = useState<string>(() => {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    return tomorrow.toISOString().split('T')[0];
+  });
+  const [pickupPoint, setPickupPoint] = useState<string>('');
+  const [paymentChannel, setPaymentChannel] = useState<'Cash' | 'UPI' | 'POS Card' | 'Bank Transfer'>('Cash');
+  const [passengers, setPassengers] = useState<Passenger[]>([
+    { name: '', age: '' as any, gender: '' as any, phone: '', emergencyContact: '', aadharNumber: '' }
+  ]);
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+
+  const selectedTrip = trips.find((t) => t.id === selectedTripId) || trips[0];
+
+  useEffect(() => {
+    if (selectedTrip) {
+      setPickupPoint(selectedTrip.pickupPoints?.[0] || 'Main Counter Station');
+    }
+  }, [selectedTripId]);
+
+  const handleSeatCountChange = (count: number) => {
+    if (count < 1) return;
+    if (selectedTrip && count > selectedTrip.availableSeats) {
+      setErrorMsg(`Only ${selectedTrip.availableSeats} available seat(s) remaining for this trip!`);
+      return;
+    }
+    setErrorMsg('');
+    setSeatCount(count);
+
+    if (count > passengers.length) {
+      const added: Passenger[] = Array.from({ length: count - passengers.length }, (_, idx) => ({
+        name: `Devotee ${passengers.length + idx + 1}`,
+        age: '' as any,
+        gender: '' as any,
+        phone: passengers[0]?.phone || '',
+        emergencyContact: '',
+        aadharNumber: ''
+      }));
+      setPassengers([...passengers, ...added]);
+    } else if (count < passengers.length) {
+      setPassengers(passengers.slice(0, count));
+    }
+  };
+
+  const handlePassengerChange = (index: number, field: keyof Passenger, value: any) => {
+    const updated = [...passengers];
+    updated[index] = { ...updated[index], [field]: value };
+    setPassengers(updated);
+  };
+
+  const handleSubmitOfflineBooking = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedTrip) {
+      setErrorMsg('Please select a temple trip package.');
+      return;
+    }
+    const lead = passengers[0];
+    if (!lead || !lead.name.trim()) {
+      setErrorMsg('Please enter primary devotee name.');
+      return;
+    }
+    if (!lead.phone.trim() || lead.phone.trim().length < 10) {
+      setErrorMsg('Please enter a valid 10-digit mobile number for devotee.');
+      return;
+    }
+
+    setLoading(true);
+    setErrorMsg('');
+
+    try {
+      const pricePerSeat = selectedTrip.pricePerSeat;
+      const seatTotal = pricePerSeat * seatCount;
+      const poojaTotal = 0;
+      const serviceFee = 0;
+      const gst = Math.round(seatTotal * 0.05);
+      const grandTotal = seatTotal + gst;
+
+      // Allocate seat numbers
+      const seatNumbers = Array.from({ length: seatCount }, (_, i) => `Seat ${(i + 1).toString().padStart(2, '0')}${i % 2 === 0 ? 'A' : 'B'}`);
+
+      const bookingId = `SWX-COUNTER-${Math.floor(1000 + Math.random() * 9000)}`;
+      const qrCode = `SWX-VIP-${Math.floor(100000 + Math.random() * 900000)}`;
+
+      const sanitizedPassengers = passengers.map((p, idx) => ({
+        name: p.name.trim() || `Devotee ${idx + 1}`,
+        age: p.age ? Number(p.age) : 30,
+        gender: (p.gender as any) || 'Male',
+        phone: p.phone.trim() || lead.phone.trim(),
+        emergencyContact: p.emergencyContact || '',
+        aadharNumber: p.aadharNumber || ''
+      }));
+
+      const newBooking: Booking = {
+        id: bookingId,
+        tripId: selectedTrip.id,
+        templeName: selectedTrip.templeName,
+        city: selectedTrip.city,
+        travelDate: travelDate,
+        pickupPoint: pickupPoint,
+        seatNumbers: seatNumbers,
+        passengers: sanitizedPassengers,
+        selectedPoojaSets: [],
+        status: 'Upcoming',
+        paymentStatus: 'Paid',
+        paymentMethod: `Offline (${paymentChannel})`,
+        bookingDate: new Date().toISOString().split('T')[0],
+        pricing: {
+          seatTotal,
+          poojaTotal,
+          serviceFee,
+          gst,
+          grandTotal
+        },
+        qrCode: qrCode,
+        driverName: 'Captain Murugan',
+        driverPhone: '+91 94440 12345',
+        busNumber: 'TN 01 AK 7788',
+        busLocation: {
+          currentLocation: 'Swaxthika Counter Office Boarding Hub',
+          nextStop: pickupPoint,
+          etaMinutes: 15,
+          speedKm: 45,
+          lastUpdated: 'Just now'
+        }
+      };
+
+      // 1. Update trip available seats in database
+      const updatedAvailable = Math.max(0, selectedTrip.availableSeats - seatCount);
+      const updatedTrip: TempleTrip = { ...selectedTrip, availableSeats: updatedAvailable };
+
+      await upsertTripInSupabase(updatedTrip);
+
+      // 2. Persist offline booking into Supabase bookings table
+      const rowToInsert = {
+        id: newBooking.id,
+        trip_id: newBooking.tripId,
+        temple_name: newBooking.templeName,
+        city: newBooking.city,
+        travel_date: newBooking.travelDate,
+        pickup_point: newBooking.pickupPoint,
+        seat_numbers: newBooking.seatNumbers,
+        passengers: newBooking.passengers,
+        status: newBooking.status,
+        payment_status: newBooking.paymentStatus,
+        pricing: newBooking.pricing,
+        qr_code: newBooking.qrCode
+      };
+
+      const { error: bookingErr } = await supabase.from('bookings').upsert(rowToInsert);
+      if (bookingErr) {
+        console.warn('Supabase booking upsert notice:', bookingErr.message);
+      }
+
+      onSuccess(newBooking, updatedTrip);
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Failed to create counter booking.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+      <div className="bg-[#FBF4E7] text-[#3B2A22] w-full max-w-2xl rounded-3xl border-2 border-[#C79A3B] shadow-2xl overflow-hidden relative my-auto animate-fadeIn">
+        
+        {/* Header */}
+        <div className="bg-[#5C1A1A] text-white p-5 flex items-center justify-between border-b border-[#C79A3B]/40">
+          <div className="flex items-center space-x-2">
+            <Store className="w-6 h-6 text-[#C79A3B]" />
+            <div>
+              <h3 className="font-heading font-extrabold text-lg text-[#FBF4E7]">Offline / Walk-In Counter Booking</h3>
+              <p className="text-xs text-[#C79A3B] font-bold">Direct office counter or phone booking ticket generation</p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="text-[#FBF4E7]/70 hover:text-white bg-black/30 p-2 rounded-full border border-[#C79A3B]/30"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Form Body */}
+        <form onSubmit={handleSubmitOfflineBooking} className="p-6 space-y-5 text-xs max-h-[80vh] overflow-y-auto">
+          
+          {errorMsg && (
+            <div className="bg-red-100 border border-red-400 text-red-700 p-3 rounded-xl font-bold">
+              {errorMsg}
+            </div>
+          )}
+
+          {/* Select Trip Package */}
+          <div className="space-y-1">
+            <label className="block font-bold text-[#5C1A1A] uppercase tracking-wider text-[10px]">
+              Select Temple Trip Package <span className="text-[#A6231A]">*</span>
+            </label>
+            <select
+              value={selectedTripId}
+              onChange={(e) => setSelectedTripId(e.target.value)}
+              className="w-full bg-white p-3 rounded-xl border border-[#C79A3B]/40 font-bold text-sm text-[#3B2A22]"
+            >
+              {trips.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.templeName} ({t.city}) — ₹{t.pricePerSeat} / seat [{t.availableSeats} balance seats]
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {/* Travel Date */}
+            <div>
+              <label className="block font-bold text-[#5C1A1A] uppercase tracking-wider text-[10px]">
+                Travel Date
+              </label>
+              <input
+                type="date"
+                required
+                value={travelDate}
+                onChange={(e) => setTravelDate(e.target.value)}
+                className="w-full bg-white p-2.5 rounded-xl border border-[#C79A3B]/40 font-bold text-xs"
+              />
+            </div>
+
+            {/* Seat Count Stepper */}
+            <div>
+              <label className="block font-bold text-[#5C1A1A] uppercase tracking-wider text-[10px]">
+                Number of Seats
+              </label>
+              <div className="flex items-center space-x-2 bg-white p-1.5 rounded-xl border border-[#C79A3B]/40">
+                <button
+                  type="button"
+                  onClick={() => handleSeatCountChange(seatCount - 1)}
+                  disabled={seatCount <= 1}
+                  className="w-8 h-8 rounded bg-[#FBF4E7] font-bold text-[#5C1A1A] border border-[#C79A3B]/40"
+                >
+                  -
+                </button>
+                <span className="font-extrabold text-sm text-[#A6231A] px-2 flex-1 text-center">{seatCount}</span>
+                <button
+                  type="button"
+                  onClick={() => handleSeatCountChange(seatCount + 1)}
+                  className="w-8 h-8 rounded bg-[#A6231A] text-white font-bold border border-[#C79A3B]/40"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            {/* Pickup Point */}
+            <div>
+              <label className="block font-bold text-[#5C1A1A] uppercase tracking-wider text-[10px]">
+                Boarding / Pickup Point
+              </label>
+              <select
+                value={pickupPoint}
+                onChange={(e) => setPickupPoint(e.target.value)}
+                className="w-full bg-white p-2.5 rounded-xl border border-[#C79A3B]/40 font-bold text-xs"
+              >
+                {selectedTrip?.pickupPoints?.map((p, idx) => (
+                  <option key={idx} value={p}>{p}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Devotees Passenger List */}
+          <div className="space-y-3 pt-2 border-t border-[#C79A3B]/20">
+            <h4 className="font-heading font-bold text-sm text-[#5C1A1A] flex items-center space-x-1.5">
+              <Users className="w-4 h-4 text-[#A6231A]" />
+              <span>Devotee Passenger Details ({seatCount})</span>
+            </h4>
+
+            {passengers.map((p, idx) => (
+              <div key={idx} className="bg-white p-3 rounded-xl border border-[#C79A3B]/30 space-y-2 text-xs">
+                <div className="font-bold text-[#5C1A1A] text-[11px] flex justify-between">
+                  <span>Devotee #{idx + 1} (Seat {(idx + 1).toString().padStart(2, '0')})</span>
+                </div>
+                
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                  <input
+                    type="text"
+                    required={idx === 0}
+                    placeholder="Full Name as per ID"
+                    value={p.name}
+                    onChange={(e) => handlePassengerChange(idx, 'name', e.target.value)}
+                    className="sm:col-span-2 bg-[#FBF4E7]/60 p-2 rounded-lg border border-[#C79A3B]/30 font-bold"
+                  />
+                  <input
+                    type="number"
+                    min={1}
+                    placeholder="Age"
+                    value={p.age || ''}
+                    onChange={(e) => handlePassengerChange(idx, 'age', e.target.value)}
+                    className="bg-[#FBF4E7]/60 p-2 rounded-lg border border-[#C79A3B]/30 font-bold"
+                  />
+                  <select
+                    value={p.gender || ''}
+                    onChange={(e) => handlePassengerChange(idx, 'gender', e.target.value)}
+                    className="bg-[#FBF4E7]/60 p-2 rounded-lg border border-[#C79A3B]/30 font-bold"
+                  >
+                    <option value="" disabled>Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                  <input
+                    type="tel"
+                    required={idx === 0}
+                    placeholder="Mobile Phone (10-digit)"
+                    value={p.phone}
+                    onChange={(e) => handlePassengerChange(idx, 'phone', e.target.value)}
+                    className="bg-[#FBF4E7]/60 p-2 rounded-lg border border-[#C79A3B]/30 font-bold"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Aadhar Number (Optional)"
+                    value={p.aadharNumber || ''}
+                    onChange={(e) => handlePassengerChange(idx, 'aadharNumber', e.target.value)}
+                    className="bg-[#FBF4E7]/60 p-2 rounded-lg border border-[#C79A3B]/30 font-bold"
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Payment Method Section */}
+          <div className="space-y-2 pt-2 border-t border-[#C79A3B]/20">
+            <label className="block font-bold text-[#5C1A1A] uppercase tracking-wider text-[10px]">
+              Offline Payment Method Collected at Counter
+            </label>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {(['Cash', 'UPI', 'POS Card', 'Bank Transfer'] as const).map((method) => (
+                <button
+                  key={method}
+                  type="button"
+                  onClick={() => setPaymentChannel(method)}
+                  className={`p-2.5 rounded-xl text-xs font-bold border transition-all flex items-center justify-center space-x-1 ${
+                    paymentChannel === method
+                      ? 'bg-[#5C1A1A] text-white border-[#C79A3B]'
+                      : 'bg-white text-[#3B2A22] border-[#C79A3B]/30 hover:bg-[#FBF4E7]'
+                  }`}
+                >
+                  <CreditCard className="w-3.5 h-3.5 text-[#C79A3B]" />
+                  <span>{method}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Price Calculation Summary */}
+          <div className="bg-[#5C1A1A] text-white p-4 rounded-xl flex items-center justify-between">
+            <div>
+              <span className="text-[10px] text-[#C79A3B] font-bold uppercase block">Counter Total Collection</span>
+              <p className="font-heading font-extrabold text-xl text-white">
+                ₹{((selectedTrip?.pricePerSeat || 0) * seatCount * 1.05).toLocaleString()}
+                <span className="text-[10px] text-[#FBF4E7]/70 font-normal ml-1.5">(Incl. 5% GST)</span>
+              </p>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="sacred-btn bg-[#A6231A] hover:bg-[#801B14] text-white px-5 py-3 rounded-xl font-extrabold text-xs border border-[#C79A3B] shadow-xl flex items-center space-x-1.5"
+            >
+              <Printer className="w-4 h-4 text-[#C79A3B]" />
+              <span>{loading ? 'Creating...' : 'Save & Print Counter Ticket'}</span>
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+  );
+};
+
+// --- SUB-COMPONENT 2: PRINTABLE TICKET PASS MODAL FOR WALK-IN DEVOTEES ---
+interface PrintModalProps {
+  booking: Booking;
+  onClose: () => void;
+}
+
+const PrintableTicketModal: React.FC<PrintModalProps> = ({ booking, onClose }) => {
+  return (
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+      <div className="bg-white text-[#3B2A22] max-w-lg w-full rounded-2xl border-2 border-[#C79A3B] shadow-2xl overflow-hidden relative my-auto p-6 space-y-4">
+        
+        {/* Header Bar */}
+        <div className="flex items-center justify-between border-b border-[#C79A3B]/30 pb-3">
+          <div className="flex items-center space-x-2">
+            <Printer className="w-5 h-5 text-[#A6231A]" />
+            <h3 className="font-heading font-bold text-base text-[#5C1A1A]">Official Devotee Trip Pass</h3>
+          </div>
+          <button onClick={onClose} className="text-[#3B2A22]/70 hover:text-[#5C1A1A] p-1 rounded-full">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Ticket Container */}
+        <div id="printable-pass-area" className="border-2 border-[#C79A3B] rounded-xl p-4 bg-[#FBF4E7]/40 space-y-3 text-xs">
+          
+          {/* Header Pass */}
+          <div className="bg-[#5C1A1A] text-white p-3 rounded-lg flex items-center justify-between">
+            <div>
+              <span className="text-[10px] text-[#C79A3B] font-bold uppercase tracking-wider block">SWAXTHIKA SACRED TRAVEL</span>
+              <h4 className="font-heading font-extrabold text-base text-[#FBF4E7]">{booking.templeName}</h4>
+            </div>
+            <span className="bg-[#A6231A] text-white font-mono text-xs font-extrabold px-2.5 py-1 rounded border border-[#C79A3B]/40">
+              {booking.id}
+            </span>
+          </div>
+
+          {/* Ticket Grid Info */}
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            <div>
+              <span className="text-[10px] text-[#6E655D] font-bold block uppercase">Travel Date</span>
+              <p className="font-bold text-[#3B2A22]">{booking.travelDate}</p>
+            </div>
+            <div>
+              <span className="text-[10px] text-[#6E655D] font-bold block uppercase">Boarding Point</span>
+              <p className="font-bold text-[#3B2A22]">{booking.pickupPoint}</p>
+            </div>
+            <div>
+              <span className="text-[10px] text-[#6E655D] font-bold block uppercase">Allocated Seats</span>
+              <p className="font-bold text-[#A6231A]">{booking.seatNumbers?.join(', ')}</p>
+            </div>
+            <div>
+              <span className="text-[10px] text-[#6E655D] font-bold block uppercase">Total Paid</span>
+              <p className="font-bold text-[#3E7B4F]">₹{booking.pricing?.grandTotal}</p>
+            </div>
+          </div>
+
+          {/* Passengers List */}
+          <div className="border-t border-gray-200 pt-2 space-y-1">
+            <span className="font-bold text-[#5C1A1A] text-[11px] block">Devotee Passengers:</span>
+            <div className="space-y-1">
+              {booking.passengers.map((p, idx) => (
+                <div key={idx} className="flex justify-between items-center bg-white p-1.5 rounded border border-[#C79A3B]/20 text-[11px]">
+                  <span className="font-bold text-[#3B2A22]">{idx + 1}. {p.name} ({p.age}y, {p.gender})</span>
+                  <span className="text-[#6E655D] font-mono">{p.phone}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Simulated QR Pass */}
+          <div className="bg-[#5C1A1A] text-white p-3 rounded-lg flex items-center justify-between">
+            <div>
+              <span className="text-[10px] text-[#C79A3B] font-bold uppercase block">VIP Entry QR Pass</span>
+              <p className="font-mono text-xs font-bold">{booking.qrCode}</p>
+            </div>
+            <div className="w-12 h-12 bg-white p-1 rounded">
+              <svg viewBox="0 0 100 100" className="w-full h-full text-[#3B2A22]" fill="currentColor">
+                <path d="M10,10 h30 v30 h-30 z M15,15 h20 v20 h-20 z M22,22 h6 v6 h-6 z" />
+                <path d="M60,10 h30 v30 h-30 z M65,15 h20 v20 h-20 z M72,22 h6 v6 h-6 z" />
+                <path d="M10,60 h30 v30 h-30 z M15,65 h20 v20 h-20 z M22,72 h6 v6 h-6 z" />
+              </svg>
+            </div>
+          </div>
+
+        </div>
+
+        {/* Action Buttons */}
+        <div className="flex gap-2 pt-2">
+          <button
+            onClick={onClose}
+            className="flex-1 bg-gray-100 text-[#3B2A22] py-2.5 rounded-xl font-bold text-xs"
+          >
+            Close
+          </button>
+          <button
+            onClick={() => window.print()}
+            className="flex-1 sacred-btn bg-[#A6231A] text-white py-2.5 rounded-xl font-bold text-xs flex items-center justify-center space-x-1.5 shadow-md"
+          >
+            <Printer className="w-4 h-4 text-[#C79A3B]" />
+            <span>Print Ticket Pass</span>
+          </button>
+        </div>
+
+      </div>
     </div>
   );
 };

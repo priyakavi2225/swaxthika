@@ -12,8 +12,8 @@ interface UserProfileModalProps {
 export const UserProfileModal: React.FC<UserProfileModalProps> = ({ user, setUser, onClose }) => {
   const [newPassenger, setNewPassenger] = useState<Passenger>({
     name: '',
-    age: 30,
-    gender: 'Male',
+    age: '' as any,
+    gender: '' as any,
     phone: '',
     aadharNumber: '',
     relationship: 'Family'
@@ -30,7 +30,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ user, setUse
     setUser(updatedUser);
     upsertProfileInSupabase(updatedUser);
 
-    setNewPassenger({ name: '', age: 30, gender: 'Male', phone: '', aadharNumber: '', relationship: 'Family' });
+    setNewPassenger({ name: '', age: '' as any, gender: '' as any, phone: '', aadharNumber: '', relationship: 'Family' });
     setShowAddForm(false);
   };
 

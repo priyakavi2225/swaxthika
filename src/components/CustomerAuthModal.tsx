@@ -26,8 +26,8 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
   const [phone, setPhone] = useState('');
   
   // Passenger details for onboarding
-  const [age, setAge] = useState<number>(30);
-  const [gender, setGender] = useState<'Male' | 'Female' | 'Other'>('Male');
+  const [age, setAge] = useState<number | string>('');
+  const [gender, setGender] = useState<string>('');
   const [emergencyContact, setEmergencyContact] = useState('');
   const [aadharNumber, setAadharNumber] = useState('');
 
@@ -43,8 +43,8 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
       setShowPassword(false);
       setName('');
       setPhone('');
-      setAge(30);
-      setGender('Male');
+      setAge('');
+      setGender('');
       setEmergencyContact('');
       setAadharNumber('');
       setErrorMsg('');
@@ -183,7 +183,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
       const primaryPassenger: Passenger = {
         name,
         age: Number(age) || 30,
-        gender,
+        gender: (gender as any) || 'Male',
         phone,
         emergencyContact,
         aadharNumber,
@@ -463,8 +463,11 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
                       <label className="block font-bold text-[#3B2A22] mb-1">Age</label>
                       <input
                         type="number"
+                        min={1}
+                        max={110}
                         value={age}
-                        onChange={(e) => setAge(Number(e.target.value))}
+                        onChange={(e) => setAge(e.target.value ? Number(e.target.value) : '')}
+                        placeholder="e.g. 45"
                         className="w-full bg-white px-3 py-2 rounded-xl border border-[#C79A3B]/40 font-bold"
                       />
                     </div>
@@ -472,9 +475,10 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
                       <label className="block font-bold text-[#3B2A22] mb-1">Gender</label>
                       <select
                         value={gender}
-                        onChange={(e) => setGender(e.target.value as any)}
+                        onChange={(e) => setGender(e.target.value)}
                         className="w-full bg-white px-3 py-2 rounded-xl border border-[#C79A3B]/40 font-bold"
                       >
+                        <option value="" disabled>-- Select Gender --</option>
                         <option value="Male">Male</option>
                         <option value="Female">Female</option>
                         <option value="Other">Other</option>

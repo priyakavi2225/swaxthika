@@ -78,8 +78,8 @@ export const Step3SeatsPassengers: React.FC<Step3Props> = ({
         const pNum = passengers.length + idx + 1;
         return {
           name: `Devotee ${pNum}`,
-          age: 30,
-          gender: 'Male',
+          age: '' as any,
+          gender: '' as any,
           phone: leadPhone,
           emergencyContact: '',
           aadharNumber: ''
@@ -142,7 +142,7 @@ export const Step3SeatsPassengers: React.FC<Step3Props> = ({
 
   return (
     <div className="space-y-6 pb-24 sm:pb-0">
-      
+
       <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
         <div className="flex items-start gap-4">
           <button
@@ -163,7 +163,7 @@ export const Step3SeatsPassengers: React.FC<Step3Props> = ({
 
       {/* Seat Selection Panel */}
       <div className="bg-white p-5 rounded-xl border border-[#C79A3B]/30 shadow-sm space-y-4">
-        
+
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#C79A3B]/20 pb-4">
           <div>
             <h3 className="font-heading font-bold text-sm text-[#5C1A1A] uppercase tracking-wider flex items-center space-x-1.5">
@@ -185,7 +185,7 @@ export const Step3SeatsPassengers: React.FC<Step3Props> = ({
             <div className="bg-[#A6231A] text-white px-2.5 sm:px-3 py-1 rounded-md text-xs font-bold shadow-sm whitespace-nowrap">
               ₹{trip.pricePerSeat} / seat
             </div>
-            
+
             <div className="flex items-center space-x-2 sm:space-x-3 border-l border-[#C79A3B]/30 pl-2 sm:pl-4">
               <button
                 type="button"
@@ -228,7 +228,7 @@ export const Step3SeatsPassengers: React.FC<Step3Props> = ({
           </label>
           <div className="flex flex-wrap gap-2">
             {selectedSeatIds.map((seat, idx) => (
-              <span 
+              <span
                 key={idx}
                 className="bg-[#A6231A] text-white text-xs font-bold px-3 py-1 rounded-md border border-[#C79A3B]/50 flex items-center space-x-1 shadow-sm"
               >
@@ -253,8 +253,8 @@ export const Step3SeatsPassengers: React.FC<Step3Props> = ({
         </div>
 
         {passengers.map((passenger, index) => (
-          <div 
-            key={index} 
+          <div
+            key={index}
             className="bg-white p-5 rounded-xl border border-[#C79A3B]/30 shadow-sm space-y-4 relative"
           >
             {/* Passenger Header & Load Saved Dropdown */}
@@ -292,7 +292,7 @@ export const Step3SeatsPassengers: React.FC<Step3Props> = ({
 
             {/* Form Fields Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-              
+
               {/* Name */}
               <div className="space-y-1">
                 <label className="block font-bold text-[#3B2A22]">
@@ -318,7 +318,7 @@ export const Step3SeatsPassengers: React.FC<Step3Props> = ({
                   max={110}
                   placeholder="e.g. 45"
                   value={passenger.age || ''}
-                  onChange={(e) => handlePassengerChange(index, 'age', Number(e.target.value))}
+                  onChange={(e) => handlePassengerChange(index, 'age', e.target.value ? Number(e.target.value) : '')}
                   className="w-full bg-[#FBF4E7]/60 text-[#3B2A22] p-2 rounded-lg border border-[#C79A3B]/30 focus:outline-none focus:ring-1 focus:ring-[#A6231A] font-medium"
                 />
               </div>
@@ -329,10 +329,11 @@ export const Step3SeatsPassengers: React.FC<Step3Props> = ({
                   Gender <span className="text-[#A6231A]">*</span>
                 </label>
                 <select
-                  value={passenger.gender}
+                  value={passenger.gender || ''}
                   onChange={(e) => handlePassengerChange(index, 'gender', e.target.value as any)}
                   className="w-full bg-[#FBF4E7]/60 text-[#3B2A22] p-2 rounded-lg border border-[#C79A3B]/30 focus:outline-none focus:ring-1 focus:ring-[#A6231A] font-medium"
                 >
+                  <option value="" disabled>-- Select Gender --</option>
                   <option value="Male">Male</option>
                   <option value="Female">Female</option>
                   <option value="Other">Other</option>
