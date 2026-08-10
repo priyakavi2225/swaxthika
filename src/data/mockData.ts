@@ -1016,77 +1016,7 @@ export const INITIAL_POOJA_SETS: PoojaSet[] = [
 
 
 
-export const INITIAL_BOOKINGS: Booking[] = [
-  {
-    id: 'SWAX-2026-8849',
-    tripId: 'trip-1',
-    templeName: 'Tirupati Tirumala Balaji VIP Darshan',
-    city: 'Tirupati',
-    travelDate: '2026-08-10',
-    pickupPoint: 'Koyambedu CMBT Bus Stand (04:15 AM)',
-    passengers: [
-      { name: 'Ramesh Kumar', age: 48, gender: 'Male', phone: '9876543210', emergencyContact: '9876543211', aadharNumber: '4839 2019 4832' },
-      { name: 'Lakshmi Ramesh', age: 44, gender: 'Female', phone: '9876543211', emergencyContact: '9876543210', aadharNumber: '9201 4832 1029' }
-    ],
-    selectedPoojaSets: [
-      { poojaId: 'pooja-1', title: 'Archana Special Pooja Kit', quantity: 1, price: 251 },
-      { poojaId: 'pooja-3', title: 'Sarva Devata Prasadam & Blessing Kit', quantity: 1, price: 751 }
-    ],
-    seatNumbers: ['Seat 12A', 'Seat 12B'],
-    pricing: {
-      seatTotal: 3700,
-      poojaTotal: 1002,
-      serviceFee: 100,
-      gst: 240,
-      grandTotal: 5042
-    },
-    paymentStatus: 'Paid',
-    paymentMethod: 'UPI (Google Pay)',
-    bookingDate: '2026-08-01',
-    qrCode: 'SWAX-2026-8849-TIRUPATI-PASS',
-    status: 'Upcoming',
-    busNumber: 'TN 01 AK 7788',
-    driverName: 'Murugan (Captain)',
-    driverPhone: '+91 94440 12345',
-    busLocation: {
-      currentLocation: 'Chennai - Tirupati Highway (Near Tiruttani)',
-      nextStop: 'Tirupati Bus Station',
-      etaMinutes: 45,
-      speedKm: 68,
-      lastUpdated: '2 mins ago'
-    }
-  },
-  {
-    id: 'SWAX-2026-3104',
-    tripId: 'trip-2',
-    templeName: 'Madurai Meenakshi Amman & Alagar Kovil',
-    city: 'Madurai',
-    travelDate: '2026-07-15',
-    pickupPoint: 'Periyar Bus Stand',
-    passengers: [
-      { name: 'Ramesh Kumar', age: 48, gender: 'Male', phone: '9876543210' }
-    ],
-    selectedPoojaSets: [
-      { poojaId: 'pooja-1', title: 'Archana Special Pooja Kit', quantity: 1, price: 251 }
-    ],
-    seatNumbers: ['Seat 04C'],
-    pricing: {
-      seatTotal: 1450,
-      poojaTotal: 251,
-      serviceFee: 50,
-      gst: 88,
-      grandTotal: 1839
-    },
-    paymentStatus: 'Paid',
-    paymentMethod: 'Credit Card',
-    bookingDate: '2026-07-10',
-    qrCode: 'SWAX-2026-3104-MADURAI-PASS',
-    status: 'Completed',
-    busNumber: 'TN 59 AB 9911',
-    driverName: 'Selvam',
-    driverPhone: '+91 98421 88822'
-  }
-];
+export const INITIAL_BOOKINGS: Booking[] = [];
 
 
 

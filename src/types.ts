@@ -107,9 +107,12 @@ export interface TempleDetail {
 }
 
 export interface UserProfile {
+  id?: string;
+  role?: 'customer' | 'admin';
   name: string;
   email: string;
   phone: string;
+  password?: string;
   savedPassengers: Passenger[];
   wishlist: string[];
 }

@@ -1,0 +1,438 @@
+import React, { useState } from 'react';
+import { UserProfile, Passenger } from '../types';
+import { supabase, upsertProfileInSupabase, mapRowToProfile } from '../lib/supabase';
+import { User, LogIn, UserPlus, X, ShieldCheck, Mail, Lock, Phone, FileText, CheckCircle2, Eye, EyeOff, KeyRound } from 'lucide-react';
+
+interface CustomerAuthModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  currentUser: UserProfile | null;
+  onLoginSuccess: (user: UserProfile) => void;
+  onLogout: () => void;
+}
+
+export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
+  isOpen,
+  onClose,
+  currentUser,
+  onLoginSuccess,
+  onLogout
+}) => {
+  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  
+  // Passenger details for onboarding
+  const [age, setAge] = useState<number>(30);
+  const [gender, setGender] = useState<'Male' | 'Female' | 'Other'>('Male');
+  const [emergencyContact, setEmergencyContact] = useState('');
+  const [aadharNumber, setAadharNumber] = useState('');
+
+  const [errorMsg, setErrorMsg] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  // Reset form fields to completely empty state when modal opens or mode switches
+  React.useEffect(() => {
+    if (isOpen) {
+      setEmail('');
+      setPassword('');
+      setShowPassword(false);
+      setName('');
+      setPhone('');
+      setAge(30);
+      setGender('Male');
+      setEmergencyContact('');
+      setAadharNumber('');
+      setErrorMsg('');
+      setSuccessMsg('');
+    }
+  }, [isOpen, mode]);
+
+  if (!isOpen) return null;
+
+  // Handle Customer Sign In
+  const handleSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg('');
+
+    if (!email.trim() || !password.trim()) {
+      setErrorMsg('Please enter both Email and Password to sign in to your portal.');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      // 1. Check Supabase user_profiles table for matching email
+      const { data, error } = await supabase
+        .from('user_profiles')
+        .select('*')
+        .eq('email', email.trim().toLowerCase())
+        .maybeSingle();
+
+      if (error && error.code !== 'PGRST116') {
+        console.warn('Supabase profile query warning:', error);
+      }
+
+      if (!data) {
+        setErrorMsg('Account not found with this email address! Switch to "New Onboarding" to register your profile.');
+        setLoading(false);
+        return;
+      }
+
+      // 2. Validate portal password
+      const storedPassword = data.password || '';
+      if (storedPassword && storedPassword !== password) {
+        setErrorMsg('Incorrect portal password! Please enter your correct password to access your portal.');
+        setLoading(false);
+        return;
+      }
+
+      // Password matches -> proceed to login
+      const loggedUser: UserProfile = mapRowToProfile(data);
+      onLoginSuccess(loggedUser);
+      onClose();
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Failed to sign in. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Handle Customer Onboarding & Sign Up
+  const handleSignUp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg('');
+
+    if (!name.trim() || !email.trim() || !phone.trim() || !password.trim()) {
+      setErrorMsg('Please fill in all required fields (Name, Email, Phone, Portal Password).');
+      return;
+    }
+
+    if (password.length < 4) {
+      setErrorMsg('Portal Password must be at least 4 characters long.');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      // Check if email already registered
+      const { data: existingUser } = await supabase
+        .from('user_profiles')
+        .select('*')
+        .eq('email', email.trim().toLowerCase())
+        .maybeSingle();
+
+      if (existingUser) {
+        setErrorMsg('An account with this email address already exists! Please click "Devotee Sign In" to enter your password.');
+        setLoading(false);
+        return;
+      }
+
+      const primaryPassenger: Passenger = {
+        name,
+        age: Number(age) || 30,
+        gender,
+        phone,
+        emergencyContact,
+        aadharNumber,
+        relationship: 'Self'
+      };
+
+      const newUserProfile: UserProfile = {
+        role: 'customer',
+        name,
+        email: email.trim().toLowerCase(),
+        phone,
+        password,
+        savedPassengers: [primaryPassenger],
+        wishlist: []
+      };
+
+      // Save onboarding profile to Supabase database
+      await upsertProfileInSupabase(newUserProfile);
+
+      setSuccessMsg('Portal Account created successfully!');
+      setTimeout(() => {
+        onLoginSuccess(newUserProfile);
+        onClose();
+      }, 1000);
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Failed to complete profile onboarding.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="bg-[#FBF4E7] rounded-3xl max-w-md w-full border-2 border-[#C79A3B] shadow-2xl overflow-hidden relative">
+        
+        {/* Header */}
+        <div className="bg-[#5C1A1A] text-[#FBF4E7] p-6 text-center relative border-b-2 border-[#C79A3B]">
+          <button
+            onClick={onClose}
+            className="absolute top-4 right-4 text-[#FBF4E7]/70 hover:text-white bg-black/20 p-1.5 rounded-full"
+          >
+            <X className="w-5 h-5" />
+          </button>
+          
+          <div className="flex items-center justify-center space-x-2 mb-2">
+            <User className="w-7 h-7 text-[#C79A3B]" />
+            <span className="font-heading font-extrabold text-xl text-[#FBF4E7]">
+              Swaxthika Customer Portal
+            </span>
+          </div>
+          <p className="text-xs text-[#FBF4E7]/80">
+            {currentUser?.email
+              ? `Logged in as ${currentUser.name}`
+              : 'Sign in or complete onboarding to track your temple trips & passes.'}
+          </p>
+        </div>
+
+        {/* If already logged in */}
+        {currentUser?.email ? (
+          <div className="p-6 space-y-4 text-center">
+            <div className="bg-white p-4 rounded-2xl border border-[#C79A3B]/30 space-y-2 text-left text-xs">
+              <p><strong>Name:</strong> {currentUser.name}</p>
+              <p><strong>Email:</strong> {currentUser.email}</p>
+              <p><strong>Phone:</strong> {currentUser.phone || 'N/A'}</p>
+              <p><strong>Saved Devotees:</strong> {currentUser.savedPassengers?.length || 0}</p>
+            </div>
+
+            <button
+              onClick={() => {
+                onLogout();
+                onClose();
+              }}
+              className="w-full bg-[#A6231A] hover:bg-[#801B14] text-white py-3 rounded-xl font-bold text-xs shadow-md"
+            >
+              Sign Out
+            </button>
+          </div>
+        ) : (
+          <div className="p-6 space-y-4">
+            {/* Tabs */}
+            <div className="flex bg-[#EFE3CF] p-1 rounded-xl text-xs font-bold border border-[#C79A3B]/40">
+              <button
+                onClick={() => setMode('signin')}
+                className={`flex-1 py-2 rounded-lg transition-all flex items-center justify-center space-x-1 ${
+                  mode === 'signin' ? 'bg-[#5C1A1A] text-white shadow' : 'text-[#6E655D]'
+                }`}
+              >
+                <LogIn className="w-3.5 h-3.5 text-[#C79A3B]" />
+                <span>Devotee Sign In</span>
+              </button>
+              <button
+                onClick={() => setMode('signup')}
+                className={`flex-1 py-2 rounded-lg transition-all flex items-center justify-center space-x-1 ${
+                  mode === 'signup' ? 'bg-[#5C1A1A] text-white shadow' : 'text-[#6E655D]'
+                }`}
+              >
+                <UserPlus className="w-3.5 h-3.5 text-[#C79A3B]" />
+                <span>New Onboarding</span>
+              </button>
+            </div>
+
+            {errorMsg && (
+              <div className="bg-red-100 border border-red-400 text-red-700 px-3 py-2 rounded-xl text-xs font-bold">
+                {errorMsg}
+              </div>
+            )}
+
+            {successMsg && (
+              <div className="bg-green-100 border border-green-400 text-green-700 px-3 py-2 rounded-xl text-xs font-bold flex items-center space-x-1">
+                <CheckCircle2 className="w-4 h-4" />
+                <span>{successMsg}</span>
+              </div>
+            )}
+
+            {/* Sign In Form */}
+            {mode === 'signin' ? (
+              <form onSubmit={handleSignIn} className="space-y-3 text-xs" autoComplete="off">
+                <div>
+                  <label className="block font-bold text-[#3B2A22] mb-1">Email Address</label>
+                  <div className="relative">
+                    <Mail className="w-4 h-4 text-[#C79A3B] absolute left-3 top-2.5" />
+                    <input
+                      type="email"
+                      required
+                      autoComplete="off"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="e.g. devotee@example.com"
+                      className="w-full bg-white pl-9 pr-3 py-2 rounded-xl border border-[#C79A3B]/40 font-bold focus:outline-none focus:border-[#5C1A1A]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block font-bold text-[#3B2A22] mb-1">Portal Account Password</label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-[#C79A3B] absolute left-3 top-2.5" />
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      required
+                      autoComplete="new-password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Enter your portal password"
+                      className="w-full bg-white pl-9 pr-9 py-2 rounded-xl border border-[#C79A3B]/40 font-bold focus:outline-none focus:border-[#5C1A1A]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-2.5 text-[#C79A3B] hover:text-[#5C1A1A]"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full sacred-btn bg-[#A6231A] text-white py-3 rounded-xl font-bold text-xs border border-[#C79A3B]/40 shadow-md mt-2"
+                >
+                  {loading ? 'Signing in...' : 'Sign In to My Account'}
+                </button>
+              </form>
+            ) : (
+              /* Onboarding / Sign Up Form */
+              <form onSubmit={handleSignUp} className="space-y-3 text-xs max-h-[60vh] overflow-y-auto pr-1" autoComplete="off">
+                <div>
+                  <label className="block font-bold text-[#3B2A22] mb-1">Full Name (As per Aadhar)</label>
+                  <input
+                    type="text"
+                    required
+                    autoComplete="off"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="e.g. Ramesh Kumar"
+                    className="w-full bg-white px-3 py-2 rounded-xl border border-[#C79A3B]/40 font-bold"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block font-bold text-[#3B2A22] mb-1">Email Address</label>
+                    <input
+                      type="email"
+                      required
+                      autoComplete="off"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="devotee@example.com"
+                      className="w-full bg-white px-3 py-2 rounded-xl border border-[#C79A3B]/40 font-bold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-[#3B2A22] mb-1">Mobile Phone</label>
+                    <input
+                      type="tel"
+                      required
+                      autoComplete="off"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="Enter phone number"
+                      className="w-full bg-white px-3 py-2 rounded-xl border border-[#C79A3B]/40 font-bold"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block font-bold text-[#3B2A22] mb-1">Create Portal Password</label>
+                  <div className="relative">
+                    <KeyRound className="w-4 h-4 text-[#C79A3B] absolute left-3 top-2.5" />
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      required
+                      autoComplete="new-password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Create password for your account"
+                      className="w-full bg-white pl-9 pr-9 py-2 rounded-xl border border-[#C79A3B]/40 font-bold focus:outline-none focus:border-[#5C1A1A]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-2.5 text-[#C79A3B] hover:text-[#5C1A1A]"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="border-t border-[#C79A3B]/30 pt-3">
+                  <p className="font-extrabold text-[#5C1A1A] mb-2 flex items-center space-x-1">
+                    <FileText className="w-3.5 h-3.5 text-[#C79A3B]" />
+                    <span>Darshan Verification Details</span>
+                  </p>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block font-bold text-[#3B2A22] mb-1">Age</label>
+                      <input
+                        type="number"
+                        value={age}
+                        onChange={(e) => setAge(Number(e.target.value))}
+                        className="w-full bg-white px-3 py-2 rounded-xl border border-[#C79A3B]/40 font-bold"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-bold text-[#3B2A22] mb-1">Gender</label>
+                      <select
+                        value={gender}
+                        onChange={(e) => setGender(e.target.value as any)}
+                        className="w-full bg-white px-3 py-2 rounded-xl border border-[#C79A3B]/40 font-bold"
+                      >
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="mt-2">
+                    <label className="block font-bold text-[#3B2A22] mb-1">Aadhar Card Number (Optional)</label>
+                    <input
+                      type="text"
+                      value={aadharNumber}
+                      onChange={(e) => setAadharNumber(e.target.value)}
+                      placeholder="XXXX XXXX XXXX"
+                      className="w-full bg-white px-3 py-2 rounded-xl border border-[#C79A3B]/40 font-bold"
+                    />
+                  </div>
+
+                  <div className="mt-2">
+                    <label className="block font-bold text-[#3B2A22] mb-1">Emergency Contact Phone</label>
+                    <input
+                      type="tel"
+                      value={emergencyContact}
+                      onChange={(e) => setEmergencyContact(e.target.value)}
+                      placeholder="Emergency contact number"
+                      className="w-full bg-white px-3 py-2 rounded-xl border border-[#C79A3B]/40 font-bold"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full sacred-btn bg-[#A6231A] text-white py-3 rounded-xl font-bold text-xs border border-[#C79A3B]/40 shadow-md mt-3"
+                >
+                  {loading ? 'Creating Account...' : 'Complete Profile Onboarding'}
+                </button>
+              </form>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

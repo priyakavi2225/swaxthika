@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Phone, Compass, Calendar, ShoppingBag, Info, Mail, User, ShieldCheck, Bus, Heart, Sparkles, Menu, X, ChevronRight, Search, Ticket, MapPin, Clock, Star } from 'lucide-react';
-import { TempleDetail, TempleTrip } from '../types';
+import { Phone, Compass, Calendar, ShoppingBag, Info, Mail, User, ShieldCheck, Bus, Heart, Sparkles, Menu, X, ChevronRight, Search, Ticket, MapPin, Clock, Star, LogIn, Lock } from 'lucide-react';
+import { TempleDetail, TempleTrip, UserProfile } from '../types';
 
 interface NavbarProps {
   currentTab: string;
@@ -8,6 +8,9 @@ interface NavbarProps {
   bookingCount: number;
   openBookingFlow: (tripId?: string) => void;
   openUserProfile: () => void;
+  currentUser?: UserProfile | null;
+  onOpenCustomerAuth?: () => void;
+  onOpenAdminAuth?: () => void;
   isAdmin: boolean;
   setIsAdmin: (val: boolean) => void;
   onSearch?: (query: string) => void;
@@ -24,6 +27,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   bookingCount,
   openBookingFlow,
   openUserProfile,
+  currentUser,
+  onOpenCustomerAuth,
+  onOpenAdminAuth,
   isAdmin,
   setIsAdmin,
   onSearch,
@@ -96,14 +102,13 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div className="max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
         
         {/* Brand Logo - Top Left Corner Only */}
-          <div 
-            onClick={() => handleNavClick('home')}
-            className="flex items-center space-x-3 cursor-pointer group"
-          >
-          {/* Sacred Gopuram Emblem Icon replaced by Custom Logo */}
+        <div 
+          onClick={() => handleNavClick('home')}
+          className="flex items-center space-x-3 cursor-pointer group"
+        >
           <div className="w-10 h-10 md:w-12 md:h-12 rounded-lg bg-gradient-to-br from-[#C79A3B] to-[#A6231A] p-0.5 shadow-md group-hover:scale-105 transition-transform">
             <div className="w-full h-full bg-[#FBF4E7] rounded-[7px] flex items-center justify-center border border-[#C79A3B]/40 overflow-hidden">
-              <img src="./hero-logo.jpg" alt="Swaxthika Travel" className="w-full h-full object-cover" />
+              <img src="/admin-logo.png" alt="Swaxthika Travel" className="w-full h-full object-contain p-0.5" />
             </div>
           </div>
           <div>
@@ -115,7 +120,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             </span>
           </div>
         </div>
-
 
         {/* Desktop Navigation Links - Centered */}
         {!isAdmin && (
@@ -147,8 +151,8 @@ export const Navbar: React.FC<NavbarProps> = ({
         )}
 
         {/* Right CTA Area: Quick Book, Profile & Admin Toggle */}
-        {!isAdmin && (
-          <div className="hidden sm:flex items-center space-x-3">
+        {!isAdmin ? (
+          <div className="hidden sm:flex items-center space-x-2.5">
             {/* Search Bar / Icon */}
             <div className="relative group">
               <form 
@@ -164,7 +168,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               >
                 <input 
                   type="text" 
-                  placeholder="Search temple name, date, or location..." 
+                  placeholder="Search temple name, date..." 
                   value={searchQuery}
                   onChange={(e) => {
                     setSearchQuery(e.target.value);
@@ -173,7 +177,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onFocus={() => {
                     if (searchQuery.trim().length > 0) setShowSearchDropdown(true);
                   }}
-                  className="bg-white/10 text-white placeholder-white/60 text-xs rounded-full pl-8 pr-3 py-1.5 border border-[#C79A3B]/30 focus:outline-none focus:border-[#C79A3B] w-32 md:w-56 transition-all group-hover:bg-white/20"
+                  className="bg-white/10 text-white placeholder-white/60 text-xs rounded-full pl-8 pr-3 py-1.5 border border-[#C79A3B]/30 focus:outline-none focus:border-[#C79A3B] w-28 md:w-44 transition-all group-hover:bg-white/20"
                 />
                 <button type="submit" className="absolute left-2.5 top-1/2 transform -translate-y-1/2 hover:scale-110 transition-transform">
                   <Search className="w-3.5 h-3.5 text-[#C79A3B]" />
@@ -189,8 +193,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                   />
                   <div className="absolute top-full mt-2 right-0 w-72 md:w-80 bg-[#FBF4E7] rounded-xl shadow-2xl border border-[#C79A3B]/30 overflow-hidden z-50 animate-fadeIn text-[#3B2A22]">
                     <div className="max-h-[70vh] overflow-y-auto py-2">
-                      
-                      {/* Temples Match */}
                       {filteredTemples.length > 0 && (
                         <div className="px-3 pb-2">
                           <span className="text-[10px] font-bold text-[#A6231A] uppercase tracking-wider block mb-1">Temples</span>
@@ -217,102 +219,52 @@ export const Navbar: React.FC<NavbarProps> = ({
                           </div>
                         </div>
                       )}
-
-                      {/* Locations Match */}
-                      {locationMatches.length > 0 && (
-                        <div className="px-3 pb-2 pt-1 border-t border-[#C79A3B]/10">
-                          <span className="text-[10px] font-bold text-[#A6231A] uppercase tracking-wider block mb-1">Locations</span>
-                          <div className="space-y-1">
-                            {locationMatches.map(city => (
-                              <div 
-                                key={city}
-                                onClick={() => {
-                                  if (onSelectLocation) onSelectLocation(city);
-                                  setShowSearchDropdown(false);
-                                  setSearchQuery('');
-                                }}
-                                className="flex items-center space-x-2 p-2 hover:bg-[#C79A3B]/10 rounded-lg cursor-pointer transition-colors"
-                              >
-                                <MapPin className="w-4 h-4 text-[#C79A3B]" />
-                                <span className="text-xs font-bold text-[#3B2A22]">View Temples in {city}</span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Festivals Match */}
-                      {festivalMatches.length > 0 && (
-                        <div className="px-3 pb-2 pt-1 border-t border-[#C79A3B]/10">
-                          <span className="text-[10px] font-bold text-[#A6231A] uppercase tracking-wider block mb-1">Festivals & Special Darshan</span>
-                          <div className="space-y-1">
-                            {festivalMatches.map((match, idx) => (
-                              <div 
-                                key={idx}
-                                onClick={() => {
-                                  if (onSelectTemple) onSelectTemple(match.temple);
-                                  setShowSearchDropdown(false);
-                                  setSearchQuery('');
-                                }}
-                                className="p-2 hover:bg-[#C79A3B]/10 rounded-lg cursor-pointer transition-colors"
-                              >
-                                <div className="flex justify-between items-start">
-                                  <h4 className="text-xs font-bold text-[#5C1A1A] line-clamp-1">{match.festival.name}</h4>
-                                  <span className="bg-[#A6231A] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-sm whitespace-nowrap ml-2">
-                                    {match.festival.date}
-                                  </span>
-                                </div>
-                                <p className="text-[10px] text-[#6E655D] mt-0.5">at {match.temple.name}</p>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Date/Programs Match */}
-                      {isDateSearch && (
-                        <div className="px-3 pb-2 pt-1 border-t border-[#C79A3B]/10">
-                          <span className="text-[10px] font-bold text-[#A6231A] uppercase tracking-wider block mb-1">Date & Programs</span>
-                          <div 
-                            onClick={() => {
-                              if (onSelectDate) onSelectDate(searchQuery);
-                              setShowSearchDropdown(false);
-                              setSearchQuery('');
-                            }}
-                            className="flex items-center space-x-2 p-2 hover:bg-[#C79A3B]/10 rounded-lg cursor-pointer transition-colors"
-                          >
-                            <Clock className="w-4 h-4 text-[#C79A3B]" />
-                            <div>
-                              <span className="text-xs font-bold text-[#3B2A22] block">Temple Programs for Date</span>
-                              <span className="text-[10px] text-[#6E655D]">Check Darshan availability for {searchQuery}</span>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* No Results Fallback */}
-                      {filteredTemples.length === 0 && locationMatches.length === 0 && festivalMatches.length === 0 && !isDateSearch && (
-                        <div className="p-4 text-center text-xs text-[#6E655D]">
-                          No specific temples or locations found for "{searchQuery}". Press Enter to search all packages.
-                        </div>
-                      )}
-
                     </div>
                   </div>
                 </>
               )}
             </div>
 
-            {/* Devotee Profile Button */}
+            {/* Customer Sign In / Onboarding Button */}
             <button
-              onClick={openUserProfile}
-              className="p-2 rounded-lg bg-white/10 hover:bg-white/20 border border-[#C79A3B]/30 text-[#FBF4E7] transition-all"
-              title="Saved Devotees & Family Profile"
+              onClick={() => onOpenCustomerAuth && onOpenCustomerAuth()}
+              className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-[#C79A3B]/40 text-[#FBF4E7] text-xs font-bold transition-all flex items-center space-x-1.5"
             >
-              <User className="w-4 h-4 text-[#C79A3B]" />
+              <User className="w-3.5 h-3.5 text-[#C79A3B]" />
+              <span>{currentUser?.name ? currentUser.name.split(' ')[0] : 'Sign In / Onboarding'}</span>
             </button>
 
+            {/* Admin Console Trigger - Only visible if logged in as Admin */}
+            {currentUser?.role === 'admin' && (
+              <button
+                onClick={() => onOpenAdminAuth && onOpenAdminAuth()}
+                className="p-2 rounded-lg bg-[#A6231A]/30 hover:bg-[#A6231A]/50 border border-[#C79A3B]/40 text-[#C79A3B] transition-all"
+                title="Admin Control Console (/admin/s)"
+              >
+                <ShieldCheck className="w-4 h-4" />
+              </button>
+            )}
 
+          </div>
+        ) : (
+          /* Admin View Top Action */
+          <div className="flex items-center space-x-2">
+            <span className="bg-[#A6231A] text-white text-[10px] font-extrabold px-2.5 py-1 rounded uppercase tracking-wider flex items-center space-x-1 border border-[#C79A3B]/50">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#C79A3B]" />
+              <span>Admin Mode Active</span>
+            </span>
+
+            <button
+              onClick={() => {
+                localStorage.removeItem('swaxthika_admin_authenticated');
+                setIsAdmin(false);
+                window.history.pushState({}, '', '/');
+                setCurrentTab('home');
+              }}
+              className="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-1.5 rounded-lg border border-white/20"
+            >
+              Exit Admin Console
+            </button>
           </div>
         )}
 
@@ -333,11 +285,6 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Mobile Drawer Navigation Menu */}
       {!isAdmin && mobileMenuOpen && (
         <div className="lg:hidden bg-[#3B2A22] border-b border-[#C79A3B]/30 px-4 pt-3 pb-5 space-y-2 animate-fadeIn">
-          <div className="flex items-center justify-between pb-2 border-b border-white/10 text-xs text-[#C79A3B]">
-            <span>24/7 Helpline: +91 98765 43210</span>
-            <span className="text-white/60">Tamil / English / Telugu / Kannada</span>
-          </div>
-
           <div className="grid grid-cols-2 gap-2 pt-2">
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -366,19 +313,25 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <div className="pt-3 flex gap-2">
             <button
-              onClick={() => { openUserProfile(); setMobileMenuOpen(false); }}
+              onClick={() => {
+                if (onOpenCustomerAuth) onOpenCustomerAuth();
+                setMobileMenuOpen(false);
+              }}
               className="flex-1 bg-white/10 hover:bg-white/15 text-white py-2 rounded-lg text-xs font-medium flex items-center justify-center space-x-1.5 border border-white/10"
             >
               <User className="w-3.5 h-3.5 text-[#C79A3B]" />
-              <span>Devotee Profile</span>
+              <span>Devotee Onboarding</span>
             </button>
 
             <button
-              onClick={() => { openBookingFlow(); setMobileMenuOpen(false); }}
-              className="flex-1 bg-[#A6231A] text-white py-2 rounded-lg text-xs font-bold flex items-center justify-center space-x-1 border border-[#C79A3B]/50"
+              onClick={() => {
+                if (onOpenAdminAuth) onOpenAdminAuth();
+                setMobileMenuOpen(false);
+              }}
+              className="bg-[#A6231A] text-white p-2 rounded-lg text-xs font-bold border border-[#C79A3B]/50"
+              title="Admin Portal"
             >
-              <span>Book Trip Now</span>
-              <ChevronRight className="w-3.5 h-3.5 text-[#C79A3B]" />
+              <ShieldCheck className="w-4 h-4 text-[#C79A3B]" />
             </button>
           </div>
         </div>

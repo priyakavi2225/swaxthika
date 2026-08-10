@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { TempleTrip, Booking, PoojaSet, TempleDetail, UserProfile, Passenger, SelectedPoojaItem, PricingSummary } from './types';
 import { INITIAL_TRIPS, INITIAL_POOJA_SETS, INITIAL_BOOKINGS, INITIAL_TEMPLES, INITIAL_USER } from './data/mockData';
-import { supabase } from './lib/supabase';
+import { supabase, mapRowToTrip, mapRowToPooja, mapTripToRow, upsertTripInSupabase } from './lib/supabase';
 
 // Components
 import { Navbar } from './components/Navbar';
@@ -23,6 +23,8 @@ import { BusTrackerModal } from './components/BusTrackerModal';
 import { AboutUs } from './components/AboutUs';
 import { ContactUs } from './components/ContactUs';
 import { DarshanamFestivals } from './components/DarshanamFestivals';
+import { CustomerAuthModal } from './components/CustomerAuthModal';
+import { AdminLoginModal } from './components/AdminLoginModal';
 
 // Icons
 import { Sparkles, Star, ShieldCheck, Heart, Clock, ChevronRight, ChevronLeft, MapPin, Users, HelpCircle, ChevronDown, CheckCircle2, MessageSquare, Compass, X } from 'lucide-react';
@@ -33,11 +35,28 @@ export default function App() {
   const [isAdmin, setIsAdmin] = useState<boolean>(() => window.location.pathname.includes('/admin/s'));
   const [globalSearchQuery, setGlobalSearchQuery] = useState<string>('');
 
+  // Auth Modals State
+  const [customerAuthOpen, setCustomerAuthOpen] = useState(false);
+  const [adminAuthOpen, setAdminAuthOpen] = useState(false);
+
   // App Data States
   const [trips, setTrips] = useState<TempleTrip[]>(INITIAL_TRIPS);
   const [poojaSets, setPoojaSets] = useState<PoojaSet[]>(INITIAL_POOJA_SETS);
   const [bookings, setBookings] = useState<Booking[]>(INITIAL_BOOKINGS);
-  const [user, setUser] = useState<UserProfile>(INITIAL_USER);
+  
+  // Load saved logged-in user profile from localStorage if present
+  const [user, setUser] = useState<UserProfile | null>(() => {
+    try {
+      const savedUser = localStorage.getItem('swaxthika_current_user');
+      if (savedUser) {
+        return JSON.parse(savedUser);
+      }
+    } catch (e) {
+      console.error('Error loading saved user from localStorage:', e);
+    }
+    return null;
+  });
+
   const [temples, setTemples] = useState<TempleDetail[]>(INITIAL_TEMPLES);
   
   // Loading state for Supabase fetch
@@ -72,19 +91,72 @@ export default function App() {
   // FAQ open accordion state
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
-  // Fetch data from Supabase on mount
+  // Protected Route Guard for Admin URL (/admin/s)
+  useEffect(() => {
+    const pathIsAdmin = window.location.pathname.includes('/admin/s');
+    const isAdminAuth = localStorage.getItem('swaxthika_admin_authenticated') === 'true';
+    
+    if (pathIsAdmin && !isAdminAuth) {
+      setIsAdmin(false);
+      setAdminAuthOpen(true);
+    } else if (pathIsAdmin && isAdminAuth) {
+      setIsAdmin(true);
+    }
+  }, []);
+
+  // Fetch data from Supabase on mount & seed database
   useEffect(() => {
     async function fetchSupabaseData() {
       try {
         setIsLoadingData(true);
-        // Fetch Temples (Bypassed for now to use rich mock data)
         setTemples(INITIAL_TEMPLES);
 
-        // Fetch Trips (Bypassed for now to use rich mock data)
-        setTrips(INITIAL_TRIPS);
+        // Fetch Trips from Supabase
+        const { data: tripsData, error: tripsError } = await supabase.from('trips').select('*');
+        if (!tripsError && tripsData && tripsData.length > 0) {
+          setTrips(tripsData.map(mapRowToTrip));
+        } else {
+          setTrips(INITIAL_TRIPS);
+          // Seed INITIAL_TRIPS into Supabase table so live updates (e.g. Crowd Level) persist
+          const rowsToInsert = INITIAL_TRIPS.map(mapTripToRow);
+          supabase.from('trips').upsert(rowsToInsert).then(({ error }) => {
+            if (error) console.warn("Supabase initial trip seed warning:", error);
+          });
+        }
 
-        // Fetch Pooja Sets (Bypassed for now to use rich mock data)
-        setPoojaSets(INITIAL_POOJA_SETS);
+        // Fetch Pooja Sets from Supabase
+        const { data: poojaData, error: poojaError } = await supabase.from('pooja_sets').select('*');
+        if (!poojaError && poojaData && poojaData.length > 0) {
+          setPoojaSets(poojaData.map(mapRowToPooja));
+        } else {
+          setPoojaSets(INITIAL_POOJA_SETS);
+        }
+
+        // Fetch Bookings from Supabase
+        const { data: bookingsData, error: bookingsError } = await supabase.from('bookings').select('*');
+        if (!bookingsError && bookingsData) {
+          const mappedBookings: Booking[] = bookingsData.map(b => ({
+            id: b.id,
+            tripId: b.trip_id || '',
+            templeName: b.temple_name || '',
+            city: b.city || '',
+            travelDate: b.travel_date || '',
+            pickupPoint: b.pickup_point || '',
+            passengers: b.passengers || [],
+            selectedPoojaSets: b.selected_pooja_sets || [],
+            seatNumbers: b.seat_numbers || [],
+            pricing: b.pricing || { seatTotal: 0, poojaTotal: 0, serviceFee: 0, gst: 0, grandTotal: 0 },
+            paymentStatus: b.payment_status || 'Paid',
+            paymentMethod: b.payment_method || 'UPI',
+            bookingDate: b.booking_date || '',
+            qrCode: b.qr_code || '',
+            status: b.status || 'Upcoming',
+            busNumber: b.bus_number || '',
+            driverName: b.driver_name || '',
+            driverPhone: b.driver_phone || ''
+          }));
+          setBookings(mappedBookings);
+        }
         
       } catch (error) {
         console.error("Error fetching from Supabase:", error);
@@ -94,6 +166,49 @@ export default function App() {
     }
     
     fetchSupabaseData();
+  }, []);
+
+  // Listen for real-time live changes on Supabase 'trips' and 'bookings' tables
+  useEffect(() => {
+    const channel = supabase
+      .channel('public:db_changes')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'trips' }, (payload) => {
+        if (payload.new) {
+          const updatedTrip = mapRowToTrip(payload.new);
+          setTrips((prev) => prev.map((t) => (t.id === updatedTrip.id ? updatedTrip : t)));
+        }
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, (payload) => {
+        if (payload.new) {
+          const b: any = payload.new;
+          const mappedBooking: Booking = {
+            id: b.id,
+            tripId: b.trip_id || '',
+            templeName: b.temple_name || '',
+            city: b.city || '',
+            travelDate: b.travel_date || '',
+            pickupPoint: b.pickup_point || '',
+            passengers: b.passengers || [],
+            selectedPoojaSets: b.selected_pooja_sets || [],
+            seatNumbers: b.seat_numbers || [],
+            pricing: b.pricing || { seatTotal: 0, poojaTotal: 0, serviceFee: 0, gst: 0, grandTotal: 0 },
+            paymentStatus: b.payment_status || 'Paid',
+            paymentMethod: b.payment_method || 'UPI',
+            bookingDate: b.booking_date || '',
+            qrCode: b.qr_code || '',
+            status: b.status || 'Upcoming',
+            busNumber: b.bus_number || '',
+            driverName: b.driver_name || '',
+            driverPhone: b.driver_phone || ''
+          };
+          setBookings((prev) => [mappedBooking, ...prev.filter(x => x.id !== mappedBooking.id)]);
+        }
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   // Prevent background scrolling when modals are open
@@ -161,7 +276,7 @@ export default function App() {
   // Payment Completed Callback
   const handlePaymentComplete = async (newBooking: Booking) => {
     // 1. Update local UI state immediately for responsiveness
-    setBookings([newBooking, ...bookings]);
+    setBookings(prev => [newBooking, ...prev.filter(b => b.id !== newBooking.id)]);
     
     // Decrease available seats locally
     setTrips(prevTrips => prevTrips.map(t => 
@@ -173,48 +288,59 @@ export default function App() {
     setConfirmedBooking(newBooking);
     setBookingFlowOpen(false);
 
-    // 2. Save the Booking to Supabase asynchronously
+    // 2. Save the Booking to Supabase database tables
     try {
-      // Insert Booking
-      const { error: bookingErr } = await supabase.from('bookings').insert([{
+      // Ensure selected trip exists in Supabase trips table to prevent foreign key constraint violations
+      if (selectedTrip) {
+        await upsertTripInSupabase(selectedTrip);
+      }
+
+      // A. Upsert into 'bookings' table
+      const { error: bookingErr } = await supabase.from('bookings').upsert([{
         id: newBooking.id,
-        user_id: null, // Guest checkout
         trip_id: newBooking.tripId,
+        temple_name: newBooking.templeName,
+        city: newBooking.city,
         travel_date: newBooking.travelDate,
         pickup_point: newBooking.pickupPoint,
+        passengers: newBooking.passengers,
+        selected_pooja_sets: newBooking.selectedPoojaSets,
         seat_numbers: newBooking.seatNumbers,
-        pricing_seat_total: newBooking.pricing.seatTotal,
-        pricing_pooja_total: newBooking.pricing.poojaTotal,
-        pricing_service_fee: newBooking.pricing.serviceFee,
-        pricing_gst: newBooking.pricing.gst,
-        pricing_grand_total: newBooking.pricing.grandTotal,
+        pricing: newBooking.pricing,
         payment_status: newBooking.paymentStatus,
         payment_method: newBooking.paymentMethod,
+        booking_date: newBooking.bookingDate || new Date().toISOString(),
         qr_code: newBooking.qrCode,
         status: newBooking.status,
-        bus_number: newBooking.busNumber,
-        driver_name: newBooking.driverName,
-        driver_phone: newBooking.driverPhone
+        bus_number: newBooking.busNumber || 'TN 01 AK 7788',
+        driver_name: newBooking.driverName || 'Murugan',
+        driver_phone: newBooking.driverPhone || '+91 94440 12345',
+        bus_location: newBooking.busLocation || null
       }]);
-      if (bookingErr) console.error("Error inserting booking:", bookingErr);
 
-      // Insert Passengers
-      if (newBooking.passengers.length > 0) {
+      if (bookingErr) {
+        console.error("Error inserting booking into Supabase:", bookingErr);
+      } else {
+        console.log("Successfully saved booking to Supabase:", newBooking.id);
+      }
+
+      // B. Insert into 'booking_passengers' table
+      if (newBooking.passengers && newBooking.passengers.length > 0) {
         const passengerInserts = newBooking.passengers.map(p => ({
           booking_id: newBooking.id,
           name: p.name,
-          age: p.age,
-          gender: p.gender,
-          phone: p.phone,
-          emergency_contact: p.emergencyContact,
-          aadhar_number: p.aadharNumber,
-          relationship: p.relationship
+          age: p.age || 30,
+          gender: p.gender || 'Male',
+          phone: p.phone || '',
+          emergency_contact: p.emergencyContact || '',
+          aadhar_number: p.aadharNumber || '',
+          relationship: p.relationship || 'Self'
         }));
         const { error: passErr } = await supabase.from('booking_passengers').insert(passengerInserts);
-        if (passErr) console.error("Error inserting passengers:", passErr);
+        if (passErr) console.error("Error inserting booking_passengers:", passErr);
       }
 
-      // Insert Poojas
+      // C. Insert into 'booking_poojas' table
       if (newBooking.selectedPoojaSets && newBooking.selectedPoojaSets.length > 0) {
         const poojaInserts = newBooking.selectedPoojaSets.map(p => ({
           booking_id: newBooking.id,
@@ -223,10 +349,10 @@ export default function App() {
           price_at_booking: p.price
         }));
         const { error: poojaErr } = await supabase.from('booking_poojas').insert(poojaInserts);
-        if (poojaErr) console.error("Error inserting poojas:", poojaErr);
+        if (poojaErr) console.error("Error inserting booking_poojas:", poojaErr);
       }
 
-      // Update Trip Available Seats in DB
+      // D. Update Trip Available Seats in DB
       const trip = trips.find(t => t.id === newBooking.tripId);
       if (trip) {
         await supabase.from('trips')
@@ -239,7 +365,7 @@ export default function App() {
   };
 
   // Cancel Booking Handler
-  const handleCancelBooking = (bookingId: string) => {
+  const handleCancelBooking = async (bookingId: string) => {
     const bookingToCancel = bookings.find(b => b.id === bookingId);
     
     // Increase available seats back
@@ -254,6 +380,16 @@ export default function App() {
     setBookings((prev) =>
       prev.map((b) => (b.id === bookingId ? { ...b, status: 'Cancelled', paymentStatus: 'Refunded' } : b))
     );
+
+    // Persist status change to Supabase
+    try {
+      await supabase
+        .from('bookings')
+        .update({ status: 'Cancelled', payment_status: 'Refunded' })
+        .eq('id', bookingId);
+    } catch (err) {
+      console.error("Error cancelling booking in Supabase:", err);
+    }
   };
 
   // Search handler from Hero
@@ -332,6 +468,9 @@ export default function App() {
         bookingCount={bookings.filter((b) => b.status === 'Upcoming').length}
         openBookingFlow={startBookingFlow}
         openUserProfile={() => setUserProfileOpen(true)}
+        currentUser={user}
+        onOpenCustomerAuth={() => setCustomerAuthOpen(true)}
+        onOpenAdminAuth={() => setAdminAuthOpen(true)}
         isAdmin={isAdmin}
         setIsAdmin={setIsAdmin}
         onSearch={handleNavbarSearch}
@@ -833,10 +972,14 @@ export default function App() {
       )}
 
       {/* USER PROFILE MODAL */}
-      {userProfileOpen && (
+      {userProfileOpen && user && (
         <UserProfileModal
           user={user}
-          setUser={setUser}
+          setUser={(updatedUserOrFn) => {
+            const updated = typeof updatedUserOrFn === 'function' ? updatedUserOrFn(user) : updatedUserOrFn;
+            setUser(updated);
+            localStorage.setItem('swaxthika_current_user', JSON.stringify(updated));
+          }}
           onClose={() => setUserProfileOpen(false)}
         />
       )}
@@ -848,6 +991,34 @@ export default function App() {
           onClose={() => setTrackingBooking(null)}
         />
       )}
+
+      {/* CUSTOMER AUTH & ONBOARDING MODAL */}
+      <CustomerAuthModal
+        isOpen={customerAuthOpen}
+        onClose={() => setCustomerAuthOpen(false)}
+        currentUser={user}
+        onLoginSuccess={(loggedUser) => {
+          setUser(loggedUser);
+          localStorage.setItem('swaxthika_current_user', JSON.stringify(loggedUser));
+          if (loggedUser.savedPassengers?.length) {
+            setPassengers(loggedUser.savedPassengers);
+          }
+        }}
+        onLogout={() => {
+          setUser(null);
+          localStorage.removeItem('swaxthika_current_user');
+        }}
+      />
+
+      {/* ADMIN CONSOLE LOGIN MODAL */}
+      <AdminLoginModal
+        isOpen={adminAuthOpen}
+        onClose={() => setAdminAuthOpen(false)}
+        onAdminLoginSuccess={() => {
+          setIsAdmin(true);
+          window.history.pushState({}, '', '/admin/s');
+        }}
+      />
 
     </div>
   );

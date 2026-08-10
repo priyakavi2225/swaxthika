@@ -1,6 +1,17 @@
-import React, { useState } from 'react';
-import { TempleTrip, Booking, PoojaSet, CrowdLevel } from '../types';
-import { ShieldCheck, Plus, Edit, Trash2, Bus, Users, DollarSign, Calendar, AlertCircle, Search, Save, CheckCircle2, Navigation, RefreshCw, Star } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { TempleTrip, Booking, PoojaSet, CrowdLevel, UserProfile } from '../types';
+import { 
+  updateTripCrowdLevelInSupabase, 
+  upsertTripInSupabase, 
+  upsertPoojaInSupabase, 
+  deletePoojaInSupabase, 
+  supabase, 
+  mapRowToProfile 
+} from '../lib/supabase';
+import { 
+  ShieldCheck, Plus, Edit, Trash2, Bus, Users, DollarSign, Calendar, AlertCircle, 
+  Search, Save, CheckCircle2, Navigation, RefreshCw, Star, Package, UserCheck 
+} from 'lucide-react';
 
 interface AdminDashboardProps {
   trips: TempleTrip[];
@@ -19,28 +30,74 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   poojaSets,
   setPoojaSets
 }) => {
-  const [activeTab, setActiveTab] = useState<'Overview' | 'Trips' | 'Bookings' | 'Pooja' | 'BusFleet'>('Overview');
+  const [activeTab, setActiveTab] = useState<'Overview' | 'Trips' | 'Bookings' | 'Pooja' | 'Profiles' | 'BusFleet'>('Overview');
   const [editingTrip, setEditingTrip] = useState<TempleTrip | null>(null);
   const [showNewTripModal, setShowNewTripModal] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [showNewPoojaModal, setShowNewPoojaModal] = useState(false);
+  const [editingPooja, setEditingPooja] = useState<PoojaSet | null>(null);
+
+  // Customer Profiles loaded from Supabase for Admin view
+  const [customerProfiles, setCustomerProfiles] = useState<UserProfile[]>([]);
+  const [loadingProfiles, setLoadingProfiles] = useState(false);
 
   // Calculate KPIs
   const totalRevenue = bookings.reduce((sum, b) => sum + (b.paymentStatus === 'Paid' ? b.pricing.grandTotal : 0), 0);
   const totalDevotees = bookings.reduce((sum, b) => sum + b.passengers.length, 0);
   const activeTripsCount = trips.length;
 
+  // Load customer profiles when Profiles tab is selected
+  useEffect(() => {
+    if (activeTab === 'Profiles') {
+      fetchProfiles();
+    }
+  }, [activeTab]);
+
+  const fetchProfiles = async () => {
+    setLoadingProfiles(true);
+    try {
+      const { data, error } = await supabase.from('user_profiles').select('*');
+      if (data && !error) {
+        setCustomerProfiles(data.map(mapRowToProfile));
+      }
+    } catch (err) {
+      console.error('Error fetching customer profiles:', err);
+    } finally {
+      setLoadingProfiles(false);
+    }
+  };
+
   const handleUpdateCrowdLevel = (tripId: string, level: CrowdLevel) => {
+    const targetTrip = trips.find((t) => t.id === tripId);
     setTrips((prev) =>
       prev.map((t) => (t.id === tripId ? { ...t, crowdLevel: level } : t))
     );
+    // Persist live update to Supabase
+    if (targetTrip) {
+      updateTripCrowdLevelInSupabase({ ...targetTrip, crowdLevel: level }, level);
+    }
   };
 
   const handleSaveTrip = (e: React.FormEvent) => {
     e.preventDefault();
     if (editingTrip) {
       setTrips((prev) => prev.map((t) => (t.id === editingTrip.id ? editingTrip : t)));
+      upsertTripInSupabase(editingTrip);
       setEditingTrip(null);
     }
+  };
+
+  const handleSavePooja = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (editingPooja) {
+      setPoojaSets((prev) => prev.map((p) => (p.id === editingPooja.id ? editingPooja : p)));
+      upsertPoojaInSupabase(editingPooja);
+      setEditingPooja(null);
+    }
+  };
+
+  const handleDeletePooja = (id: string) => {
+    setPoojaSets((prev) => prev.filter((p) => p.id !== id));
+    deletePoojaInSupabase(id);
   };
 
   return (
@@ -49,22 +106,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* Header Banner */}
       <div className="bg-[#5C1A1A] text-white p-6 rounded-2xl border-2 border-[#C79A3B] shadow-xl flex flex-col items-center justify-center gap-4 text-center">
         <div className="flex flex-col items-center">
+          {/* Swaxthika Red 3D Logo */}
+          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#FBF4E7] p-2 border-2 border-[#C79A3B] shadow-lg mb-3 overflow-hidden flex items-center justify-center group hover:scale-105 transition-transform">
+            <img src="/admin-logo.png" alt="Swaxthika Logo" className="w-full h-full object-contain" />
+          </div>
+
           <div className="flex items-center justify-center space-x-2 mb-2">
-            <ShieldCheck className="w-6 h-6 text-[#C79A3B]" />
-            <span className="bg-[#A6231A] text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded uppercase tracking-wider">
+            <ShieldCheck className="w-5 h-5 text-[#C79A3B]" />
+            <span className="bg-[#A6231A] text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded uppercase tracking-wider border border-[#C79A3B]/40">
               Swaxthika Operations Control
             </span>
           </div>
           <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#FBF4E7] flex items-center justify-center gap-3">
-            <Star className="w-6 h-6 sm:w-8 sm:h-8 text-[#C79A3B]" />
-            <span>Admin Management Dashboard</span>
+            <span>Admin Management Console</span>
           </h1>
           <p className="text-xs text-[#FBF4E7]/80 mt-2 max-w-lg">
-            Real-time control panel for trip routes, crowd alert indicators, devotee Aadhar passes, and bus fleet GPS.
+            Real-time control panel for live crowd alert indicators, trip packages, devotee onboarding profiles, and Pooja kits synced to Supabase.
           </p>
         </div>
 
-        <div className="mt-2">
+        <div className="flex gap-2">
           <button
             onClick={() => setShowNewTripModal(true)}
             className="sacred-btn bg-[#A6231A] hover:bg-[#801B14] text-white px-4 py-2 rounded-xl text-xs font-bold border border-[#C79A3B]/40 flex items-center justify-center space-x-1 shadow-md"
@@ -72,12 +133,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <Plus className="w-4 h-4 text-[#C79A3B]" />
             <span>Add Day Trip Package</span>
           </button>
+          <button
+            onClick={() => setShowNewPoojaModal(true)}
+            className="sacred-btn bg-[#3B2A22] hover:bg-[#2A1E18] text-[#FBF4E7] px-4 py-2 rounded-xl text-xs font-bold border border-[#C79A3B]/40 flex items-center justify-center space-x-1 shadow-md"
+          >
+            <Package className="w-4 h-4 text-[#C79A3B]" />
+            <span>Add Pooja Kit</span>
+          </button>
         </div>
       </div>
 
       {/* Tabs Row */}
       <div className="flex border-b border-[#C79A3B]/30 space-x-2 text-xs font-bold overflow-x-auto pb-1">
-        {(['Overview', 'Trips', 'Bookings', 'Pooja', 'BusFleet'] as const).map((tab) => (
+        {(['Overview', 'Trips', 'Bookings', 'Pooja', 'Profiles', 'BusFleet'] as const).map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
@@ -87,7 +155,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 : 'border-transparent text-[#6E655D] hover:text-[#3B2A22]'
             }`}
           >
-            <span>{tab === 'BusFleet' ? 'Bus Fleet GPS' : tab}</span>
+            <span>
+              {tab === 'BusFleet' ? 'Bus Fleet GPS' : tab === 'Profiles' ? 'Customer Onboarding Profiles' : tab}
+            </span>
           </button>
         ))}
       </div>
@@ -125,7 +195,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           {/* Quick Route Status Overview Table */}
           <div className="bg-white p-5 rounded-xl border border-[#C79A3B]/30 shadow-sm space-y-3">
-            <h3 className="font-heading font-bold text-base text-[#5C1A1A]">Active Trip Routes & Crowd Alert Status</h3>
+            <h3 className="font-heading font-bold text-base text-[#5C1A1A]">Active Trip Routes & Crowd Alert Status (Supabase Live Sync)</h3>
             
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
@@ -150,7 +220,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         <select
                           value={trip.crowdLevel}
                           onChange={(e) => handleUpdateCrowdLevel(trip.id, e.target.value as CrowdLevel)}
-                          className={`p-1 rounded text-xs font-bold ${
+                          className={`p-1 rounded text-xs font-bold cursor-pointer border border-[#C79A3B]/40 ${
                             trip.crowdLevel === 'Low' ? 'bg-[#3E7B4F] text-white' :
                             trip.crowdLevel === 'Medium' ? 'bg-[#D98E2B] text-white' : 'bg-[#B3382C] text-white'
                           }`}
@@ -207,7 +277,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <span className="font-bold text-[#3E7B4F]">{trip.availableSeats} / {trip.capacity} Seats Available</span>
                 </div>
 
-                <div className="pt-2 flex justify-end space-x-2">
+                <div className="pt-2 flex justify-between items-center">
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${
+                    trip.crowdLevel === 'High' ? 'bg-red-100 text-red-700 border border-red-300' : 'bg-green-100 text-green-700'
+                  }`}>
+                    Alert: {trip.crowdLevel}
+                  </span>
                   <button
                     onClick={() => setEditingTrip(trip)}
                     className="bg-[#5C1A1A] text-white px-3 py-1 rounded text-xs font-bold"
@@ -252,17 +327,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <p className="text-[10px] text-[#6E655D]">{b.travelDate}</p>
                     </td>
                     <td className="p-3 font-mono text-[11px] text-[#5C1A1A]">
-                      {b.tripId.startsWith('darshan-') ? (
-                        <span className="bg-[#D98E2B] text-white px-2 py-0.5 rounded-full text-[10px] font-bold">Darshan Only</span>
-                      ) : (
-                        b.seatNumbers.join(', ')
-                      )}
+                      {b.seatNumbers?.join(', ') || 'Standard'}
                     </td>
-                    <td className="p-3 font-bold text-[#A6231A]">₹{b.pricing.grandTotal}</td>
+                    <td className="p-3 font-bold text-[#A6231A]">₹{b.pricing?.grandTotal || 0}</td>
                     <td className="p-3">
                       <span className="text-[#3E7B4F] font-bold flex items-center space-x-1 text-[11px]">
                         <CheckCircle2 className="w-3.5 h-3.5" />
-                        <span>Aadhar Checked</span>
+                        <span>Aadhar Verified</span>
                       </span>
                     </td>
                     <td className="p-3">
@@ -280,6 +351,130 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       )}
 
+      {/* Pooja Sets Management Tab (FIXED BLANK SCREEN BUG) */}
+      {activeTab === 'Pooja' && (
+        <div className="bg-white p-5 rounded-xl border border-[#C79A3B]/30 shadow-sm space-y-4">
+          <div className="flex justify-between items-center border-b border-[#C79A3B]/20 pb-3">
+            <div>
+              <h3 className="font-heading font-bold text-base text-[#5C1A1A] flex items-center space-x-2">
+                <Package className="w-5 h-5 text-[#A6231A]" />
+                <span>Pooja Sets & Prasadam Management</span>
+              </h3>
+              <p className="text-xs text-[#6E655D]">Manage Archana kits, Abhishekam items, and Prasadam packages synced with Supabase database.</p>
+            </div>
+            <button
+              onClick={() => setShowNewPoojaModal(true)}
+              className="bg-[#A6231A] text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Add Pooja Kit</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {poojaSets.map((pooja) => (
+              <div key={pooja.id} className="p-4 rounded-xl border border-[#C79A3B]/30 bg-[#FBF4E7]/40 space-y-3 text-xs flex flex-col justify-between">
+                <div className="space-y-2">
+                  <div className="flex justify-between items-start">
+                    <span className="text-[10px] bg-[#5C1A1A] text-white px-2 py-0.5 rounded font-bold uppercase">{pooja.category}</span>
+                    <span className="font-heading font-extrabold text-base text-[#A6231A]">₹{pooja.price}</span>
+                  </div>
+                  <h4 className="font-heading font-bold text-sm text-[#3B2A22]">{pooja.title}</h4>
+                  <p className="text-[#6E655D] line-clamp-2">{pooja.description}</p>
+                  
+                  <div className="border-t border-gray-200 pt-2 space-y-1">
+                    <p className="font-bold text-[#5C1A1A] text-[11px]">Included Items:</p>
+                    <ul className="list-disc list-inside text-[11px] text-[#6E655D]">
+                      {pooja.includedItems?.map((item, idx) => (
+                        <li key={idx}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-[#C79A3B]/20 flex justify-end space-x-2">
+                  <button
+                    onClick={() => setEditingPooja(pooja)}
+                    className="bg-[#5C1A1A] text-white px-3 py-1 rounded text-xs font-bold"
+                  >
+                    Edit Kit
+                  </button>
+                  <button
+                    onClick={() => handleDeletePooja(pooja.id)}
+                    className="bg-red-700 text-white px-2.5 py-1 rounded text-xs font-bold hover:bg-red-800"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Customer Onboarding Profiles Tab (ROLE-BASED ADMIN VIEW) */}
+      {activeTab === 'Profiles' && (
+        <div className="bg-white p-5 rounded-xl border border-[#C79A3B]/30 shadow-sm space-y-4">
+          <div className="flex justify-between items-center border-b border-[#C79A3B]/20 pb-3">
+            <div>
+              <h3 className="font-heading font-bold text-base text-[#5C1A1A] flex items-center space-x-2">
+                <UserCheck className="w-5 h-5 text-[#A6231A]" />
+                <span>Registered Customer Onboarding Profiles</span>
+              </h3>
+              <p className="text-xs text-[#6E655D]">Role-Based Access: Admin master view of all onboarded devotees & saved passengers.</p>
+            </div>
+            <button
+              onClick={fetchProfiles}
+              className="bg-[#5C1A1A] text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Refresh Profiles</span>
+            </button>
+          </div>
+
+          {loadingProfiles ? (
+            <p className="text-center py-6 text-xs text-[#6E655D]">Loading registered customer profiles from Supabase...</p>
+          ) : customerProfiles.length === 0 ? (
+            <div className="text-center py-8 bg-[#FBF4E7]/50 rounded-xl space-y-2">
+              <Users className="w-8 h-8 text-[#C79A3B] mx-auto" />
+              <p className="font-bold text-sm text-[#5C1A1A]">No customer profiles registered yet in database.</p>
+              <p className="text-xs text-[#6E655D]">Profiles onboarded by customers will appear here for Admin review.</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left">
+                <thead className="bg-[#FBF4E7] text-[#5C1A1A] font-bold uppercase border-b border-[#C79A3B]/30">
+                  <tr>
+                    <th className="p-3">Devotee Name</th>
+                    <th className="p-3">Email</th>
+                    <th className="p-3">Mobile Phone</th>
+                    <th className="p-3">Role</th>
+                    <th className="p-3">Saved Passengers</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {customerProfiles.map((prof, idx) => (
+                    <tr key={prof.id || idx} className="hover:bg-gray-50">
+                      <td className="p-3 font-bold text-[#3B2A22]">{prof.name}</td>
+                      <td className="p-3 text-[#6E655D]">{prof.email}</td>
+                      <td className="p-3 font-mono text-[#5C1A1A]">{prof.phone || 'N/A'}</td>
+                      <td className="p-3">
+                        <span className="bg-[#3E7B4F] text-white text-[10px] font-extrabold px-2 py-0.5 rounded uppercase">
+                          {prof.role || 'customer'}
+                        </span>
+                      </td>
+                      <td className="p-3 font-bold text-[#A6231A]">
+                        {prof.savedPassengers?.length || 0} Devotees Saved
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Bus Fleet GPS Simulation Tab */}
       {activeTab === 'BusFleet' && (
         <div className="bg-white p-5 rounded-xl border border-[#C79A3B]/30 shadow-sm space-y-4">
@@ -293,7 +488,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <div key={b.id} className="bg-[#5C1A1A] text-white p-4 rounded-xl space-y-3">
                 <div className="flex justify-between items-start border-b border-white/10 pb-2">
                   <div>
-                    <span className="text-[10px] text-[#C79A3B] font-bold uppercase">{b.busNumber}</span>
+                    <span className="text-[10px] text-[#C79A3B] font-bold uppercase">{b.busNumber || 'TN 01 AK 7788'}</span>
                     <h4 className="font-heading font-bold text-sm text-[#FBF4E7]">{b.templeName}</h4>
                   </div>
                   <span className="bg-[#3E7B4F] text-white text-[10px] font-bold px-2 py-0.5 rounded">GPS Active</span>
@@ -302,7 +497,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <div className="text-xs space-y-1">
                   <p className="text-[#FBF4E7]/90"><strong>Current GPS:</strong> {b.busLocation?.currentLocation || 'En Route'}</p>
                   <p className="text-[#C79A3B]"><strong>Next Boarding Stop:</strong> {b.pickupPoint}</p>
-                  <p className="text-[#FBF4E7]/80">Captain: {b.driverName} ({b.driverPhone})</p>
+                  <p className="text-[#FBF4E7]/80">Captain: {b.driverName || 'Murugan'} ({b.driverPhone || '+91 94440 12345'})</p>
                 </div>
               </div>
             ))}
@@ -350,7 +545,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               <div>
-                <label className="block font-bold text-[#3B2A22]">Crowd Level Alert</label>
+                <label className="block font-bold text-[#3B2A22]">Crowd Level Alert (Live Supabase Sync)</label>
                 <select
                   value={editingTrip.crowdLevel}
                   onChange={(e) => setEditingTrip({ ...editingTrip, crowdLevel: e.target.value as CrowdLevel })}
@@ -375,7 +570,63 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 type="submit"
                 className="flex-1 bg-[#A6231A] text-white py-2 rounded text-xs font-bold"
               >
-                Save Changes
+                Save & Persist to Supabase
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Edit Pooja Set Modal */}
+      {editingPooja && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <form onSubmit={handleSavePooja} className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 border-2 border-[#C79A3B]">
+            <h3 className="font-heading font-bold text-lg text-[#5C1A1A]">Edit Pooja Kit Details</h3>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="block font-bold text-[#3B2A22]">Title</label>
+                <input
+                  type="text"
+                  value={editingPooja.title}
+                  onChange={(e) => setEditingPooja({ ...editingPooja, title: e.target.value })}
+                  className="w-full bg-[#FBF4E7] p-2 rounded border border-[#C79A3B]/40 font-bold"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-[#3B2A22]">Price (₹)</label>
+                <input
+                  type="number"
+                  value={editingPooja.price}
+                  onChange={(e) => setEditingPooja({ ...editingPooja, price: Number(e.target.value) })}
+                  className="w-full bg-[#FBF4E7] p-2 rounded border border-[#C79A3B]/40 font-bold"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-[#3B2A22]">Description</label>
+                <textarea
+                  value={editingPooja.description}
+                  onChange={(e) => setEditingPooja({ ...editingPooja, description: e.target.value })}
+                  className="w-full bg-[#FBF4E7] p-2 rounded border border-[#C79A3B]/40 font-bold h-20"
+                />
+              </div>
+            </div>
+
+            <div className="flex gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setEditingPooja(null)}
+                className="flex-1 bg-gray-100 text-[#3B2A22] py-2 rounded text-xs font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="flex-1 bg-[#A6231A] text-white py-2 rounded text-xs font-bold"
+              >
+                Save & Sync to Supabase
               </button>
             </div>
           </form>
@@ -394,7 +645,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               city: formData.get('city') as string,
               state: 'Tamil Nadu',
               category: 'Popular Day Trip',
-              image: './madurai.jpg', // Placeholder
+              image: 'https://images.unsplash.com/photo-1609766857041-ed402ea8069a?auto=format&fit=crop&q=80&w=1200',
               pricePerSeat: Number(formData.get('price')),
               departureTime: '05:00 AM',
               returnTime: '09:00 PM',
@@ -411,6 +662,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               reviewCount: 0
             };
             setTrips(prev => [...prev, newTrip]);
+            upsertTripInSupabase(newTrip);
             setShowNewTripModal(false);
           }} className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 border-2 border-[#C79A3B]">
             <h3 className="font-heading font-bold text-lg text-[#5C1A1A]">Add New Day Trip Package</h3>
@@ -423,7 +675,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   required
                   placeholder="e.g. Kanchipuram Divya Desam Tour"
-                  className="w-full bg-[#FBF4E7] p-2 rounded border border-[#C79A3B]/40 font-bold placeholder-[#C79A3B]/60"
+                  className="w-full bg-[#FBF4E7] p-2 rounded border border-[#C79A3B]/40 font-bold"
                 />
               </div>
 
@@ -435,7 +687,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     type="number"
                     required
                     placeholder="e.g. 1500"
-                    className="w-full bg-[#FBF4E7] p-2 rounded border border-[#C79A3B]/40 font-bold placeholder-[#C79A3B]/60"
+                    className="w-full bg-[#FBF4E7] p-2 rounded border border-[#C79A3B]/40 font-bold"
                   />
                 </div>
 
@@ -446,7 +698,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     type="number"
                     required
                     placeholder="e.g. 25"
-                    className="w-full bg-[#FBF4E7] p-2 rounded border border-[#C79A3B]/40 font-bold placeholder-[#C79A3B]/60"
+                    className="w-full bg-[#FBF4E7] p-2 rounded border border-[#C79A3B]/40 font-bold"
                   />
                 </div>
               </div>
@@ -458,7 +710,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   required
                   placeholder="e.g. Kanchipuram"
-                  className="w-full bg-[#FBF4E7] p-2 rounded border border-[#C79A3B]/40 font-bold placeholder-[#C79A3B]/60"
+                  className="w-full bg-[#FBF4E7] p-2 rounded border border-[#C79A3B]/40 font-bold"
                 />
               </div>
             </div>
@@ -475,7 +727,102 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 type="submit"
                 className="flex-1 bg-[#A6231A] text-white py-2 rounded text-xs font-bold"
               >
-                Create Package
+                Create & Save to Supabase
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Add New Pooja Modal */}
+      {showNewPoojaModal && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <form onSubmit={(e) => {
+            e.preventDefault();
+            const formData = new FormData(e.currentTarget);
+            const newPooja: PoojaSet = {
+              id: 'pooja-' + Date.now(),
+              title: formData.get('title') as string,
+              price: Number(formData.get('price')),
+              category: formData.get('category') as any || 'Archana',
+              description: formData.get('description') as string,
+              image: 'https://images.unsplash.com/photo-1609766857041-ed402ea8069a?auto=format&fit=crop&q=80&w=1200',
+              includedItems: (formData.get('included') as string).split(',').map(s => s.trim())
+            };
+            setPoojaSets(prev => [...prev, newPooja]);
+            upsertPoojaInSupabase(newPooja);
+            setShowNewPoojaModal(false);
+          }} className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 border-2 border-[#C79A3B]">
+            <h3 className="font-heading font-bold text-lg text-[#5C1A1A]">Add New Pooja Set</h3>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="block font-bold text-[#3B2A22]">Title</label>
+                <input
+                  name="title"
+                  type="text"
+                  required
+                  placeholder="e.g. Special Deepam Kit"
+                  className="w-full bg-[#FBF4E7] p-2 rounded border border-[#C79A3B]/40 font-bold"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block font-bold text-[#3B2A22]">Price (₹)</label>
+                  <input
+                    name="price"
+                    type="number"
+                    required
+                    placeholder="351"
+                    className="w-full bg-[#FBF4E7] p-2 rounded border border-[#C79A3B]/40 font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-[#3B2A22]">Category</label>
+                  <select name="category" className="w-full bg-[#FBF4E7] p-2 rounded border border-[#C79A3B]/40 font-bold">
+                    <option value="Archana">Archana</option>
+                    <option value="Abhishekam">Abhishekam</option>
+                    <option value="Homam">Homam</option>
+                    <option value="Prasadam">Prasadam</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-[#3B2A22]">Description</label>
+                <textarea
+                  name="description"
+                  required
+                  placeholder="Description of the pooja kit..."
+                  className="w-full bg-[#FBF4E7] p-2 rounded border border-[#C79A3B]/40 font-bold h-16"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-[#3B2A22]">Included Items (Comma Separated)</label>
+                <input
+                  name="included"
+                  type="text"
+                  placeholder="Flowers, Ghee lamps, Kumkum"
+                  className="w-full bg-[#FBF4E7] p-2 rounded border border-[#C79A3B]/40 font-bold"
+                />
+              </div>
+            </div>
+
+            <div className="flex gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowNewPoojaModal(false)}
+                className="flex-1 bg-gray-100 text-[#3B2A22] py-2 rounded text-xs font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="flex-1 bg-[#A6231A] text-white py-2 rounded text-xs font-bold"
+              >
+                Save Pooja Kit to Supabase
               </button>
             </div>
           </form>

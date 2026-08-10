@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { UserProfile, Passenger } from '../types';
+import { upsertProfileInSupabase } from '../lib/supabase';
 import { User, Plus, Trash2, ShieldCheck, Heart, X, BookmarkPlus, CheckCircle2 } from 'lucide-react';
 
 interface UserProfileModalProps {
@@ -23,20 +24,22 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ user, setUse
     e.preventDefault();
     if (!newPassenger.name.trim()) return;
 
-    setUser((prev) => ({
-      ...prev,
-      savedPassengers: [...prev.savedPassengers, { ...newPassenger, id: `p-${Date.now()}` }]
-    }));
+    const updatedPassengers = [...user.savedPassengers, { ...newPassenger, id: `p-${Date.now()}` }];
+    const updatedUser: UserProfile = { ...user, savedPassengers: updatedPassengers };
+
+    setUser(updatedUser);
+    upsertProfileInSupabase(updatedUser);
 
     setNewPassenger({ name: '', age: 30, gender: 'Male', phone: '', aadharNumber: '', relationship: 'Family' });
     setShowAddForm(false);
   };
 
   const handleDeletePassenger = (name: string) => {
-    setUser((prev) => ({
-      ...prev,
-      savedPassengers: prev.savedPassengers.filter((p) => p.name !== name)
-    }));
+    const updatedPassengers = user.savedPassengers.filter((p) => p.name !== name);
+    const updatedUser: UserProfile = { ...user, savedPassengers: updatedPassengers };
+
+    setUser(updatedUser);
+    upsertProfileInSupabase(updatedUser);
   };
 
   return (
