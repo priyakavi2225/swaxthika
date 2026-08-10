@@ -51,7 +51,17 @@ const TESTIMONIALS = [
 
 export default function App() {
   // Navigation & View State
-  const [currentTab, setCurrentTab] = useState<string>('home');
+  const [currentTab, setCurrentTab] = useState<string>(() => {
+    const path = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+    if (path === 'temples') return 'temples';
+    if (path === 'trips') return 'trips';
+    if (path === 'pooja-shop' || path === 'pooja-sets') return 'pooja-sets';
+    if (path === 'my-bookings') return 'my-bookings';
+    if (path === 'about-us' || path === 'about') return 'about';
+    if (path === 'contact') return 'contact';
+    if (path === 'console' || path === 'admin') return 'console';
+    return 'home';
+  });
   const [isAdmin, setIsAdmin] = useState<boolean>(() => {
     const path = window.location.pathname.toLowerCase();
     return (path.includes('/console') || path.includes('/admin')) && localStorage.getItem('swaxthika_admin_authenticated') === 'true';
@@ -113,7 +123,7 @@ export default function App() {
   // FAQ open accordion state
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
-  // Dynamically update document title for active page
+  // Dynamically update document title and sync URL subpath for active page
   useEffect(() => {
     const titles: Record<string, string> = {
       home: "Swaxthika Travel | South India's #1 Devotional Day Trip Platform",
@@ -126,7 +136,41 @@ export default function App() {
       console: "Operations Console | Swaxthika Travel"
     };
     document.title = titles[currentTab] || "Swaxthika Travel";
+
+    const pathMap: Record<string, string> = {
+      home: '/',
+      temples: '/temples',
+      trips: '/trips',
+      'pooja-sets': '/pooja-shop',
+      'my-bookings': '/my-bookings',
+      about: '/about',
+      contact: '/contact',
+      console: '/console'
+    };
+    const targetPath = pathMap[currentTab] || '/';
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
   }, [currentTab]);
+
+  // Listen to browser Back/Forward popstate changes to update currentTab state
+  useEffect(() => {
+    const handlePopState = () => {
+      const path = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+      let tab = 'home';
+      if (path === 'temples') tab = 'temples';
+      else if (path === 'trips') tab = 'trips';
+      else if (path === 'pooja-shop' || path === 'pooja-sets') tab = 'pooja-sets';
+      else if (path === 'my-bookings') tab = 'my-bookings';
+      else if (path === 'about-us' || path === 'about') tab = 'about';
+      else if (path === 'contact') tab = 'contact';
+      else if (path === 'console' || path === 'admin') tab = 'console';
+      
+      setCurrentTab(tab);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   // Listen for Supabase Auth state changes (e.g. Google OAuth redirect return)
   useEffect(() => {

@@ -139,7 +139,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleAdminLogin} className="p-6 space-y-4 text-xs">
+        <form onSubmit={handleAdminLogin} className="p-6 space-y-4 text-xs" autoComplete="off">
           
           {errorMsg && (
             <div className="bg-[#A6231A]/40 border border-[#A6231A] text-red-100 p-3 rounded-xl flex items-start space-x-2 font-bold shadow-md">
@@ -159,7 +159,8 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@swaxthika.com"
+                placeholder="Enter Administrator Email"
+                autoComplete="new-password"
                 className="w-full bg-[#3B2A22] text-[#FBF4E7] pl-10 pr-3 py-3 rounded-xl border border-[#C79A3B]/50 font-bold text-sm focus:outline-none focus:border-[#C79A3B] transition-colors"
               />
             </div>
@@ -176,7 +177,8 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder="Enter Security Password"
+                autoComplete="new-password"
                 className="w-full bg-[#3B2A22] text-[#FBF4E7] pl-10 pr-3 py-3 rounded-xl border border-[#C79A3B]/50 font-bold text-sm focus:outline-none focus:border-[#C79A3B] transition-colors"
               />
             </div>
