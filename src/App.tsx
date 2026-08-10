@@ -94,6 +94,48 @@ export default function App() {
   // FAQ open accordion state
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
+  // Listen for Supabase Auth state changes (e.g. Google OAuth redirect return)
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) {
+        const loggedUser: UserProfile = {
+          id: session.user.id,
+          name: session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'Devotee',
+          email: session.user.email || '',
+          phone: session.user.user_metadata?.phone || '',
+          role: session.user.user_metadata?.role || 'customer',
+          savedPassengers: [],
+          wishlist: []
+        };
+        setUser(loggedUser);
+        localStorage.setItem('swaxthika_current_user', JSON.stringify(loggedUser));
+        if (window.location.search.includes('error') || window.location.hash.includes('access_token')) {
+          window.history.replaceState({}, '', window.location.pathname);
+        }
+      }
+    });
+
+    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        const loggedUser: UserProfile = {
+          id: session.user.id,
+          name: session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'Devotee',
+          email: session.user.email || '',
+          phone: session.user.user_metadata?.phone || '',
+          role: session.user.user_metadata?.role || 'customer',
+          savedPassengers: [],
+          wishlist: []
+        };
+        setUser(loggedUser);
+        localStorage.setItem('swaxthika_current_user', JSON.stringify(loggedUser));
+      }
+    });
+
+    return () => {
+      authListener?.subscription.unsubscribe();
+    };
+  }, []);
+
   // Strict Route Guard: Auto-redirect unauthorized users to /console
   useEffect(() => {
     const path = window.location.pathname.toLowerCase();

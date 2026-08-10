@@ -1,5 +1,5 @@
 -- ============================================================================
--- SWAXTHIKA TRAVEL - FULL SUPABASE AUTH & DATABASE SCHEMA (IDEMPOTENT)
+-- SWAXTHIKA TRAVEL - FULL SUPABASE AUTH & DATABASE SCHEMA (IDEMPOTENT & BULLETPROOF)
 -- Execute this SQL script in your Supabase SQL Editor:
 -- https://supabase.com/dashboard/project/_/sql/new
 -- ============================================================================
@@ -34,8 +34,8 @@ BEGIN
   INSERT INTO public.user_profiles (id, email, full_name, phone, role, saved_passengers)
   VALUES (
     NEW.id,
-    NEW.email,
-    COALESCE(NEW.raw_user_meta_data->>'full_name', NEW.raw_user_meta_data->>'name', split_part(NEW.email, '@', 1)),
+    COALESCE(NEW.email, ''),
+    COALESCE(NEW.raw_user_meta_data->>'full_name', NEW.raw_user_meta_data->>'name', split_part(COALESCE(NEW.email, ''), '@', 1)),
     COALESCE(NEW.raw_user_meta_data->>'phone', ''),
     COALESCE(NEW.raw_user_meta_data->>'role', 'customer'),
     COALESCE((NEW.raw_user_meta_data->'saved_passengers')::jsonb, '[]'::jsonb)
@@ -45,6 +45,9 @@ BEGIN
     full_name = COALESCE(EXCLUDED.full_name, public.user_profiles.full_name),
     phone = COALESCE(EXCLUDED.phone, public.user_profiles.phone),
     updated_at = now();
+  RETURN NEW;
+EXCEPTION WHEN OTHERS THEN
+  -- Safeguard: ensure trigger exception never blocks auth.users user creation
   RETURN NEW;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
