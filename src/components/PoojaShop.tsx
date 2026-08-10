@@ -6,9 +6,10 @@ import { PoojaDetailsModal } from './PoojaDetailsModal';
 interface PoojaShopProps {
   poojaSets: PoojaSet[];
   openBookingFlow: () => void;
+  onCheckout?: (booking: any) => void;
 }
 
-export const PoojaShop: React.FC<PoojaShopProps> = ({ poojaSets, openBookingFlow }) => {
+export const PoojaShop: React.FC<PoojaShopProps> = ({ poojaSets, openBookingFlow, onCheckout }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchTerm, setSearchTerm] = useState('');
   const [cart, setCart] = useState<{ [key: string]: number }>({});
@@ -40,6 +41,41 @@ export const PoojaShop: React.FC<PoojaShopProps> = ({ poojaSets, openBookingFlow
   const cartTotal = poojaSets.reduce((sum, set) => sum + (cart[set.id] || 0) * set.price, 0);
 
   const handleCheckout = () => {
+    if (onCheckout && cartItemsCount > 0) {
+      const selectedPoojas = Object.entries(cart).map(([id, quantity]) => {
+        const pooja = poojaSets.find(p => p.id === id);
+        return {
+          poojaId: id,
+          quantity,
+          price: pooja ? pooja.price : 0
+        };
+      });
+
+      const fakeBooking = {
+        id: 'pooja-order-' + Date.now(),
+        tripId: 'standalone-pooja',
+        templeName: 'Standalone Pooja Order',
+        travelDate: new Date().toISOString().split('T')[0],
+        pickupPoint: '',
+        passengers: [],
+        seatNumbers: [],
+        selectedPoojaSets: selectedPoojas,
+        pricing: {
+          seatTotal: 0,
+          poojaTotal: cartTotal,
+          serviceFee: 0,
+          gst: Math.round(cartTotal * 0.05),
+          grandTotal: cartTotal + Math.round(cartTotal * 0.05)
+        },
+        paymentStatus: 'Paid' as const,
+        paymentMethod: 'UPI' as const,
+        qrCode: 'pooja-qr-' + Date.now(),
+        status: 'Confirmed' as const
+      };
+      
+      onCheckout(fakeBooking);
+    }
+    
     setCheckoutSuccess(true);
     setTimeout(() => {
       setCheckoutSuccess(false);
