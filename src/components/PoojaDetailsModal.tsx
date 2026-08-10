@@ -30,6 +30,9 @@ export const PoojaDetailsModal: React.FC<PoojaDetailsModalProps> = ({
           <img 
             src={poojaSet.image} 
             alt={poojaSet.title}
+            onError={(e) => {
+              e.currentTarget.src = 'https://images.unsplash.com/photo-1609342124318-7b99c0d7506c?q=80&w=800&auto=format&fit=crop';
+            }}
             className="w-full h-full object-cover"
           />
 

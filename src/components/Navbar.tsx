@@ -233,19 +233,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span>{currentUser?.name ? currentUser.name.split(' ')[0] : 'Sign In / Onboarding'}</span>
             </button>
 
-            {/* Console Trigger - Visible for operations manager / console access */}
-            <button
-              onClick={() => {
-                window.history.pushState({}, '', '/console');
-                if (onOpenAdminAuth) onOpenAdminAuth();
-              }}
-              className="px-2.5 py-1.5 rounded-lg bg-[#A6231A]/40 hover:bg-[#A6231A] border border-[#C79A3B]/60 text-[#C79A3B] hover:text-white transition-all text-xs font-bold flex items-center space-x-1.5"
-              title="Operations Console Gate (/console)"
-            >
-              <ShieldCheck className="w-4 h-4 text-[#C79A3B]" />
-              <span className="hidden md:inline">Console</span>
-            </button>
-
           </div>
         ) : (
           /* Console Active Header Mode */
@@ -318,21 +305,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 if (onOpenCustomerAuth) onOpenCustomerAuth();
                 setMobileMenuOpen(false);
               }}
-              className="flex-1 bg-white/10 hover:bg-white/15 text-white py-2 rounded-lg text-xs font-medium flex items-center justify-center space-x-1.5 border border-white/10"
+              className="w-full bg-white/10 hover:bg-white/15 text-white py-2.5 rounded-lg text-xs font-medium flex items-center justify-center space-x-1.5 border border-white/10"
             >
               <User className="w-3.5 h-3.5 text-[#C79A3B]" />
-              <span>Devotee Onboarding</span>
-            </button>
-
-            <button
-              onClick={() => {
-                if (onOpenAdminAuth) onOpenAdminAuth();
-                setMobileMenuOpen(false);
-              }}
-              className="bg-[#A6231A] text-white p-2 rounded-lg text-xs font-bold border border-[#C79A3B]/50"
-              title="Admin Portal"
-            >
-              <ShieldCheck className="w-4 h-4 text-[#C79A3B]" />
+              <span>Devotee Onboarding / Sign In</span>
             </button>
           </div>
         </div>
