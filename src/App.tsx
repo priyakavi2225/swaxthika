@@ -29,6 +29,27 @@ import { AdminLoginModal } from './components/AdminLoginModal';
 // Icons
 import { Sparkles, Star, ShieldCheck, Heart, Clock, ChevronRight, ChevronLeft, MapPin, Users, HelpCircle, ChevronDown, CheckCircle2, MessageSquare, Compass, X } from 'lucide-react';
 
+const TESTIMONIALS = [
+  {
+    name: 'Srinivasan & Kamala Ammal',
+    location: 'Chennai',
+    trip: 'Tirupati VIP Darshan Tour',
+    comment: 'At age 72, standing in long queues was impossible for us. Swaxthika Travel handled our VIP entry pass and low-floor bus boarding so comfortably. God bless the team!'
+  },
+  {
+    name: 'Karthik & Meenakshi',
+    location: 'Bengaluru',
+    trip: 'Madurai & Rameshwaram Express',
+    comment: 'The 22 Holy Tirthas bath guide in Rameshwaram was top class. Punctual bus departure, excellent vegetarian lunch, and smooth return!'
+  },
+  {
+    name: 'Anand Kumar',
+    location: 'Hyderabad',
+    trip: 'Tanjore Big Temple & Chidambaram',
+    comment: 'Very professional. The driver and guide were courteous. Pre-booked pooja sets were fresh and handed over right before entering Chidambaram Nataraja temple.'
+  }
+];
+
 export default function App() {
   // Navigation & View State
   const [currentTab, setCurrentTab] = useState<string>('home');
@@ -156,6 +177,17 @@ export default function App() {
       }
     }
   }, []);
+
+  // Testimonial Carousel State
+  const [testimonialIndex, setTestimonialIndex] = useState(0);
+
+  useEffect(() => {
+    if (currentTab !== 'home') return;
+    const interval = setInterval(() => {
+      setTestimonialIndex((prev) => (prev + 1) % TESTIMONIALS.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [currentTab]);
 
   // Fetch data from Supabase on mount & seed database
   useEffect(() => {
@@ -640,27 +672,27 @@ export default function App() {
                 <section className="bg-[#FBF4E7] text-[#3B2A22] pt-0 pb-12">
                   
                   {/* Decorative Full-Width Banner with CTA */}
-                  <div className="w-full relative mb-12 h-[400px] md:h-[450px] lg:h-[500px] border-b-2 border-[#C79A3B]/30 shadow-sm overflow-hidden flex items-center justify-center bg-transparent">
+                  <div className="w-full relative mb-12 min-h-[250px] sm:min-h-[300px] md:h-[450px] lg:h-[500px] border-b-2 border-[#C79A3B]/30 shadow-sm overflow-hidden flex items-center justify-center bg-[#FBF4E7]">
                     {/* Full Background Image */}
                     <div className="absolute inset-0 w-full h-full">
                       <img 
                         src="./sacred-banner-bg.jpg" 
                         alt="Sacred Journey Banner" 
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-contain md:object-cover md:object-center opacity-70 md:opacity-100"
                       />
                     </div>
 
-                    <div className="relative z-10 flex flex-col items-center justify-center text-center px-4 w-full h-full">
-                      <h2 className="font-heading font-extrabold text-3xl md:text-5xl lg:text-6xl text-[#5C1A1A] mb-6 drop-shadow-md">
+                    <div className="relative z-10 flex flex-col items-center justify-center text-center px-2 sm:px-4 w-full h-full">
+                      <h2 className="font-heading font-extrabold text-xl sm:text-3xl md:text-5xl lg:text-6xl text-[#5C1A1A] mb-3 sm:mb-6 drop-shadow-md">
                         Begin Your Sacred Journey
                       </h2>
-                      <div className="flex flex-col sm:flex-row gap-3">
+                      <div className="flex flex-row gap-2 sm:gap-3 md:gap-3">
                         <button
                           onClick={() => {
                             setCurrentTab('trips');
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                           }}
-                          className="sacred-btn bg-[#A6231A] hover:bg-[#801B14] text-white px-6 py-2.5 md:px-8 md:py-3 rounded-xl text-sm md:text-base font-heading font-extrabold border-2 border-[#C79A3B] shadow-xl transition-all hover:scale-105 uppercase tracking-wide"
+                          className="sacred-btn bg-[#A6231A] hover:bg-[#801B14] text-white px-3 py-1.5 sm:px-6 sm:py-2.5 md:px-8 md:py-3 rounded-lg sm:rounded-xl text-[10px] sm:text-sm md:text-base font-heading font-extrabold border sm:border-2 border-[#C79A3B] shadow-lg sm:shadow-xl transition-all hover:scale-105 uppercase tracking-wide whitespace-nowrap w-fit"
                         >
                           Book My Trip
                         </button>
@@ -669,7 +701,7 @@ export default function App() {
                             setCurrentTab('dharisanam');
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                           }}
-                          className="sacred-btn bg-[#FBF4E7] hover:bg-[#EADDCE] text-[#5C1A1A] px-6 py-2.5 md:px-8 md:py-3 rounded-xl text-sm md:text-base font-heading font-extrabold border-2 border-[#C79A3B] shadow-xl transition-all hover:scale-105 uppercase tracking-wide"
+                          className="sacred-btn bg-[#FBF4E7] hover:bg-[#EADDCE] text-[#5C1A1A] px-3 py-1.5 sm:px-6 sm:py-2.5 md:px-8 md:py-3 rounded-lg sm:rounded-xl text-[10px] sm:text-sm md:text-base font-heading font-extrabold border sm:border-2 border-[#C79A3B] shadow-lg sm:shadow-xl transition-all hover:scale-105 uppercase tracking-wide whitespace-nowrap w-fit"
                         >
                           Dharisanam
                         </button>
@@ -691,7 +723,7 @@ export default function App() {
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      {temples.map((temple) => (
+                      {temples.slice(0, 4).map((temple) => (
                         <div
                           key={temple.id}
                           className="bg-white rounded-2xl border border-[#C79A3B]/40 p-5 space-y-3 shadow-sm hover:shadow-md hover:border-[#C79A3B] transition-all cursor-pointer group"
@@ -718,6 +750,19 @@ export default function App() {
                         </div>
                       ))}
                     </div>
+
+                    <div className="text-center pt-6">
+                      <button
+                        onClick={() => {
+                          setCurrentTab('temples');
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        className="sacred-btn bg-white hover:bg-[#FBF4E7] text-[#5C1A1A] px-8 py-3 rounded-xl text-sm font-heading font-extrabold border-2 border-[#C79A3B] shadow-sm transition-all hover:scale-105 uppercase tracking-wide inline-flex items-center space-x-2"
+                      >
+                        <span>View All Sacred Temples</span>
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                 </section>
 
@@ -728,36 +773,51 @@ export default function App() {
                     <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#5C1A1A]">Devotee Experiences & Reviews</h2>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    {[
-                      {
-                        name: 'Srinivasan & Kamala Ammal',
-                        location: 'Chennai',
-                        trip: 'Tirupati VIP Darshan Tour',
-                        comment: 'At age 72, standing in long queues was impossible for us. Swaxthika Travel handled our VIP entry pass and low-floor bus boarding so comfortably. God bless the team!'
-                      },
-                      {
-                        name: 'Karthik & Meenakshi',
-                        location: 'Bengaluru',
-                        trip: 'Madurai & Rameshwaram Express',
-                        comment: 'The 22 Holy Tirthas bath guide in Rameshwaram was top class. Punctual bus departure, excellent vegetarian lunch, and smooth return!'
-                      },
-                      {
-                        name: 'Anand Kumar',
-                        location: 'Hyderabad',
-                        trip: 'Tanjore Big Temple & Chidambaram',
-                        comment: 'Very professional. The driver and guide were courteous. Pre-booked pooja sets were fresh and handed over right before entering Chidambaram Nataraja temple.'
-                      }
-                    ].map((review, idx) => (
-                      <div key={idx} className="sacred-card aspect-square flex flex-col justify-center items-center text-center bg-white p-6 md:p-8 rounded-2xl border-2 border-[#C79A3B]/40 space-y-4 shadow-lg hover:shadow-xl transition-shadow">
-                        <p className="text-[#3B2A22] font-extrabold text-sm md:text-base leading-relaxed drop-shadow-sm px-2">"{review.comment}"</p>
-                        <div className="pt-4 border-t-2 border-[#C79A3B]/30 w-12 mx-auto"></div>
-                        <div>
-                          <strong className="block text-[#A6231A] font-heading font-extrabold text-base md:text-lg drop-shadow-sm">{review.name}</strong>
-                          <span className="text-[10px] sm:text-xs text-[#5C1A1A] font-bold mt-1.5 block uppercase tracking-wider">{review.trip} <br/> ({review.location})</span>
-                        </div>
+                  <div className="relative max-w-4xl mx-auto px-4 md:px-12">
+                    <div className="overflow-hidden rounded-3xl">
+                      <div 
+                        className="flex transition-transform duration-700 ease-in-out" 
+                        style={{ transform: `translateX(-${testimonialIndex * 100}%)` }}
+                      >
+                        {TESTIMONIALS.map((review, idx) => (
+                          <div key={idx} className="w-full shrink-0 px-2 py-4">
+                            <div className="sacred-card flex flex-col justify-center items-center text-center bg-white p-8 md:p-12 rounded-3xl border-2 border-[#C79A3B]/40 space-y-6 shadow-lg relative min-h-[300px]">
+                              <p className="text-[#3B2A22] font-extrabold text-lg md:text-xl leading-relaxed drop-shadow-sm px-2 italic">"{review.comment}"</p>
+                              <div className="pt-4 border-t-2 border-[#C79A3B]/30 w-16 mx-auto"></div>
+                              <div>
+                                <strong className="block text-[#A6231A] font-heading font-extrabold text-xl md:text-2xl drop-shadow-sm">{review.name}</strong>
+                                <span className="text-xs md:text-sm text-[#5C1A1A] font-bold mt-2 block uppercase tracking-wider">{review.trip} <br className="md:hidden" /> <span className="hidden md:inline">•</span> {review.location}</span>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
                       </div>
-                    ))}
+                    </div>
+
+                    {/* Navigation Buttons */}
+                    <button 
+                      onClick={() => setTestimonialIndex((prev) => (prev - 1 + TESTIMONIALS.length) % TESTIMONIALS.length)}
+                      className="absolute top-1/2 left-0 transform -translate-y-1/2 bg-white text-[#5C1A1A] p-2 rounded-full shadow-lg border border-[#C79A3B]/30 hover:bg-[#FBF4E7] transition-all z-10"
+                    >
+                      <ChevronLeft className="w-6 h-6" />
+                    </button>
+                    <button 
+                      onClick={() => setTestimonialIndex((prev) => (prev + 1) % TESTIMONIALS.length)}
+                      className="absolute top-1/2 right-0 transform -translate-y-1/2 bg-white text-[#5C1A1A] p-2 rounded-full shadow-lg border border-[#C79A3B]/30 hover:bg-[#FBF4E7] transition-all z-10"
+                    >
+                      <ChevronRight className="w-6 h-6" />
+                    </button>
+
+                    {/* Dots */}
+                    <div className="flex justify-center space-x-2 mt-6">
+                      {TESTIMONIALS.map((_, idx) => (
+                        <button
+                          key={idx}
+                          onClick={() => setTestimonialIndex(idx)}
+                          className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${testimonialIndex === idx ? 'bg-[#A6231A] w-6' : 'bg-[#C79A3B]/50 hover:bg-[#C79A3B]'}`}
+                        />
+                      ))}
+                    </div>
                   </div>
                 </section>
 
