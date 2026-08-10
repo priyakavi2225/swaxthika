@@ -141,13 +141,13 @@ export const Step3SeatsPassengers: React.FC<Step3Props> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-24 sm:pb-0">
       
       <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
         <div className="flex items-start gap-4">
           <button
             onClick={onBack}
-            className="text-xs text-[#5C1A1A] hover:bg-[#5C1A1A]/10 flex items-center justify-center font-bold px-3 py-1.5 rounded-lg border border-[#C79A3B]/40 transition-colors space-x-1 shrink-0"
+            className="touch-target text-xs text-[#5C1A1A] hover:bg-[#5C1A1A]/10 flex items-center justify-center font-bold px-3 py-1.5 rounded-lg border border-[#C79A3B]/40 transition-colors space-x-1 shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back</span>
@@ -180,23 +180,24 @@ export const Step3SeatsPassengers: React.FC<Step3Props> = ({
             </div>
           </div>
 
-          <div className="flex items-center space-x-4 bg-[#FBF4E7] p-1.5 rounded-lg border border-[#C79A3B]/30 self-start sm:self-auto">
+          <div className="flex items-center space-x-2 sm:space-x-4 bg-[#FBF4E7] p-1.5 rounded-lg border border-[#C79A3B]/30 self-start sm:self-auto">
             {/* Price per seat badge right next to controls */}
-            <div className="bg-[#A6231A] text-white px-3 py-1 rounded-md text-xs font-bold shadow-sm whitespace-nowrap">
+            <div className="bg-[#A6231A] text-white px-2.5 sm:px-3 py-1 rounded-md text-xs font-bold shadow-sm whitespace-nowrap">
               ₹{trip.pricePerSeat} / seat
             </div>
             
-            <div className="flex items-center space-x-3 border-l border-[#C79A3B]/30 pl-4">
+            <div className="flex items-center space-x-2 sm:space-x-3 border-l border-[#C79A3B]/30 pl-2 sm:pl-4">
               <button
                 type="button"
                 onClick={() => handleSeatCountChange(seatCount - 1)}
                 disabled={seatCount <= 1}
-                className="w-8 h-8 rounded-md bg-white text-[#5C1A1A] font-bold disabled:opacity-40 shadow-sm border border-[#C79A3B]/30 flex items-center justify-center text-base"
+                className="w-11 h-11 rounded-lg bg-white text-[#5C1A1A] font-bold disabled:opacity-40 shadow-sm border border-[#C79A3B]/40 flex items-center justify-center text-lg active:scale-95 transition-transform"
+                aria-label="Decrease seat count"
               >
                 -
               </button>
 
-              <span className="font-heading font-extrabold text-lg text-[#A6231A] px-2 min-w-[32px] text-center">
+              <span className="font-heading font-extrabold text-xl text-[#A6231A] px-2 min-w-[36px] text-center">
                 {seatCount}
               </span>
 
@@ -204,7 +205,8 @@ export const Step3SeatsPassengers: React.FC<Step3Props> = ({
                 type="button"
                 onClick={() => handleSeatCountChange(seatCount + 1)}
                 disabled={seatCount >= maxSeatsAllowed}
-                className="w-8 h-8 rounded-md bg-[#A6231A] text-white font-bold disabled:opacity-40 shadow-sm border border-[#C79A3B]/30 flex items-center justify-center text-base"
+                className="w-11 h-11 rounded-lg bg-[#A6231A] text-white font-bold disabled:opacity-40 shadow-sm border border-[#C79A3B]/40 flex items-center justify-center text-lg active:scale-95 transition-transform"
+                aria-label="Increase seat count"
               >
                 +
               </button>
@@ -275,7 +277,7 @@ export const Step3SeatsPassengers: React.FC<Step3Props> = ({
                       if (e.target.value) loadSavedPassenger(index, e.target.value);
                     }}
                     defaultValue=""
-                    className="bg-[#FBF4E7] text-[#5C1A1A] text-xs font-semibold p-1.5 rounded-md border border-[#C79A3B]/30 focus:outline-none"
+                    className="bg-[#FBF4E7] text-[#5C1A1A] text-xs font-semibold p-2.5 rounded-md border border-[#C79A3B]/30 focus:outline-none"
                   >
                     <option value="" disabled>-- Load Saved Family Member --</option>
                     {savedPassengers.map((saved, sIdx) => (
@@ -391,13 +393,31 @@ export const Step3SeatsPassengers: React.FC<Step3Props> = ({
         </div>
       )}
 
-      {/* Navigation Footer */}
-      <div className="pt-2 flex justify-end gap-3">
+      {/* Navigation Footer (Desktop / Tablet) */}
+      <div className="hidden sm:flex pt-2 justify-end gap-3">
         <button
           onClick={validateAndProceed}
-          className="sacred-btn bg-[#A6231A] hover:bg-[#801B14] text-white px-6 py-2.5 rounded-lg text-xs font-bold flex items-center space-x-2 border border-[#C79A3B]/40 shadow-md"
+          className="sacred-btn min-h-[44px] bg-[#A6231A] hover:bg-[#801B14] text-white px-6 py-2.5 rounded-lg text-xs sm:text-sm font-bold flex items-center space-x-2 border border-[#C79A3B]/40 shadow-md active:scale-95 transition-transform"
         >
           <span>Continue to Pooja Sets & Add-ons</span>
+          <ArrowRight className="w-4 h-4 text-[#C79A3B]" />
+        </button>
+      </div>
+
+      {/* Sticky Mobile Bottom Nav Bar */}
+      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-[#C79A3B]/30 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.08)] flex gap-3">
+        <button
+          onClick={onBack}
+          className="touch-target flex-1 min-h-[44px] bg-white text-[#5C1A1A] font-bold px-3 py-2 rounded-lg border border-[#C79A3B]/40 flex items-center justify-center space-x-1 text-xs"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Back</span>
+        </button>
+        <button
+          onClick={validateAndProceed}
+          className="sacred-btn touch-target flex-[2] min-h-[44px] bg-[#A6231A] hover:bg-[#801B14] text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center justify-center space-x-2 border border-[#C79A3B]/40 shadow-md active:scale-95 transition-transform"
+        >
+          <span>Continue</span>
           <ArrowRight className="w-4 h-4 text-[#C79A3B]" />
         </button>
       </div>

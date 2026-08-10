@@ -97,3 +97,23 @@ h1, h2, h3, h4, h5, h6, .font-heading {
 .animate-orbit-2 {
   animation: orbit2 35s linear infinite;
 }
+
+/* Mobile Touch & Accessibility Improvements */
+@media (max-width: 768px) {
+  /* Prevent automatic iOS Safari page zoom on input focus */
+  input[type="text"],
+  input[type="number"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="password"],
+  input[type="date"],
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
