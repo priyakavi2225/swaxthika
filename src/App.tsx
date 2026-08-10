@@ -32,7 +32,10 @@ import { Sparkles, Star, ShieldCheck, Heart, Clock, ChevronRight, ChevronLeft, M
 export default function App() {
   // Navigation & View State
   const [currentTab, setCurrentTab] = useState<string>('home');
-  const [isAdmin, setIsAdmin] = useState<boolean>(() => window.location.pathname.includes('/admin/s'));
+  const [isAdmin, setIsAdmin] = useState<boolean>(() => {
+    const path = window.location.pathname.toLowerCase();
+    return (path.includes('/console') || path.includes('/admin')) && localStorage.getItem('swaxthika_admin_authenticated') === 'true';
+  });
   const [globalSearchQuery, setGlobalSearchQuery] = useState<string>('');
 
   // Auth Modals State
@@ -91,16 +94,24 @@ export default function App() {
   // FAQ open accordion state
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
-  // Protected Route Guard for Admin URL (/admin/s)
+  // Strict Route Guard: Auto-redirect unauthorized users to /console
   useEffect(() => {
-    const pathIsAdmin = window.location.pathname.includes('/admin/s');
-    const isAdminAuth = localStorage.getItem('swaxthika_admin_authenticated') === 'true';
-    
-    if (pathIsAdmin && !isAdminAuth) {
-      setIsAdmin(false);
-      setAdminAuthOpen(true);
-    } else if (pathIsAdmin && isAdminAuth) {
-      setIsAdmin(true);
+    const path = window.location.pathname.toLowerCase();
+    const isConsoleOrAdminPath = path.includes('/console') || path.includes('/admin');
+    const isAuthenticated = localStorage.getItem('swaxthika_admin_authenticated') === 'true';
+
+    if (isConsoleOrAdminPath) {
+      if (!isAuthenticated) {
+        // Auto-redirect to /console if unauthorized
+        if (path !== '/console') {
+          window.history.pushState({}, '', '/console');
+        }
+        setIsAdmin(false);
+        setAdminAuthOpen(true);
+      } else {
+        setIsAdmin(true);
+        setAdminAuthOpen(false);
+      }
     }
   }, []);
 
@@ -458,6 +469,87 @@ export default function App() {
     }
   ];
 
+  // If on /console or in Operations Console mode, render the completely SEPARATE Operations Console Portal
+  const isConsoleRoute = window.location.pathname.toLowerCase().includes('/console') || window.location.pathname.toLowerCase().includes('/admin') || isAdmin;
+  const isAuthenticatedAdmin = localStorage.getItem('swaxthika_admin_authenticated') === 'true';
+
+  if (isConsoleRoute) {
+    if (!isAuthenticatedAdmin) {
+      return (
+        <div className="min-h-screen bg-[#3B2A22] flex items-center justify-center font-['Inter',sans-serif]">
+          <AdminLoginModal
+            isOpen={true}
+            isDedicatedPage={true}
+            onClose={() => {
+              window.history.pushState({}, '', '/');
+              setIsAdmin(false);
+            }}
+            onAdminLoginSuccess={() => {
+              setIsAdmin(true);
+              window.history.pushState({}, '', '/console');
+            }}
+          />
+        </div>
+      );
+    }
+
+    return (
+      <div className="min-h-screen bg-[#FBF4E7] text-[#3B2A22] flex flex-col justify-between font-['Inter',sans-serif]">
+        {/* Dedicated Operations Console Top Header */}
+        <header className="bg-[#5C1A1A] text-white border-b-2 border-[#C79A3B] px-4 sm:px-6 py-3.5 flex items-center justify-between shadow-xl sticky top-0 z-40">
+          <div className="flex items-center space-x-3 cursor-pointer" onClick={() => window.history.pushState({}, '', '/console')}>
+            <div className="w-10 h-10 rounded-xl bg-[#FBF4E7] p-1 border border-[#C79A3B] shadow-md flex items-center justify-center">
+              <img src="/admin-logo.png" alt="Swaxthika Console" className="w-full h-full object-contain" />
+            </div>
+            <div>
+              <h1 className="font-heading font-extrabold text-lg sm:text-xl text-[#FBF4E7]">
+                Swaxthika Operations Console
+              </h1>
+              <p className="text-[10px] text-[#C79A3B] uppercase tracking-wider font-bold -mt-0.5">
+                Restricted Operations Portal • v2.4
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center space-x-3">
+            <span className="hidden sm:flex bg-[#3E7B4F] text-white text-[11px] px-3 py-1 rounded-full font-bold items-center space-x-1.5 border border-white/20 shadow-sm">
+              <span className="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+              <span>LIVE SUPABASE ENGINE</span>
+            </span>
+
+            <button
+              onClick={() => {
+                localStorage.removeItem('swaxthika_admin_authenticated');
+                setIsAdmin(false);
+                window.history.pushState({}, '', '/');
+              }}
+              className="bg-[#A6231A] hover:bg-[#801B14] text-white px-3.5 py-1.5 rounded-xl text-xs font-extrabold border border-[#C79A3B]/60 shadow-md flex items-center space-x-1 transition-all"
+            >
+              <span>Exit Console & Lock</span>
+            </button>
+          </div>
+        </header>
+
+        {/* Dedicated Operations Console Content */}
+        <main className="flex-1 max-w-[1600px] w-full mx-auto p-4 sm:p-6">
+          <AdminDashboard
+            trips={trips}
+            setTrips={setTrips}
+            bookings={bookings}
+            setBookings={setBookings}
+            poojaSets={poojaSets}
+            setPoojaSets={setPoojaSets}
+          />
+        </main>
+
+        {/* Dedicated Operations Console Footer */}
+        <footer className="bg-[#3B2A22] text-[#FBF4E7]/70 py-3.5 px-6 border-t border-[#C79A3B]/30 text-center text-xs font-medium">
+          Swaxthika Travel Operations Console & Control Center © 2026. Confidential System — Authorized Operations Personnel Only.
+        </footer>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#FBF4E7] text-[#3B2A22] flex flex-col justify-between font-['Inter',sans-serif]">
       
@@ -484,18 +576,8 @@ export default function App() {
       {/* Main Content Router */}
       <main className="flex-1">
         
-        {/* Admin Dashboard Overlay Mode */}
-        {isAdmin ? (
-          <AdminDashboard
-            trips={trips}
-            setTrips={setTrips}
-            bookings={bookings}
-            setBookings={setBookings}
-            poojaSets={poojaSets}
-            setPoojaSets={setPoojaSets}
-          />
-        ) : (
-          <>
+        {/* Public Devotee Booking Portal View */}
+        <>
             {isLoadingData && (
               <div className="flex flex-col items-center justify-center py-20">
                 <div className="w-10 h-10 border-4 border-[#C79A3B] border-t-transparent rounded-full animate-spin mb-4"></div>
@@ -777,7 +859,6 @@ export default function App() {
               <ContactUs />
             )}
           </>
-        )}
 
       </main>
 
@@ -975,13 +1056,20 @@ export default function App() {
         }}
       />
 
-      {/* ADMIN CONSOLE LOGIN MODAL */}
+      {/* OPERATIONS CONSOLE LOGIN GATE & PROTECTION */}
       <AdminLoginModal
         isOpen={adminAuthOpen}
-        onClose={() => setAdminAuthOpen(false)}
+        onClose={() => {
+          setAdminAuthOpen(false);
+          if (!localStorage.getItem('swaxthika_admin_authenticated')) {
+            window.history.pushState({}, '', '/');
+            setIsAdmin(false);
+          }
+        }}
+        isDedicatedPage={window.location.pathname.includes('/console') || window.location.pathname.includes('/admin')}
         onAdminLoginSuccess={() => {
           setIsAdmin(true);
-          window.history.pushState({}, '', '/admin/s');
+          window.history.pushState({}, '', '/console');
         }}
       />
 

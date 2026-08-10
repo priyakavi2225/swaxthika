@@ -234,24 +234,26 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span>{currentUser?.name ? currentUser.name.split(' ')[0] : 'Sign In / Onboarding'}</span>
             </button>
 
-            {/* Admin Console Trigger - Only visible if logged in as Admin */}
-            {currentUser?.role === 'admin' && (
-              <button
-                onClick={() => onOpenAdminAuth && onOpenAdminAuth()}
-                className="p-2 rounded-lg bg-[#A6231A]/30 hover:bg-[#A6231A]/50 border border-[#C79A3B]/40 text-[#C79A3B] transition-all"
-                title="Admin Control Console (/admin/s)"
-              >
-                <ShieldCheck className="w-4 h-4" />
-              </button>
-            )}
+            {/* Console Trigger - Visible for operations manager / console access */}
+            <button
+              onClick={() => {
+                window.history.pushState({}, '', '/console');
+                if (onOpenAdminAuth) onOpenAdminAuth();
+              }}
+              className="px-2.5 py-1.5 rounded-lg bg-[#A6231A]/40 hover:bg-[#A6231A] border border-[#C79A3B]/60 text-[#C79A3B] hover:text-white transition-all text-xs font-bold flex items-center space-x-1.5"
+              title="Operations Console Gate (/console)"
+            >
+              <ShieldCheck className="w-4 h-4 text-[#C79A3B]" />
+              <span className="hidden md:inline">Console</span>
+            </button>
 
           </div>
         ) : (
-          /* Admin View Top Action */
+          /* Console Active Header Mode */
           <div className="flex items-center space-x-2">
             <span className="bg-[#A6231A] text-white text-[10px] font-extrabold px-2.5 py-1 rounded uppercase tracking-wider flex items-center space-x-1 border border-[#C79A3B]/50">
               <ShieldCheck className="w-3.5 h-3.5 text-[#C79A3B]" />
-              <span>Admin Mode Active</span>
+              <span>Console Mode Active</span>
             </span>
 
             <button
@@ -263,7 +265,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               }}
               className="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-1.5 rounded-lg border border-white/20"
             >
-              Exit Admin Console
+              Exit Console
             </button>
           </div>
         )}

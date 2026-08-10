@@ -326,6 +326,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <p className="font-semibold text-[#3B2A22]">{b.templeName}</p>
                       <p className="text-[10px] text-[#6E655D]">{b.travelDate}</p>
                     </td>
+                    <td className="p-3 font-mono text-[11px] text-[#5C1A1A]">
                       {b.tripId === 'standalone-pooja' ? (
                         <span className="bg-[#A6231A] text-white px-2 py-0.5 rounded-full text-[10px] font-bold">Pooja Order</span>
                       ) : b.tripId?.startsWith('darshan-') ? (
@@ -333,6 +334,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       ) : (
                         b.seatNumbers?.join(', ') || 'Standard'
                       )}
+                    </td>
                     <td className="p-3 font-bold text-[#A6231A]">₹{b.pricing?.grandTotal || 0}</td>
                     <td className="p-3">
                       <span className="text-[#3E7B4F] font-bold flex items-center space-x-1 text-[11px]">
