@@ -3,6 +3,7 @@ export type CrowdLevel = 'Low' | 'Medium' | 'High';
 export interface TempleTrip {
   id: string;
   templeName: string;
+  templesCovered?: string[];
   city: string;
   state: 'Tamil Nadu' | 'Andhra Pradesh' | 'Karnataka' | 'Kerala';
   category: 'Jyotirlinga' | 'Divya Desam' | 'Murugan Arupadai' | 'Shakti Peeth' | 'Popular Day Trip';

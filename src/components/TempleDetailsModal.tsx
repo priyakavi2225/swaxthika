@@ -124,56 +124,25 @@ export const TempleDetailsModal: React.FC<TempleDetailsModalProps> = ({
                   </div>
                 </div>
 
-                {/* DARSHAN BOOKING BENTO BOX */}
+                {/* CIRCUIT PACKAGE NOTICE BOX */}
                 <div className="space-y-4">
                   <h3 className="font-heading font-bold text-lg md:text-xl text-[#5C1A1A] flex items-center space-x-2 border-b border-[#C79A3B]/20 pb-3">
-                    <Calendar className="w-5 h-5 text-[#A6231A]" />
-                    <span>Darshanam Slot Booking</span>
+                    <Sparkles className="w-5 h-5 text-[#C79A3B]" />
+                    <span>Package Circuit VIP Entry</span>
                   </h3>
-                  <div className="bg-[#FBF4E7] p-5 rounded-xl border border-[#C79A3B]/40 shadow-sm space-y-4">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div className="space-y-2">
-                        <label className="text-xs font-bold text-[#5C1A1A] uppercase">Select Date</label>
-                        <input 
-                          type="date" 
-                          value={darshanDate}
-                          onChange={(e) => setDarshanDate(e.target.value)}
-                          min={new Date().toISOString().split('T')[0]}
-                          className="w-full bg-white border border-[#C79A3B]/30 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-[#A6231A]/20 focus:border-[#A6231A] outline-none" 
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <label className="text-xs font-bold text-[#5C1A1A] uppercase">Select Slot</label>
-                        <select 
-                          value={darshanSlot}
-                          onChange={(e) => setDarshanSlot(e.target.value)}
-                          className="w-full bg-white border border-[#C79A3B]/30 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-[#A6231A]/20 focus:border-[#A6231A] outline-none"
-                        >
-                          <option value="">Choose a Slot</option>
-                          {fallbackTimings.map((t, i) => (
-                            <option key={i} value={`${t.name} (${t.time})`}>{t.name} - {t.time}</option>
-                          ))}
-                        </select>
-                      </div>
-                      <div className="space-y-2">
-                        <label className="text-xs font-bold text-[#5C1A1A] uppercase">Devotees</label>
-                        <input 
-                          type="number" 
-                          min="1" 
-                          max="10" 
-                          value={devoteeCount}
-                          onChange={(e) => setDevoteeCount(parseInt(e.target.value))}
-                          className="w-full bg-white border border-[#C79A3B]/30 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-[#A6231A]/20 focus:border-[#A6231A] outline-none" 
-                        />
-                      </div>
-                    </div>
+                  <div className="bg-[#FBF4E7] p-5 rounded-xl border border-[#C79A3B]/40 shadow-sm space-y-3">
+                    <p className="text-xs sm:text-sm text-[#3B2A22] font-semibold leading-relaxed">
+                      All VIP Darshan passes and temple entrance queues for {temple.name} are guaranteed and pre-booked exclusively as part of our 1-Day Multi-Temple Circuit Packages.
+                    </p>
                     <button 
-                      onClick={() => onBookDarshan?.({ date: darshanDate, slot: darshanSlot, devotees: devoteeCount })}
-                      disabled={!darshanDate || !darshanSlot}
-                      className="w-full bg-[#A6231A] hover:bg-[#801B14] disabled:bg-gray-400 text-white font-bold py-3 rounded-lg shadow-md transition-all flex justify-center items-center gap-2"
+                      onClick={() => {
+                        onClose();
+                        onBookTrip(trip?.id);
+                      }}
+                      className="w-full sacred-btn bg-[#A6231A] hover:bg-[#801B14] text-white font-bold py-3 rounded-lg shadow-md transition-all flex justify-center items-center gap-2"
                     >
-                      <Sparkles className="w-4 h-4" />
-                      Book Darshanam Now
+                      <Sparkles className="w-4 h-4 text-[#C79A3B]" />
+                      <span>+ ADD TO BOOKING TRIP</span>
                     </button>
                   </div>
                 </div>

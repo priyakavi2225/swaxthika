@@ -209,7 +209,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           {/* Quick Route Status Overview Table */}
           <div className="bg-white p-5 rounded-xl border border-[#C79A3B]/30 shadow-sm space-y-3">
-            <h3 className="font-heading font-bold text-base text-[#5C1A1A]">Active Trip Routes & Crowd Alert Status (Supabase Live Sync)</h3>
+            <h3 className="font-heading font-bold text-base text-[#5C1A1A]">Active Trip Routes & Crowd Alert Status (Live Route Status)</h3>
             
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
@@ -617,7 +617,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               <div>
-                <label className="block font-bold text-[#3B2A22]">Crowd Level Alert (Live Supabase Sync)</label>
+                <label className="block font-bold text-[#3B2A22]">Included Temple Shrines (Comma Separated Circuit)</label>
+                <input
+                  type="text"
+                  value={editingTrip.templesCovered ? editingTrip.templesCovered.join(', ') : ''}
+                  onChange={(e) => setEditingTrip({
+                    ...editingTrip,
+                    templesCovered: e.target.value.split(',').map(s => s.trim()).filter(Boolean)
+                  })}
+                  placeholder="e.g. Kamakshi Amman, Varadharaja Perumal, Ekambareswarar"
+                  className="w-full bg-[#FBF4E7] p-2 rounded border border-[#C79A3B]/40 font-bold"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-[#3B2A22]">Crowd Level Alert (Live Route Status)</label>
                 <select
                   value={editingTrip.crowdLevel}
                   onChange={(e) => setEditingTrip({ ...editingTrip, crowdLevel: e.target.value as CrowdLevel })}
@@ -642,7 +656,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 type="submit"
                 className="flex-1 bg-[#A6231A] text-white py-2 rounded text-xs font-bold"
               >
-                Save & Persist to Supabase
+                Save Package Changes
               </button>
             </div>
           </form>
@@ -681,7 +695,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <textarea
                   value={editingPooja.description}
                   onChange={(e) => setEditingPooja({ ...editingPooja, description: e.target.value })}
-                  className="w-full bg-[#FBF4E7] p-2 rounded border border-[#C79A3B]/40 font-bold h-20"
+                  className="w-full bg-[#FBF4E7] p-2 rounded border border-[#C79A3B]/40 font-bold h-16"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-[#3B2A22]">Included Offering Items (Comma Separated)</label>
+                <input
+                  type="text"
+                  value={editingPooja.includedItems ? editingPooja.includedItems.join(', ') : ''}
+                  onChange={(e) => setEditingPooja({
+                    ...editingPooja,
+                    includedItems: e.target.value.split(',').map(s => s.trim()).filter(Boolean)
+                  })}
+                  placeholder="e.g. Fresh Bananas, Betel Leaves, Ghee Diya Lamp"
+                  className="w-full bg-[#FBF4E7] p-2 rounded border border-[#C79A3B]/40 font-bold"
                 />
               </div>
             </div>
@@ -698,7 +726,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 type="submit"
                 className="flex-1 bg-[#A6231A] text-white py-2 rounded text-xs font-bold"
               >
-                Save & Sync to Supabase
+                Save Kit Changes
               </button>
             </div>
           </form>
@@ -799,7 +827,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 type="submit"
                 className="flex-1 bg-[#A6231A] text-white py-2 rounded text-xs font-bold"
               >
-                Create & Save to Supabase
+                Create & Save Package
               </button>
             </div>
           </form>
@@ -894,7 +922,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 type="submit"
                 className="flex-1 bg-[#A6231A] text-white py-2 rounded text-xs font-bold"
               >
-                Save Pooja Kit to Supabase
+                Save Pooja Kit
               </button>
             </div>
           </form>

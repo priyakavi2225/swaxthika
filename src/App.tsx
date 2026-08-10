@@ -24,6 +24,8 @@ import { AboutUs } from './components/AboutUs';
 import { ContactUs } from './components/ContactUs';
 import { CustomerAuthModal } from './components/CustomerAuthModal';
 import { AdminLoginModal } from './components/AdminLoginModal';
+import { CustomPackageBuilderModal } from './components/CustomPackageBuilderModal';
+import { PackageCircuitDetailsModal } from './components/PackageCircuitDetailsModal';
 
 // Icons
 import { Sparkles, Star, ShieldCheck, Heart, Clock, ChevronRight, ChevronLeft, MapPin, Users, HelpCircle, ChevronDown, CheckCircle2, MessageSquare, Compass, X, BookOpen, Ticket } from 'lucide-react';
@@ -73,7 +75,19 @@ export default function App() {
   const [adminAuthOpen, setAdminAuthOpen] = useState(false);
 
   // App Data States
-  const [trips, setTrips] = useState<TempleTrip[]>(INITIAL_TRIPS.slice(0, 6));
+  const [trips, setTrips] = useState<TempleTrip[]>(() => {
+    try {
+      const saved = localStorage.getItem('swaxthika_trips');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0 && parsed.every((t: any) => t.templesCovered && t.templesCovered.length > 0)) {
+          return parsed;
+        }
+      }
+    } catch (e) {}
+    localStorage.removeItem('swaxthika_trips');
+    return INITIAL_TRIPS;
+  });
   const [poojaSets, setPoojaSets] = useState<PoojaSet[]>(INITIAL_POOJA_SETS);
   const [bookings, setBookings] = useState<Booking[]>(INITIAL_BOOKINGS);
   
@@ -98,6 +112,7 @@ export default function App() {
   // Modals
   const [userProfileOpen, setUserProfileOpen] = useState(false);
   const [selectedTempleDetail, setSelectedTempleDetail] = useState<TempleDetail | null>(null);
+  const [selectedPackageTripForDetails, setSelectedPackageTripForDetails] = useState<TempleTrip | null>(null);
   const [trackingBooking, setTrackingBooking] = useState<Booking | null>(null);
   const [confirmedBooking, setConfirmedBooking] = useState<Booking | null>(null);
 
@@ -116,9 +131,8 @@ export default function App() {
   const [passengers, setPassengers] = useState<Passenger[]>([
     { name: '', age: '' as any, gender: '' as any, phone: '', emergencyContact: '', aadharNumber: '' }
   ]);
-  const [selectedPoojaSets, setSelectedPoojaSets] = useState<SelectedPoojaItem[]>([
-    { poojaId: 'pooja-1', title: 'Archana Special Pooja Kit', quantity: 1, price: 251 }
-  ]);
+  const [selectedPoojaSets, setSelectedPoojaSets] = useState<SelectedPoojaItem[]>([]);
+  const [showCustomPackageModal, setShowCustomPackageModal] = useState<boolean>(false);
 
   // FAQ open accordion state
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
@@ -301,9 +315,9 @@ export default function App() {
         // Fetch Trips from Supabase
         const { data: tripsData, error: tripsError } = await supabase.from('trips').select('*');
         if (!tripsError && tripsData && tripsData.length > 0) {
-          setTrips(tripsData.map(mapRowToTrip).slice(0, 6));
+          setTrips(tripsData.map(mapRowToTrip));
         } else {
-          setTrips(INITIAL_TRIPS.slice(0, 6));
+          setTrips(INITIAL_TRIPS);
           // Seed INITIAL_TRIPS into Supabase table so live updates (e.g. Crowd Level) persist
           const rowsToInsert = INITIAL_TRIPS.map(mapTripToRow);
           supabase.from('trips').upsert(rowsToInsert).then(({ error }) => {
@@ -314,9 +328,9 @@ export default function App() {
         // Fetch Pooja Sets from Supabase
         const { data: poojaData, error: poojaError } = await supabase.from('pooja_sets').select('*');
         if (!poojaError && poojaData && poojaData.length > 0) {
-          setPoojaSets(poojaData.map(mapRowToPooja).filter(p => !['Comprehensive Temple Archana Kit', 'VIP Abhishekam Special Basket', 'Navagraha Shanti & Rahu-Kethu Pooja Box'].includes(p.title)));
+          setPoojaSets(poojaData.map(mapRowToPooja));
         } else {
-          setPoojaSets(INITIAL_POOJA_SETS.filter(p => !['Comprehensive Temple Archana Kit', 'VIP Abhishekam Special Basket', 'Navagraha Shanti & Rahu-Kethu Pooja Box'].includes(p.title)));
+          setPoojaSets(INITIAL_POOJA_SETS);
         }
 
         // Fetch Bookings from Supabase
@@ -420,6 +434,7 @@ export default function App() {
 
   // Open Multi-step wizard
   const startBookingFlow = (tripId?: string) => {
+    setSelectedPoojaSets([]);
     if (tripId) {
       const found = trips.find((t) => t.id === tripId);
       if (found) {
@@ -439,11 +454,12 @@ export default function App() {
     }
   };
 
-  // Select trip from Step 1 or cards
-  const handleSelectTrip = (trip: TempleTrip) => {
+  // Receive combined/single trip from cart and open booking flow
+  const handleProceedWithCart = (trip: TempleTrip) => {
     setSelectedTrip(trip);
     setSelectedPickup(trip.pickupPoints[0] || '');
     setSelectedDrop(trip.dropPoints[0] || '');
+    setSelectedPoojaSets([]);
     setBookingStep(1);
     setBookingFlowOpen(true);
   };
@@ -511,20 +527,26 @@ export default function App() {
         console.log("Successfully saved booking to Supabase:", newBooking.id);
       }
 
-      // B. Insert into 'booking_passengers' table (preserving exact 1-to-N sequential order)
+      // B. Insert into 'booking_passengers' table (preserving exact sequential order)
       if (newBooking.passengers && newBooking.passengers.length > 0) {
         const passengerInserts = newBooking.passengers.map((p, idx) => ({
           booking_id: newBooking.id,
-          name: p.name,
-          age: p.age ? Number(p.age) : null,
-          gender: p.gender || null,
+          name: p.name || `Devotee ${idx + 1}`,
           phone: p.phone || '',
           emergency_contact: p.emergencyContact || '',
           aadhar_number: p.aadharNumber || '',
-          relationship: idx === 0 ? 'Primary' : 'Family'
+          passenger_order: idx + 1
         }));
         const { error: passErr } = await supabase.from('booking_passengers').insert(passengerInserts);
-        if (passErr) console.error("Error inserting booking_passengers:", passErr);
+        if (passErr) {
+          console.warn("Retrying booking_passengers insert without order column:", passErr);
+          const fallbackInserts = newBooking.passengers.map((p, idx) => ({
+            booking_id: newBooking.id,
+            name: p.name || `Devotee ${idx + 1}`,
+            phone: p.phone || ''
+          }));
+          await supabase.from('booking_passengers').insert(fallbackInserts);
+        }
       }
 
       // C. Insert into 'booking_poojas' table
@@ -763,7 +785,11 @@ export default function App() {
               <div className="space-y-12 pb-12">
                 
                 {/* Hero Section */}
-                <Hero onSearch={handleHeroSearch} openBookingFlow={startBookingFlow} />
+                <Hero 
+                  onSearch={handleHeroSearch} 
+                  openBookingFlow={startBookingFlow} 
+                  openCustomPackageBuilder={() => setShowCustomPackageModal(true)}
+                />
 
 
 
@@ -1074,12 +1100,10 @@ export default function App() {
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
                 <Step1ChooseTrip
                   trips={trips}
-                  onSelectTrip={handleSelectTrip}
-                  onViewDetails={(t) => {
-                    const found = temples.find((td) => td.name.toLowerCase().includes(t.templeName.split(' ')[0].toLowerCase()) || td.id === t.id) || temples[0];
-                    setSelectedTempleDetail(found);
+                  onProceedWithCart={handleProceedWithCart}
+                  onViewDetails={(trip) => {
+                    setSelectedPackageTripForDetails(trip);
                   }}
-                  selectedTripId={selectedTrip?.id}
                   initialSearchTerm={globalSearchQuery}
                 />
               </div>
@@ -1243,31 +1267,9 @@ export default function App() {
           temple={selectedTempleDetail}
           trip={trips[0]}
           onClose={() => setSelectedTempleDetail(null)}
-          onBookTrip={startBookingFlow}
-          onBookDarshan={(details) => {
-            const newBooking: Booking = {
-              id: `darshan-${Date.now()}`,
-              tripId: `darshan-${selectedTempleDetail.id}`,
-              templeName: selectedTempleDetail.name,
-              city: selectedTempleDetail.city,
-              travelDate: details.date,
-              pickupPoint: 'Temple Entrance',
-              passengers: Array(details.devotees).fill({ name: 'Devotee', age: '' as any, gender: '' as any, phone: '' }),
-              selectedPoojaSets: [{ poojaId: 'slot', title: details.slot, quantity: 1, price: 50 }],
-              seatNumbers: [],
-              pricing: { seatTotal: 0, poojaTotal: 50, serviceFee: 10, gst: 0, grandTotal: 60 },
-              paymentStatus: 'Paid',
-              paymentMethod: 'UPI',
-              bookingDate: new Date().toISOString(),
-              qrCode: 'darshan-qr',
-              status: 'Upcoming',
-              busNumber: 'N/A',
-              driverName: 'N/A',
-              driverPhone: 'N/A'
-            };
-            handlePaymentComplete(newBooking);
+          onBookTrip={() => {
             setSelectedTempleDetail(null);
-            alert(`Successfully booked Darshanam slot for ${details.devotees} devotee(s) on ${details.date} at ${details.slot}!`);
+            startBookingFlow();
           }}
         />
       )}
@@ -1327,6 +1329,33 @@ export default function App() {
           window.history.pushState({}, '', '/console');
         }}
       />
+
+      {/* CUSTOM CIRCUIT PACKAGE BUILDER MODAL */}
+      <CustomPackageBuilderModal
+        isOpen={showCustomPackageModal}
+        onClose={() => setShowCustomPackageModal(false)}
+        temples={temples}
+        onBookCustomPackage={(customTrip) => {
+          setTrips(prev => [customTrip, ...prev]);
+          setSelectedTrip(customTrip);
+          setSelectedPickup(customTrip.pickupPoints[0] || '');
+          setSelectedDrop(customTrip.dropPoints[0] || '');
+          setSelectedPoojaSets([]);
+          setBookingFlowOpen(true);
+        }}
+      />
+      {/* PACKAGE CIRCUIT DETAILS MODAL */}
+      {selectedPackageTripForDetails && (
+        <PackageCircuitDetailsModal
+          trip={selectedPackageTripForDetails}
+          allTemples={temples}
+          onClose={() => setSelectedPackageTripForDetails(null)}
+          onBookPackage={(trip) => {
+            setSelectedPackageTripForDetails(null);
+            handleProceedWithCart(trip);
+          }}
+        />
+      )}
 
     </div>
   );

@@ -1,14 +1,15 @@
 import React from 'react';
 import { TempleTrip, CrowdLevel } from '../types';
-import { MapPin, ChevronRight, Eye } from 'lucide-react';
+import { MapPin, Eye, CheckCircle2, Plus } from 'lucide-react';
 
 interface TripCardProps {
   trip: TempleTrip;
   onSelectTrip: (trip: TempleTrip) => void;
   onViewDetails: (trip: TempleTrip) => void;
+  isSelected?: boolean;
 }
 
-export const TripCard: React.FC<TripCardProps> = ({ trip, onSelectTrip, onViewDetails }) => {
+export const TripCard: React.FC<TripCardProps> = ({ trip, onSelectTrip, onViewDetails, isSelected = false }) => {
   const getCrowdBadge = (level: CrowdLevel) => {
     switch (level) {
       case 'Low':
@@ -37,7 +38,11 @@ export const TripCard: React.FC<TripCardProps> = ({ trip, onSelectTrip, onViewDe
 
   return (
     <div 
-      className="sacred-card group relative flex flex-col aspect-[4/5] sm:aspect-[3/4] overflow-hidden bg-[#3B2A22] rounded-2xl cursor-pointer hover:shadow-2xl transition-all duration-300 border border-[#C79A3B]/40"
+      className={`sacred-card group relative flex flex-col aspect-[4/5] sm:aspect-[3/4] overflow-hidden rounded-2xl cursor-pointer hover:shadow-2xl transition-all duration-300 ${
+        isSelected
+          ? 'border-4 border-[#3E7B4F] shadow-[0_0_0_4px_rgba(62,123,79,0.3)] ring-2 ring-[#3E7B4F]'
+          : 'border border-[#C79A3B]/40 bg-[#3B2A22]'
+      }`}
       onClick={() => onViewDetails(trip)}
     >
       <img 
@@ -46,6 +51,11 @@ export const TripCard: React.FC<TripCardProps> = ({ trip, onSelectTrip, onViewDe
         loading="lazy"
         className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
       />
+
+      {/* Selected overlay tint */}
+      {isSelected && (
+        <div className="absolute inset-0 bg-[#3E7B4F]/20 z-[1] pointer-events-none" />
+      )}
 
       {/* State / Category Badge Top Left */}
       <div className="absolute top-4 left-4 z-10 max-w-[50%] truncate">
@@ -59,6 +69,14 @@ export const TripCard: React.FC<TripCardProps> = ({ trip, onSelectTrip, onViewDe
         {getCrowdBadge(trip.crowdLevel)}
       </div>
 
+      {/* Selected Badge */}
+      {isSelected && (
+        <div className="absolute top-12 right-4 z-10 bg-[#3E7B4F] text-white text-[10px] font-extrabold px-2 py-1 rounded-lg flex items-center space-x-1 shadow-xl border border-white/30">
+          <CheckCircle2 className="w-3.5 h-3.5" />
+          <span>Added to Trip</span>
+        </div>
+      )}
+
       {/* Card Content Overlay */}
       <div className="absolute bottom-0 left-0 right-0 p-5 space-y-3 z-10">
         <div className="space-y-1">
@@ -66,6 +84,18 @@ export const TripCard: React.FC<TripCardProps> = ({ trip, onSelectTrip, onViewDe
             {trip.templeName}
           </h3>
           
+          {/* Covered Shrines Tags */}
+          {trip.templesCovered && trip.templesCovered.length > 0 && (
+            <div className="flex flex-wrap gap-1 pt-1">
+              <span className="text-[9px] bg-[#A6231A] text-white font-extrabold px-1.5 py-0.5 rounded border border-[#C79A3B]/40 uppercase tracking-wider">
+                {trip.templesCovered.length} Shrines Circuit
+              </span>
+              <span className="text-[10px] text-[#FBF4E7]/90 font-medium truncate block max-w-full">
+                {trip.templesCovered.slice(0, 3).join(' • ')}
+              </span>
+            </div>
+          )}
+
           <div className="flex items-center justify-between gap-2 pt-0.5">
             <p className="text-xs text-[#FBF4E7] flex items-center space-x-1 bg-black/60 px-2.5 py-1 rounded-md border border-white/10 backdrop-blur-sm min-w-0 flex-1 font-semibold">
               <MapPin className="w-3.5 h-3.5 text-[#C79A3B] shrink-0" />
@@ -78,18 +108,31 @@ export const TripCard: React.FC<TripCardProps> = ({ trip, onSelectTrip, onViewDe
           </div>
         </div>
         
-        {/* Buttons Row - Highly Visible & Bold */}
+        {/* Buttons Row */}
         <div className="pt-2 flex items-center gap-1.5 border-t border-white/20">
           <button 
             onClick={(e) => { 
               e.stopPropagation(); 
               onSelectTrip(trip); 
             }} 
-            className="sacred-btn min-h-[44px] flex-1 min-w-0 justify-center bg-[#A6231A] hover:bg-[#801B14] text-white px-3 py-2 rounded-xl text-xs font-extrabold border border-[#C79A3B] shadow-lg flex items-center space-x-1 transition-all group-hover:scale-105"
-            title="Open booking form"
+            className={`min-h-[44px] flex-1 min-w-0 justify-center px-3 py-2 rounded-xl text-xs font-extrabold flex items-center space-x-1.5 transition-all border shadow-lg ${
+              isSelected
+                ? 'bg-[#3E7B4F] hover:bg-[#2e5e3b] text-white border-white/40'
+                : 'sacred-btn bg-[#A6231A] hover:bg-[#801B14] text-white border-[#C79A3B] group-hover:scale-105'
+            }`}
+            title={isSelected ? 'Remove from booking trip' : 'Add to booking trip'}
           >
-            <span>BOOK TRIP</span>
-            <ChevronRight className="w-4 h-4 text-[#C79A3B] shrink-0" />
+            {isSelected ? (
+              <>
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>ADDED ✓</span>
+              </>
+            ) : (
+              <>
+                <Plus className="w-4 h-4 shrink-0 text-[#C79A3B]" />
+                <span>ADD TO BOOKING TRIP</span>
+              </>
+            )}
           </button>
 
           <button 
