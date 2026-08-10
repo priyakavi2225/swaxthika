@@ -163,8 +163,9 @@ export const PoojaShop: React.FC<PoojaShopProps> = ({ poojaSets, openBookingFlow
           return (
             <div key={set.id} className="sacred-card bg-white rounded-xl overflow-hidden border border-[#C79A3B]/30 flex flex-col justify-between group cursor-pointer" onClick={() => setSelectedPooja(set)}>
               
-              <div className="relative aspect-square w-full bg-[#3B2A22] overflow-hidden">
+              <div className={`relative aspect-square w-full overflow-hidden ${set.id === 'pooja-4' ? 'bg-white' : 'bg-[#3B2A22]'}`}>
                 <img src={set.image} alt={set.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                
                 <span className="absolute top-3 left-3 bg-[#5C1A1A] text-white text-[10px] font-bold px-2.5 py-0.5 rounded uppercase shadow-sm">
                   {set.category}
                 </span>
@@ -172,7 +173,7 @@ export const PoojaShop: React.FC<PoojaShopProps> = ({ poojaSets, openBookingFlow
                   <h3 className="font-heading font-extrabold text-xl text-[#FBF4E7] drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">{set.title}</h3>
                   <div className="flex justify-between items-center w-full">
                      <span className="font-heading font-extrabold text-lg text-[#C79A3B] drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">₹{set.price}</span>
-                     <span className="text-xs font-semibold bg-white/40 text-black px-2 py-1 rounded backdrop-blur-sm border border-white/30 flex items-center gap-1"><Search className="w-3 h-3"/> Details</span>
+                     <span className="text-xs font-semibold bg-white/20 text-white px-2 py-1 rounded backdrop-blur-md border border-white/30 flex items-center gap-1"><Search className="w-3 h-3"/> Details</span>
                   </div>
                 </div>
               </div>
