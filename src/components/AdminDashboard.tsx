@@ -1001,8 +1001,8 @@ const OfflineBookingFormModal: React.FC<OfflineModalProps> = ({ trips, onClose, 
 
       const sanitizedPassengers = passengers.map((p, idx) => ({
         name: p.name.trim() || `Devotee ${idx + 1}`,
-        age: p.age ? Number(p.age) : 30,
-        gender: (p.gender as any) || 'Male',
+        age: p.age ? Number(p.age) : ('' as any),
+        gender: (p.gender as any) || '',
         phone: p.phone.trim() || lead.phone.trim(),
         emergencyContact: p.emergencyContact || '',
         aadharNumber: p.aadharNumber || ''

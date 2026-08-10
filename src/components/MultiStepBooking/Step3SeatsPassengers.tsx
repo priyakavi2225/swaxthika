@@ -42,8 +42,8 @@ export const Step3SeatsPassengers: React.FC<Step3Props> = ({
         const updated = [...passengers];
         updated[0] = {
           name: primary.name || updated[0].name,
-          age: primary.age || updated[0].age || 30,
-          gender: primary.gender || updated[0].gender || 'Male',
+          age: primary.age || updated[0].age || ('' as any),
+          gender: primary.gender || updated[0].gender || ('' as any),
           phone: primary.phone || updated[0].phone || '',
           emergencyContact: primary.emergencyContact || updated[0].emergencyContact || '',
           aadharNumber: primary.aadharNumber || updated[0].aadharNumber || ''

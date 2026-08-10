@@ -79,7 +79,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   const navItems = [
     { id: 'home', label: 'Home', icon: Compass },
     { id: 'temples', label: 'Temples', icon: Sparkles },
-    { id: 'dharisanam', label: 'Dharisanam', icon: Clock },
     { id: 'trips', label: 'Trips', icon: Calendar },
     { id: 'pooja-sets', label: 'Pooja Shop', icon: ShoppingBag },
     { id: 'my-bookings', label: 'My Bookings', icon: Ticket, badge: bookingCount },

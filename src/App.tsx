@@ -511,17 +511,17 @@ export default function App() {
         console.log("Successfully saved booking to Supabase:", newBooking.id);
       }
 
-      // B. Insert into 'booking_passengers' table
+      // B. Insert into 'booking_passengers' table (preserving exact 1-to-N sequential order)
       if (newBooking.passengers && newBooking.passengers.length > 0) {
-        const passengerInserts = newBooking.passengers.map(p => ({
+        const passengerInserts = newBooking.passengers.map((p, idx) => ({
           booking_id: newBooking.id,
           name: p.name,
-          age: p.age || 30,
-          gender: p.gender || 'Male',
+          age: p.age ? Number(p.age) : null,
+          gender: p.gender || null,
           phone: p.phone || '',
           emergency_contact: p.emergencyContact || '',
           aadhar_number: p.aadharNumber || '',
-          relationship: p.relationship || 'Self'
+          relationship: idx === 0 ? 'Primary' : 'Family'
         }));
         const { error: passErr } = await supabase.from('booking_passengers').insert(passengerInserts);
         if (passErr) console.error("Error inserting booking_passengers:", passErr);
@@ -587,8 +587,8 @@ export default function App() {
       setPassengers(
         Array.from({ length: numPassengers }, () => ({
           name: '',
-          age: 30,
-          gender: 'Male',
+          age: '' as any,
+          gender: '' as any,
           phone: '',
           emergencyContact: '',
           aadharNumber: ''
@@ -690,11 +690,6 @@ export default function App() {
           </div>
 
           <div className="flex items-center space-x-3">
-            <span className="hidden sm:flex bg-[#3E7B4F] text-white text-[11px] px-3 py-1 rounded-full font-bold items-center space-x-1.5 border border-white/20 shadow-sm">
-              <span className="w-2 h-2 rounded-full bg-white animate-pulse"></span>
-              <span>LIVE SUPABASE ENGINE</span>
-            </span>
-
             <button
               onClick={() => {
                 localStorage.removeItem('swaxthika_admin_authenticated');
@@ -790,7 +785,7 @@ export default function App() {
                       <h2 className="font-heading font-extrabold text-xl sm:text-3xl md:text-5xl lg:text-6xl text-[#5C1A1A] mb-3 sm:mb-6 drop-shadow-md">
                         Begin Your Sacred Journey
                       </h2>
-                      <div className="flex flex-row gap-2 sm:gap-3 md:gap-3">
+                      <div className="flex flex-row justify-center">
                         <button
                           onClick={() => {
                             setCurrentTab('trips');
@@ -799,15 +794,6 @@ export default function App() {
                           className="sacred-btn bg-[#A6231A] hover:bg-[#801B14] text-white px-3 py-1.5 sm:px-6 sm:py-2.5 md:px-8 md:py-3 rounded-lg sm:rounded-xl text-[10px] sm:text-sm md:text-base font-heading font-extrabold border sm:border-2 border-[#C79A3B] shadow-lg sm:shadow-xl transition-all hover:scale-105 uppercase tracking-wide whitespace-nowrap w-fit"
                         >
                           Book My Trip
-                        </button>
-                        <button
-                          onClick={() => {
-                            setCurrentTab('dharisanam');
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                          }}
-                          className="sacred-btn bg-[#FBF4E7] hover:bg-[#EADDCE] text-[#5C1A1A] px-3 py-1.5 sm:px-6 sm:py-2.5 md:px-8 md:py-3 rounded-lg sm:rounded-xl text-[10px] sm:text-sm md:text-base font-heading font-extrabold border sm:border-2 border-[#C79A3B] shadow-lg sm:shadow-xl transition-all hover:scale-105 uppercase tracking-wide whitespace-nowrap w-fit"
-                        >
-                          Dharisanam
                         </button>
                       </div>
                     </div>
@@ -1266,7 +1252,7 @@ export default function App() {
               city: selectedTempleDetail.city,
               travelDate: details.date,
               pickupPoint: 'Temple Entrance',
-              passengers: Array(details.devotees).fill({ name: 'Devotee', age: 30, gender: 'Other', phone: '' }),
+              passengers: Array(details.devotees).fill({ name: 'Devotee', age: '' as any, gender: '' as any, phone: '' }),
               selectedPoojaSets: [{ poojaId: 'slot', title: details.slot, quantity: 1, price: 50 }],
               seatNumbers: [],
               pricing: { seatTotal: 0, poojaTotal: 50, serviceFee: 10, gst: 0, grandTotal: 60 },
