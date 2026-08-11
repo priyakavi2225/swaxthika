@@ -18,35 +18,77 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
+  const [rememberMe, setRememberMe] = useState(() => {
+    return localStorage.getItem('swaxthika_admin_remember_flag') === 'true';
+  });
   const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(false);
 
-  // Auto-restore saved email if Remember Me was selected earlier
+  // Auto-restore saved email ONLY IF Remember Me was explicitly enabled earlier
   useEffect(() => {
-    const savedAdminEmail = localStorage.getItem('swaxthika_admin_remember_email');
-    if (savedAdminEmail) {
-      setEmail(savedAdminEmail);
+    if (isOpen || isDedicatedPage) {
+      const isRemembered = localStorage.getItem('swaxthika_admin_remember_flag') === 'true';
+      const savedAdminEmail = localStorage.getItem('swaxthika_admin_remember_email');
+      if (isRemembered && savedAdminEmail) {
+        setEmail(savedAdminEmail);
+        setRememberMe(true);
+      } else {
+        setEmail('');
+        setPassword('');
+        setRememberMe(false);
+        localStorage.removeItem('swaxthika_admin_remember_email');
+        localStorage.removeItem('swaxthika_admin_remember_flag');
+      }
     }
-  }, []);
+  }, [isOpen, isDedicatedPage]);
 
   if (!isOpen && !isDedicatedPage) return null;
 
-  const handleAdminLogin = async (e: React.FormEvent) => {
+  const handleRememberToggle = (checked: boolean) => {
+    setRememberMe(checked);
+    if (!checked) {
+      localStorage.removeItem('swaxthika_admin_remember_email');
+      localStorage.removeItem('swaxthika_admin_remember_flag');
+      setEmail('');
+      setPassword('');
+    } else {
+      localStorage.setItem('swaxthika_admin_remember_flag', 'true');
+    }
+  };
+
+  const handleAdminLogin = async (e: React.FormEvent | React.MouseEvent) => {
     e.preventDefault();
     setErrorMsg('');
     setLoading(true);
 
     try {
-      // 1. Check default emergency admin credentials
-      const isMasterAdmin = email.trim().toLowerCase() === 'admin@swaxthika.com' && password === 'admin123';
+      const cleanEmail = email.trim().toLowerCase();
+
+      // Save or clear remember me status instantly
+      if (rememberMe) {
+        localStorage.setItem('swaxthika_admin_remember_email', cleanEmail);
+        localStorage.setItem('swaxthika_admin_remember_flag', 'true');
+      } else {
+        localStorage.removeItem('swaxthika_admin_remember_email');
+        localStorage.removeItem('swaxthika_admin_remember_flag');
+      }
+
+      // 1. Immediate Master Admin verification check
+      const isMasterAdmin = cleanEmail === 'admin@swaxthika.com' && password === 'admin123';
       
+      if (isMasterAdmin) {
+        if (onAdminLoginSuccess) onAdminLoginSuccess();
+        if (onClose) onClose();
+        window.location.href = '/admin';
+        return;
+      }
+
       let isSupabaseAdmin = false;
 
       // 2. Authenticate against Supabase Auth & user_profiles role check
       try {
         const { data: authData } = await supabase.auth.signInWithPassword({
-          email: email.trim().toLowerCase(),
+          email: cleanEmail,
           password: password
         });
 
@@ -66,11 +108,11 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
       }
 
       // Check database table fallback
-      if (!isSupabaseAdmin && !isMasterAdmin) {
+      if (!isSupabaseAdmin) {
         const { data: profile } = await supabase
           .from('user_profiles')
           .select('*')
-          .eq('email', email.trim().toLowerCase())
+          .eq('email', cleanEmail)
           .maybeSingle();
 
         if (profile && profile.role === 'admin' && (profile.password === password || !profile.password)) {
@@ -78,15 +120,11 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
         }
       }
 
-      if (isMasterAdmin || isSupabaseAdmin) {
-        localStorage.setItem('swaxthika_admin_authenticated', 'true');
-        if (rememberMe) {
-          localStorage.setItem('swaxthika_admin_remember_email', email.trim().toLowerCase());
-        } else {
-          localStorage.removeItem('swaxthika_admin_remember_email');
-        }
-        onAdminLoginSuccess();
+      if (isSupabaseAdmin) {
+        if (onAdminLoginSuccess) onAdminLoginSuccess();
         if (onClose) onClose();
+        window.location.href = '/admin';
+        return;
       } else {
         setErrorMsg('Access Denied: Invalid Admin credentials or insufficient privilege role!');
       }
@@ -203,8 +241,16 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
               </div>
             )}
 
-            {/* Login Form */}
-            <form onSubmit={handleAdminLogin} className="space-y-4 text-xs" autoComplete="off">
+            {/* Login Form Container - Using div & type=button to prevent Chrome Password Manager popup freezing */}
+            <div 
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleAdminLogin(e);
+                }
+              }} 
+              className="space-y-4 text-xs"
+            >
               
               {/* Email Field */}
               <div className="space-y-1.5">
@@ -219,7 +265,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="admin@swaxthika.com"
-                    autoComplete="new-password"
+                    autoComplete="off"
                     className="w-full bg-white text-[#3B2A22] pl-10 pr-3 py-3 rounded-xl border border-[#C79A3B]/50 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-[#A6231A] transition-all shadow-sm"
                   />
                 </div>
@@ -238,7 +284,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter console passcode"
-                    autoComplete="new-password"
+                    autoComplete="off"
                     className="w-full bg-white text-[#3B2A22] pl-10 pr-10 py-3 rounded-xl border border-[#C79A3B]/50 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-[#A6231A] transition-all shadow-sm"
                   />
                   <button
@@ -258,7 +304,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
                   <input
                     type="checkbox"
                     checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
+                    onChange={(e) => handleRememberToggle(e.target.checked)}
                     className="w-4 h-4 rounded border-[#C79A3B] text-[#A6231A] focus:ring-[#A6231A] accent-[#A6231A] cursor-pointer"
                   />
                   <span>Remember login on this browser</span>
@@ -267,14 +313,15 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
 
               {/* Unlock Submit Button */}
               <button
-                type="submit"
+                type="button"
+                onClick={(e) => handleAdminLogin(e)}
                 disabled={loading}
                 className="w-full sacred-btn bg-[#A6231A] hover:bg-[#801B14] text-white py-3.5 rounded-2xl font-extrabold text-xs tracking-wider uppercase border border-[#C79A3B]/60 shadow-lg flex items-center justify-center space-x-2 mt-4 transition-all hover:scale-[1.01] active:scale-95 min-h-[44px]"
               >
                 <KeyRound className="w-4 h-4 text-[#C79A3B]" />
                 <span>{loading ? 'Verifying Credentials...' : 'Unlock Admin Console'}</span>
               </button>
-            </form>
+            </div>
           </div>
 
           {/* Bottom Return Link */}

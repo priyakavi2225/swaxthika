@@ -1,6 +1,6 @@
 import React from 'react';
 import { TempleTrip, CrowdLevel } from '../types';
-import { MapPin, Eye, CheckCircle2, Plus } from 'lucide-react';
+import { MapPin, Eye, CheckCircle2, Plus, Star, Bus, ShieldCheck } from 'lucide-react';
 
 interface TripCardProps {
   trip: TempleTrip;
@@ -14,113 +14,158 @@ export const TripCard: React.FC<TripCardProps> = ({ trip, onSelectTrip, onViewDe
     switch (level) {
       case 'Low':
         return (
-          <span className="bg-[#3E7B4F] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full flex items-center space-x-1 shadow-sm">
+          <span className="bg-[#3E7B4F] text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full flex items-center space-x-1 shadow-md border border-white/20">
             <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse shrink-0"></span>
-            <span>Low Crowd Alert</span>
+            <span>Low Crowd</span>
           </span>
         );
       case 'Medium':
         return (
-          <span className="bg-[#D98E2B] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full flex items-center space-x-1 shadow-sm">
+          <span className="bg-[#D98E2B] text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full flex items-center space-x-1 shadow-md border border-white/20">
             <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>
             <span>Moderate Crowd</span>
           </span>
         );
       case 'High':
         return (
-          <span className="bg-[#B3382C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full flex items-center space-x-1 shadow-sm">
+          <span className="bg-[#B3382C] text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full flex items-center space-x-1 shadow-md border border-white/20">
             <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping shrink-0"></span>
-            <span>High Crowd Peak</span>
+            <span>Peak Crowd</span>
           </span>
         );
     }
   };
 
+  const shrinesCount = trip.templesCovered?.length || 3;
+
   return (
     <div 
-      className={`sacred-card group relative flex flex-col aspect-[4/5] sm:aspect-[3/4] overflow-hidden rounded-2xl cursor-pointer hover:shadow-2xl transition-all duration-300 ${
+      className={`group relative flex flex-col rounded-2xl overflow-hidden cursor-pointer transition-all duration-300 transform hover:-translate-y-1.5 hover:shadow-2xl ${
         isSelected
-          ? 'border-4 border-[#3E7B4F] shadow-[0_0_0_4px_rgba(62,123,79,0.3)] ring-2 ring-[#3E7B4F]'
-          : 'border border-[#C79A3B]/40 bg-[#3B2A22]'
+          ? 'bg-white border-2 border-[#3E7B4F] ring-4 ring-[#3E7B4F]/20 shadow-xl'
+          : 'bg-[#FFFDF9] border border-[#C79A3B]/40 hover:border-[#C79A3B] shadow-lg'
       }`}
       onClick={() => onViewDetails(trip)}
     >
-      <img 
-        src={trip.image || './hero-bg.jpg'} 
-        alt={trip.templeName || 'Temple'}
-        loading="lazy"
-        className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-      />
+      {/* --- TOP IMAGE CONTAINER --- */}
+      <div className="relative h-52 sm:h-56 w-full overflow-hidden bg-gray-900">
+        <img 
+          src={trip.image || './hero-bg.jpg'} 
+          alt={trip.templeName || 'Temple'}
+          loading="lazy"
+          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 opacity-90"
+        />
 
-      {/* Selected overlay tint */}
-      {isSelected && (
-        <div className="absolute inset-0 bg-[#3E7B4F]/20 z-[1] pointer-events-none" />
-      )}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
-      {/* State / Category Badge Top Left */}
-      <div className="absolute top-4 left-4 z-10 max-w-[50%] truncate">
-        <span className="bg-[#5C1A1A]/95 text-[#FBF4E7] text-[10px] font-extrabold px-3 py-1.5 rounded-lg border border-[#C79A3B]/60 uppercase tracking-wider shadow-lg block truncate">
-          {trip.category || 'Destinations'}
-        </span>
-      </div>
+        {/* Top Badges */}
+        <div className="absolute top-3 left-3 right-3 flex justify-between items-start z-10 gap-2">
+          {/* Circuit Package Tag */}
+          <span className="bg-[#5C1A1A]/95 text-[#FBF4E7] text-[10px] font-black px-2.5 py-1 rounded-lg border border-[#C79A3B]/60 uppercase tracking-wider shadow-lg flex items-center space-x-1 backdrop-blur-md">
+            <span className="text-[#C79A3B]">🏛️</span>
+            <span>{shrinesCount}-Shrine Circuit</span>
+          </span>
 
-      {/* Crowd Indicator Badge Top Right */}
-      <div className="absolute top-4 right-4 z-10">
-        {getCrowdBadge(trip.crowdLevel)}
-      </div>
-
-      {/* Selected Badge */}
-      {isSelected && (
-        <div className="absolute top-12 right-4 z-10 bg-[#3E7B4F] text-white text-[10px] font-extrabold px-2 py-1 rounded-lg flex items-center space-x-1 shadow-xl border border-white/30">
-          <CheckCircle2 className="w-3.5 h-3.5" />
-          <span>Added to Trip</span>
+          {/* Crowd Alert Tag */}
+          {getCrowdBadge(trip.crowdLevel)}
         </div>
-      )}
 
-      {/* Card Content Overlay */}
-      <div className="absolute bottom-0 left-0 right-0 p-5 space-y-3 z-10">
-        <div className="space-y-1">
-          <h3 className="font-heading font-extrabold text-xl sm:text-2xl leading-tight text-white drop-shadow-[0_4px_6px_rgba(0,0,0,1)] group-hover:text-[#C79A3B] transition-colors line-clamp-2">
+        {/* Selected Overlay Indicator */}
+        {isSelected && (
+          <div className="absolute inset-0 bg-[#3E7B4F]/25 backdrop-blur-[1px] flex items-center justify-center z-10">
+            <span className="bg-[#3E7B4F] text-white text-xs font-black px-4 py-1.5 rounded-full shadow-2xl border border-white/40 flex items-center space-x-1.5 animate-bounce">
+              <CheckCircle2 className="w-4 h-4 text-white" />
+              <span>ADDED TO BOOKING TRIP ✓</span>
+            </span>
+          </div>
+        )}
+
+        {/* Bottom Image Stats */}
+        <div className="absolute bottom-3 left-3 right-3 flex justify-between items-center z-10 text-[11px] text-white font-bold">
+          <span className="bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-md border border-white/10 flex items-center space-x-1">
+            <MapPin className="w-3.5 h-3.5 text-[#C79A3B]" />
+            <span>{trip.city}, {trip.state}</span>
+          </span>
+
+          <span className="bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-md border border-white/10 flex items-center space-x-1 text-amber-300">
+            <Star className="w-3.5 h-3.5 fill-amber-300 text-amber-300" />
+            <span>{trip.rating || 4.9}</span>
+          </span>
+        </div>
+      </div>
+
+      {/* --- BOTTOM CARD BODY --- */}
+      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3.5">
+        
+        <div className="space-y-2">
+          {/* Subheader */}
+          <div className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-[#A6231A]">
+            <span className="flex items-center space-x-1">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#C79A3B]" />
+              <span>All-Inclusive Sacred Circuit</span>
+            </span>
+            <span className="text-[#6E655D] font-bold">Single Bus Fleet</span>
+          </div>
+
+          {/* Title */}
+          <h3 className="font-heading font-extrabold text-lg sm:text-xl leading-tight text-[#3B2A22] group-hover:text-[#A6231A] transition-colors line-clamp-2">
             {trip.templeName}
           </h3>
-          
-          {/* Covered Shrines Tags */}
+
+          {/* Shrines Included Pills */}
           {trip.templesCovered && trip.templesCovered.length > 0 && (
-            <div className="flex flex-wrap gap-1 pt-1">
-              <span className="text-[9px] bg-[#A6231A] text-white font-extrabold px-1.5 py-0.5 rounded border border-[#C79A3B]/40 uppercase tracking-wider">
-                {trip.templesCovered.length} Shrines Circuit
+            <div className="bg-[#FBF4E7] p-2.5 rounded-xl border border-[#C79A3B]/30 space-y-1.5">
+              <span className="text-[10px] text-[#5C1A1A] font-extrabold uppercase tracking-wider block">
+                Covered Shrines ({trip.templesCovered.length}):
               </span>
-              <span className="text-[10px] text-[#FBF4E7]/90 font-medium truncate block max-w-full">
-                {trip.templesCovered.slice(0, 3).join(' • ')}
-              </span>
+              <div className="flex flex-wrap gap-1">
+                {trip.templesCovered.slice(0, 4).map((shrine, idx) => (
+                  <span 
+                    key={idx} 
+                    className="text-[10px] bg-white text-[#3B2A22] font-extrabold px-2 py-0.5 rounded-md border border-[#C79A3B]/40 flex items-center space-x-1 shadow-2xs"
+                  >
+                    <span className="text-[#3E7B4F] text-[9px]">✓</span>
+                    <span className="truncate max-w-[120px]">{shrine}</span>
+                  </span>
+                ))}
+                {trip.templesCovered.length > 4 && (
+                  <span className="text-[9px] bg-[#A6231A] text-white font-extrabold px-1.5 py-0.5 rounded-md">
+                    +{trip.templesCovered.length - 4} more
+                  </span>
+                )}
+              </div>
             </div>
           )}
+        </div>
 
-          <div className="flex items-center justify-between gap-2 pt-0.5">
-            <p className="text-xs text-[#FBF4E7] flex items-center space-x-1 bg-black/60 px-2.5 py-1 rounded-md border border-white/10 backdrop-blur-sm min-w-0 flex-1 font-semibold">
-              <MapPin className="w-3.5 h-3.5 text-[#C79A3B] shrink-0" />
-              <span className="truncate">{trip.city}, {trip.state}</span>
-            </p>
+        {/* Pricing & Vehicle Bar */}
+        <div className="pt-2 border-t border-[#C79A3B]/20 flex items-center justify-between">
+          <div className="flex items-center space-x-1.5 text-xs text-[#6E655D] font-bold">
+            <Bus className="w-4 h-4 text-[#A6231A]" />
+            <span>25-Seat AC Volvo</span>
+          </div>
 
-            <span className="text-sm font-extrabold text-[#C79A3B] drop-shadow-md bg-black/60 px-2.5 py-1 rounded-md border border-[#C79A3B]/40 shrink-0">
-              ₹{trip.pricePerSeat} <span className="text-[10px] text-white/80 font-normal">/ seat</span>
+          <div className="text-right">
+            <span className="text-xs text-[#6E655D] block -mb-1 text-right font-medium">Package Fare</span>
+            <span className="font-heading font-extrabold text-xl text-[#A6231A]">
+              ₹{trip.pricePerSeat}
+              <span className="text-[10px] text-[#6E655D] font-normal"> / seat</span>
             </span>
           </div>
         </div>
-        
-        {/* Buttons Row */}
-        <div className="pt-2 flex items-center gap-1.5 border-t border-white/20">
+
+        {/* Action Buttons Row */}
+        <div className="pt-1 flex items-center gap-2">
           <button 
             onClick={(e) => { 
               e.stopPropagation(); 
               onSelectTrip(trip); 
             }} 
-            className={`min-h-[44px] flex-1 min-w-0 justify-center px-3 py-2 rounded-xl text-xs font-extrabold flex items-center space-x-1.5 transition-all border shadow-lg ${
+            className={`min-h-[42px] flex-1 min-w-0 px-3 py-2 rounded-xl text-xs font-black flex items-center justify-center space-x-1.5 transition-all shadow-md ${
               isSelected
-                ? 'bg-[#3E7B4F] hover:bg-[#2e5e3b] text-white border-white/40'
-                : 'sacred-btn bg-[#A6231A] hover:bg-[#801B14] text-white border-[#C79A3B] group-hover:scale-105'
+                ? 'bg-[#3E7B4F] hover:bg-[#2e5e3b] text-white border border-white/40 ring-2 ring-[#3E7B4F]/30'
+                : 'sacred-btn bg-[#A6231A] hover:bg-[#801B14] text-white border border-[#C79A3B]'
             }`}
-            title={isSelected ? 'Remove from booking trip' : 'Add to booking trip'}
           >
             {isSelected ? (
               <>
@@ -130,7 +175,7 @@ export const TripCard: React.FC<TripCardProps> = ({ trip, onSelectTrip, onViewDe
             ) : (
               <>
                 <Plus className="w-4 h-4 shrink-0 text-[#C79A3B]" />
-                <span>ADD TO BOOKING TRIP</span>
+                <span>+ ADD TO BOOKING TRIP</span>
               </>
             )}
           </button>
@@ -140,13 +185,14 @@ export const TripCard: React.FC<TripCardProps> = ({ trip, onSelectTrip, onViewDe
               e.stopPropagation(); 
               onViewDetails(trip); 
             }} 
-            className="min-h-[44px] flex-1 min-w-0 justify-center bg-black/80 hover:bg-black text-[#FBF4E7] hover:text-[#C79A3B] px-3 py-2 rounded-xl text-xs font-bold border border-[#C79A3B]/60 shadow-md flex items-center space-x-1.5 transition-all"
-            title="View temple history and details"
+            className="min-h-[42px] px-3 py-2 rounded-xl bg-white hover:bg-[#FBF4E7] text-[#5C1A1A] hover:text-[#A6231A] text-xs font-bold border border-[#C79A3B]/60 shadow-sm flex items-center space-x-1 shrink-0"
+            title="View Details"
           >
-            <Eye className="w-3.5 h-3.5 text-[#C79A3B] shrink-0" />
+            <Eye className="w-3.5 h-3.5 text-[#C79A3B]" />
             <span>Details</span>
           </button>
         </div>
+
       </div>
     </div>
   );

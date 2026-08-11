@@ -113,6 +113,16 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
         .eq('email', email.trim().toLowerCase())
         .maybeSingle();
 
+      // If Email Not Confirmed in Supabase Auth, but user profile exists in database, auto-login instantly!
+      if (authError && authError.message.toLowerCase().includes('email not confirmed')) {
+        if (data) {
+          const loggedUser: UserProfile = mapRowToProfile(data);
+          onLoginSuccess(loggedUser);
+          onClose();
+          return;
+        }
+      }
+
       if (!data && authError) {
         setErrorMsg(authError.message || 'Account not found or password incorrect! Switch to "New Onboarding" to register.');
         setLoading(false);
@@ -254,13 +264,29 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
             </div>
 
             <button
-              onClick={() => {
+              onClick={async () => {
+                try {
+                  await supabase.auth.signOut();
+                } catch (err) {
+                  console.warn('Sign out cleanup warning:', err);
+                }
                 onLogout();
+                setMode('signin');
+                setEmail('');
+                setPassword('');
+                setName('');
+                setPhone('');
+                setAge('');
+                setGender('');
+                setEmergencyContact('');
+                setAadharNumber('');
+                setErrorMsg('');
+                setSuccessMsg('');
                 onClose();
               }}
-              className="w-full bg-[#A6231A] hover:bg-[#801B14] text-white py-3 rounded-xl font-bold text-xs shadow-md"
+              className="w-full sacred-btn bg-[#A6231A] hover:bg-[#801B14] text-white py-3 rounded-xl font-bold text-xs shadow-md border border-[#C79A3B]/40 transition-all hover:scale-[1.01]"
             >
-              Sign Out
+              Sign Out & Clear Account Session
             </button>
           </div>
         ) : (

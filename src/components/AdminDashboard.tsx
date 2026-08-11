@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { TempleTrip, Booking, PoojaSet, CrowdLevel, UserProfile, Passenger } from '../types';
 import { 
   updateTripCrowdLevelInSupabase, 
@@ -23,6 +23,155 @@ interface AdminDashboardProps {
   setPoojaSets: React.Dispatch<React.SetStateAction<PoojaSet[]>>;
 }
 
+const MASTER_KOVIL_SLOTS = [
+  'Sri Venkateswara Swamy Temple (Tirupati)',
+  'Srikalahasteeswara Temple (Srikalahasti)',
+  'Sri Padmavathi Ammavari Temple (Tiruchanur)',
+  'Meenakshi Amman Temple (Madurai)',
+  'Thiruparankundram Murugan Temple (Madurai)',
+  'Pazhamudhircholai Murugan Temple (Madurai)',
+  'Ramanathaswamy Temple (Rameshwaram)',
+  '22 Holy Theerthams (Rameshwaram)',
+  'Dhanushkodi Ruins & Sangam (Rameshwaram)',
+  'Pamban Bridge Viewpoint (Rameshwaram)',
+  'Brihadeeswarar Temple (Thanjavur)',
+  'Chidambaram Natarajar Temple (Chidambaram)',
+  'Thingaloor Chandran Navagraha Shrine',
+  'Kamakshi Amman Temple (Kanchipuram)',
+  'Varadharaja Perumal Temple (Kanchipuram)',
+  'Ekambareswarar Temple (Kanchipuram)',
+  'Kailasanathar Temple (Kanchipuram)',
+  'Kumarakottam Murugan Shrine (Kanchipuram)',
+  'Vadapalani Murugan Temple (Chennai)',
+  'Kapaleeshwarar Temple (Mylapore, Chennai)',
+  'Parthasarathy Temple (Triplicane, Chennai)',
+  'Ashtalakshmi Temple (Besant Nagar, Chennai)',
+  'Sri Ranganathaswamy Temple (Srirangam)',
+  'Samayapuram Mariamman Temple (Trichy)',
+  'Thiruvanaikaval Jambukeshwarar Water Shrine'
+];
+
+interface KovilSlotPickerProps {
+  selectedShrines: string[];
+  onChange: (shrines: string[]) => void;
+}
+
+const KovilCircuitSlotPicker: React.FC<KovilSlotPickerProps> = ({ selectedShrines, onChange }) => {
+  const [inputQuery, setInputQuery] = useState('');
+
+  const topMatchSuggestions = useMemo(() => {
+    if (!inputQuery.trim()) return MASTER_KOVIL_SLOTS;
+    const words = inputQuery.toLowerCase().split(/\s+/).filter(Boolean);
+
+    const scored = MASTER_KOVIL_SLOTS.map((kovil) => {
+      let score = 0;
+      const kLower = kovil.toLowerCase();
+      words.forEach(w => {
+        if (kLower.includes(w)) score += 10;
+      });
+      return { kovil, score };
+    });
+
+    return scored
+      .filter(item => item.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map(item => item.kovil);
+  }, [inputQuery]);
+
+  const addShrine = (shrine: string) => {
+    const cleaned = shrine.trim();
+    if (!cleaned) return;
+    if (!selectedShrines.includes(cleaned)) {
+      onChange([...selectedShrines, cleaned]);
+    }
+    setInputQuery('');
+  };
+
+  const removeShrine = (index: number) => {
+    onChange(selectedShrines.filter((_, i) => i !== index));
+  };
+
+  return (
+    <div className="space-y-3 bg-[#FBF4E7] p-3 rounded-xl border border-[#C79A3B]/40 text-xs">
+      <div className="flex items-center justify-between">
+        <label className="font-extrabold text-[#5C1A1A] flex items-center space-x-1">
+          <span>🏛️</span>
+          <span>Included Circuit Slots ({selectedShrines.length} Kovils)</span>
+        </label>
+        <span className="text-[10px] text-[#3E7B4F] font-bold">Top Match Relevance Ranking</span>
+      </div>
+
+      {selectedShrines.length > 0 ? (
+        <div className="flex flex-wrap gap-1.5 p-2 bg-white rounded-lg border border-[#C79A3B]/30 max-h-32 overflow-y-auto">
+          {selectedShrines.map((shrine, idx) => (
+            <span 
+              key={idx} 
+              className="text-[11px] bg-[#5C1A1A] text-[#FBF4E7] font-bold px-2.5 py-1 rounded-md flex items-center space-x-1.5 border border-[#C79A3B]/50 shadow-2xs"
+            >
+              <span className="text-[#C79A3B] text-[9px]">Slot {idx + 1}:</span>
+              <span className="truncate max-w-[180px]">{shrine}</span>
+              <button
+                type="button"
+                onClick={() => removeShrine(idx)}
+                className="text-amber-300 hover:text-white font-black ml-1 text-xs"
+                title="Remove slot"
+              >
+                ✕
+              </button>
+            </span>
+          ))}
+        </div>
+      ) : (
+        <div className="p-2 text-center text-[11px] text-[#6E655D] bg-white rounded-lg border border-dashed border-gray-300">
+          No Kovil slots added yet. Select from top matches below or type a Kovil name.
+        </div>
+      )}
+
+      <div className="space-y-1.5">
+        <div className="flex gap-1.5">
+          <input
+            type="text"
+            value={inputQuery}
+            onChange={(e) => setInputQuery(e.target.value)}
+            placeholder="Type Kovil name (e.g. Kanchipuram, Meenakshi, Tirupati)..."
+            className="flex-1 bg-white p-2 rounded-lg border border-[#C79A3B]/40 font-bold text-[#3B2A22]"
+          />
+          {inputQuery.trim() && (
+            <button
+              type="button"
+              onClick={() => addShrine(inputQuery)}
+              className="bg-[#3E7B4F] text-white px-3 py-1.5 rounded-lg font-bold shrink-0 text-xs"
+            >
+              + Add Slot
+            </button>
+          )}
+        </div>
+
+        {inputQuery.trim() && (
+          <div className="bg-white rounded-lg border border-[#C79A3B]/40 shadow-lg max-h-36 overflow-y-auto p-1 space-y-1">
+            <span className="text-[10px] text-[#A6231A] font-extrabold uppercase px-2 py-0.5 block">
+              Top Matching Kovils ({topMatchSuggestions.length}):
+            </span>
+            {topMatchSuggestions.map((kovil, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => addShrine(kovil)}
+                className="w-full text-left px-2.5 py-1.5 hover:bg-[#FBF4E7] rounded font-semibold text-[#3B2A22] flex justify-between items-center text-[11px]"
+              >
+                <span>{kovil}</span>
+                <span className="text-[10px] bg-[#3E7B4F]/20 text-[#3E7B4F] font-bold px-1.5 py-0.5 rounded">
+                  + Add Slot
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   trips,
   setTrips,
@@ -34,6 +183,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [activeTab, setActiveTab] = useState<'Overview' | 'Trips' | 'Bookings' | 'Pooja' | 'Profiles' | 'BusFleet'>('Overview');
   const [editingTrip, setEditingTrip] = useState<TempleTrip | null>(null);
   const [showNewTripModal, setShowNewTripModal] = useState(false);
+  const [newTripShrines, setNewTripShrines] = useState<string[]>([]);
   const [showNewPoojaModal, setShowNewPoojaModal] = useState(false);
   const [editingPooja, setEditingPooja] = useState<PoojaSet | null>(null);
 
@@ -123,7 +273,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </span>
           </div>
           <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#FBF4E7] flex items-center justify-center gap-3">
-            <span>Admin Management Console</span>
+            <span>Admin Management Portal</span>
           </h1>
           <p className="text-xs text-[#FBF4E7]/80 mt-2 max-w-lg">
             Real-time control panel for offline walk-in bookings, live crowd alert indicators, trip packages, devotee onboarding profiles, and Pooja kits.
@@ -287,8 +437,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
 
                 <div className="flex justify-between items-center text-[11px] border-t border-gray-200/60 pt-2">
-                  <span className="text-[#6E655D]">Bus: {trip.vehicleType}</span>
-                  <span className="font-bold text-[#3E7B4F]">{trip.availableSeats} / {trip.capacity} Seats Available</span>
+                  <span className="text-[#6E655D]">Bus: {trip.vehicleType || 'Volvo AC Deluxe (Single Bus 25-Seat)'}</span>
+                  <span className="font-bold text-[#3E7B4F]">{trip.availableSeats ?? 25} / {trip.capacity || 25} Seats Available</span>
+                </div>
+
+                {/* Circuit Shrines Badge & Shrines List for Admin */}
+                <div className="bg-white p-2 rounded-lg border border-[#C79A3B]/30 space-y-1 my-1">
+                  <span className="text-[10px] text-[#A6231A] font-extrabold uppercase tracking-wider flex items-center space-x-1">
+                    <span>🏛️</span>
+                    <span>Circuit Shrines ({trip.templesCovered?.length || 0}):</span>
+                  </span>
+                  <p className="text-[11px] text-[#3B2A22] font-semibold">
+                    {trip.templesCovered && trip.templesCovered.length > 0
+                      ? trip.templesCovered.join(' • ')
+                      : 'Single Shrine Tour'}
+                  </p>
                 </div>
 
                 <div className="pt-2 flex justify-between items-center">
@@ -299,9 +462,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </span>
                   <button
                     onClick={() => setEditingTrip(trip)}
-                    className="bg-[#5C1A1A] text-white px-3 py-1 rounded text-xs font-bold"
+                    className="bg-[#5C1A1A] hover:bg-[#A6231A] text-white px-3 py-1 rounded text-xs font-bold flex items-center space-x-1"
                   >
-                    Edit Route
+                    <Edit className="w-3 h-3 text-[#C79A3B]" />
+                    <span>Edit Circuit & Route</span>
                   </button>
                 </div>
               </div>
@@ -616,19 +780,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               </div>
 
-              <div>
-                <label className="block font-bold text-[#3B2A22]">Included Temple Shrines (Comma Separated Circuit)</label>
-                <input
-                  type="text"
-                  value={editingTrip.templesCovered ? editingTrip.templesCovered.join(', ') : ''}
-                  onChange={(e) => setEditingTrip({
-                    ...editingTrip,
-                    templesCovered: e.target.value.split(',').map(s => s.trim()).filter(Boolean)
-                  })}
-                  placeholder="e.g. Kamakshi Amman, Varadharaja Perumal, Ekambareswarar"
-                  className="w-full bg-[#FBF4E7] p-2 rounded border border-[#C79A3B]/40 font-bold"
-                />
-              </div>
+              {/* Interactive Kovil Circuit Slot Picker */}
+              <KovilCircuitSlotPicker 
+                selectedShrines={editingTrip.templesCovered || []}
+                onChange={(newShrines) => setEditingTrip({
+                  ...editingTrip,
+                  templesCovered: newShrines
+                })}
+              />
 
               <div>
                 <label className="block font-bold text-[#3B2A22]">Crowd Level Alert (Live Route Status)</label>
@@ -739,9 +898,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <form onSubmit={(e) => {
             e.preventDefault();
             const formData = new FormData(e.currentTarget);
+            const rawCovered = (formData.get('templesCovered') as string) || '';
+            const typedShrines = rawCovered.split(',').map(s => s.trim()).filter(Boolean);
+            const templesCovered = newTripShrines.length > 0 ? newTripShrines : typedShrines;
+
             const newTrip: TempleTrip = {
               id: 'trip-' + Date.now(),
               templeName: formData.get('templeName') as string,
+              templesCovered: templesCovered.length > 0 ? templesCovered : [formData.get('templeName') as string],
               city: formData.get('city') as string,
               state: 'Tamil Nadu',
               category: 'Popular Day Trip',
@@ -751,21 +915,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               returnTime: '09:00 PM',
               pickupPoints: ['Central Station'],
               dropPoints: ['Central Station'],
-              vehicleType: 'Volvo AC Seater',
-              capacity: Number(formData.get('capacity')),
-              availableSeats: Number(formData.get('capacity')),
+              vehicleType: 'Volvo AC Deluxe (Single Bus 25-Seat)',
+              capacity: Number(formData.get('capacity')) || 25,
+              availableSeats: Number(formData.get('capacity')) || 25,
               crowdLevel: 'Low',
-              description: 'Newly created day trip package.',
+              description: `Circuit Package covering: ${templesCovered.join(', ')}.`,
               darshanClosingTime: '08:00 PM',
-              features: ['AC Bus', 'Guide'],
+              features: ['AC Deluxe Transport', 'Guided Tour', 'VIP Darshan'],
               rating: 5.0,
               reviewCount: 0
             };
             setTrips(prev => [...prev, newTrip]);
             upsertTripInSupabase(newTrip);
+            setNewTripShrines([]);
             setShowNewTripModal(false);
           }} className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 border-2 border-[#C79A3B]">
-            <h3 className="font-heading font-bold text-lg text-[#5C1A1A]">Add New Day Trip Package</h3>
+            <h3 className="font-heading font-bold text-lg text-[#5C1A1A]">Add New Day Trip Circuit Package</h3>
 
             <div className="space-y-3 text-xs">
               <div>
@@ -778,6 +943,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   className="w-full bg-[#FBF4E7] p-2 rounded border border-[#C79A3B]/40 font-bold"
                 />
               </div>
+
+              {/* Kovil Circuit Slot Picker */}
+              <KovilCircuitSlotPicker 
+                selectedShrines={newTripShrines}
+                onChange={setNewTripShrines}
+              />
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
@@ -792,12 +963,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
 
                 <div>
-                  <label className="block font-bold text-[#3B2A22]">Total Capacity</label>
+                  <label className="block font-bold text-[#3B2A22]">Total Capacity (Single Bus 25 Max)</label>
                   <input
                     name="capacity"
                     type="number"
                     required
-                    placeholder="e.g. 25"
+                    defaultValue={25}
+                    placeholder="25"
                     className="w-full bg-[#FBF4E7] p-2 rounded border border-[#C79A3B]/40 font-bold"
                   />
                 </div>

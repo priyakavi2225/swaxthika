@@ -21,13 +21,33 @@ export const Step1ChooseTrip: React.FC<Step1Props> = ({
 
   const filteredTrips = useMemo(() => {
     if (!searchTerm.trim()) return trips;
-    const q = searchTerm.toLowerCase();
-    return trips.filter((trip) =>
-      (trip.templeName || '').toLowerCase().includes(q) ||
-      (trip.city || '').toLowerCase().includes(q) ||
-      (trip.state || '').toLowerCase().includes(q) ||
-      (trip.templesCovered || []).some(s => s.toLowerCase().includes(q))
-    );
+    const searchWords = searchTerm.toLowerCase().split(/\s+/).filter(Boolean);
+
+    const scored = trips.map((trip) => {
+      let score = 0;
+      const titleLower = (trip.templeName || '').toLowerCase();
+      const cityLower = (trip.city || '').toLowerCase();
+      const stateLower = (trip.state || '').toLowerCase();
+      const categoryLower = (trip.category || '').toLowerCase();
+      const coveredLower = (trip.templesCovered || []).map(s => s.toLowerCase());
+
+      searchWords.forEach(word => {
+        if (titleLower.includes(word)) score += 10;
+        if (cityLower.includes(word)) score += 6;
+        if (stateLower.includes(word)) score += 3;
+        if (categoryLower.includes(word)) score += 4;
+        coveredLower.forEach(shrine => {
+          if (shrine.includes(word)) score += 8;
+        });
+      });
+
+      return { trip, score };
+    });
+
+    return scored
+      .filter(item => item.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map(item => item.trip);
   }, [trips, searchTerm]);
 
   const toggleCart = (trip: TempleTrip) => {
@@ -107,6 +127,14 @@ export const Step1ChooseTrip: React.FC<Step1Props> = ({
           <p className="text-[#6E655D] text-sm md:text-base max-w-2xl mx-auto font-medium">
             Click <span className="font-bold text-[#A6231A]">+ ADD TO BOOKING TRIP</span> on one or more packages below. Then click <span className="font-bold text-[#3E7B4F]">PROCEED TO BOOK</span> to continue.
           </p>
+
+          {/* Devotee Circuit Package Banner Note */}
+          <div className="bg-[#5C1A1A] text-[#FBF4E7] p-3.5 rounded-2xl border-2 border-[#C79A3B] shadow-lg max-w-3xl mx-auto flex items-center justify-center space-x-2 text-xs sm:text-sm font-bold">
+            <span className="text-[#C79A3B] text-lg shrink-0">🏛️</span>
+            <span>
+              <strong className="text-[#C79A3B] uppercase tracking-wider">Circuit Package Notice:</strong> Every card below is an All-Inclusive Multi-Shrine Circuit Package covering multiple sacred Kovils in a single bus day tour.
+            </span>
+          </div>
         </div>
         
         {/* Search Bar */}
